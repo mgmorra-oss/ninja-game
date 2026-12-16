@@ -29,6 +29,22 @@ button:hover{background:#d0352a}
 #title{align-items:flex-end;padding-right:5vw}#title>*{max-width:560px}#title h1{font-size:50px}
 .hidden{display:none!important}
 #rank{font-size:28px;color:#8a1f18;margin:10px}
+#score{font-size:20px;margin:4px 0 8px}#score .stars{font-size:38px;color:#b3261e;letter-spacing:6px;text-shadow:0 1px 0 #5a120e}#score .dim{color:rgba(60,40,20,.22);text-shadow:none}
+#score .nb{background:#b3261e;color:#fff4e0;padding:1px 8px;font-size:14px;letter-spacing:1px}#score .tip{font-size:14px;color:#4a3a2a;margin-top:6px;font-style:italic}
+.ind{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 20px Georgia,serif;color:#fff8e0;text-shadow:0 0 3px #000;
+ background:radial-gradient(circle,rgba(20,15,30,.85) 52%,transparent 54%),conic-gradient(#ffcf3a var(--p,0%),rgba(255,255,255,.18) 0);box-shadow:0 0 8px rgba(0,0,0,.6)}
+.ind.su{background:radial-gradient(circle,rgba(40,25,10,.88) 52%,transparent 54%),conic-gradient(#ff9a1a var(--p,0%),rgba(255,255,255,.18) 0)}
+.ind.al{background:radial-gradient(circle,rgba(110,10,10,.92) 52%,transparent 54%),conic-gradient(#ff3322 100%,#ff3322 0);animation:pulse .5s infinite alternate}
+.ind.off{width:28px;height:28px;margin:-14px 0 0 -14px;font-size:16px;opacity:.9}
+@keyframes pulse{to{transform:scale(1.18)}}
+#wp{position:absolute;transform:translate(-50%,-50%);font:800 15px 'Shippori Mincho',Georgia;color:#fff0c8;text-shadow:0 0 4px #000,0 0 10px #000;white-space:nowrap;padding:2px 8px;border-radius:10px;background:rgba(10,8,20,.35);border:1px solid rgba(255,220,150,.35)}
+#wp.off{opacity:.75}
+#prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);font:500 17px 'Shippori Mincho',Georgia;color:#1b1712;background:linear-gradient(#f1e6cb,#e4d4b0);padding:5px 16px;border-top:2px solid #2a1d14;border-bottom:2px solid #2a1d14;box-shadow:0 2px 10px rgba(0,0,0,.5);opacity:.92}
+#prompt.td{background:linear-gradient(#b3261e,#8e1c16);color:#fff4e0;border-color:#3a0d0a;animation:pulse .45s infinite alternate}
+#prompt b{color:#8a1f18}#prompt.td b{color:#ffe7b8}
+.set{margin-top:10px;font-size:14px;display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;pointer-events:auto}
+.set input[type=range]{width:120px;accent-color:#b3261e;vertical-align:middle}.set input[type=checkbox]{accent-color:#b3261e;vertical-align:middle}
+#pause .card{margin-top:4px}#pause table{font-size:14px}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
@@ -36,22 +52,35 @@ button:hover{background:#d0352a}
  <div id="tl" class="panel"></div>
  <div id="meterbox" class="panel"><span id="mlabel">HIDDEN</span><div id="meter"><div id="meterfill"></div></div></div>
  <div id="obj" class="panel"></div>
- <div id="toast"></div><div id="cross"></div>
+ <div id="toast"></div><div id="cross"></div><div id="wp"></div><div id="prompt" class="hidden"></div>
 </div>
 <div id="title" class="screen">
  <h1>MOONLIT SHADOW</h1><h3>Level 1 — The Pickled Scroll of Grandmaster Umeboshi</h3>
  <div class="card"><p>The Grandmaster's sacred scroll (it is a pickle recipe) has been stolen by the Lord of Very Ordinary Rice. Sneak across the rooftops, grab it from the far pagoda, and escape back to the town gate.</p>
  <table>
- <tr><td>WASD</td><td>Move &nbsp;·&nbsp; Mouse: look</td></tr>
- <tr><td>Space</td><td>Jump</td></tr>
- <tr><td>Shift / C</td><td>Crouch-sneak (slow &amp; quiet)</td></tr>
+ <tr><td>WASD</td><td>Move &nbsp;·&nbsp; <b>Mouse</b>: look (click to capture)</td></tr>
+ <tr><td>Space</td><td>Jump (jump while running = flip)</td></tr>
+ <tr><td>Shift / C</td><td>Crouch-sneak — quiet, and shrinks guards' sight fans</td></tr>
+ <tr><td>Left-click / F</td><td>Takedown from behind (red prompt)</td></tr>
  <tr><td>Right-click / E</td><td>Grappling hook (aim at a roof)</td></tr>
- <tr><td>F</td><td>Takedown from behind</td></tr>
- <tr><td>M</td><td>Mute &nbsp;·&nbsp; Esc: pause &nbsp;·&nbsp; Q: graphics quality</td></tr>
+ <tr><td>Middle-click / G</td><td>Throw a pebble to distract guards (5)</td></tr>
+ <tr><td>Wheel</td><td>Camera zoom</td></tr>
+ <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span id="qlabel">AUTO</span>)</td></tr>
  </table>
+ <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div>
  </div><button id="startBtn">Begin the Mission</button>
 </div>
-<div id="pause" class="screen hidden"><h1>PAUSED</h1><h3>The ninja is having a little snack.</h3><button id="resumeBtn">Resume</button></div>
-<div id="end" class="screen hidden"><h1 id="endTitle">MISSION COMPLETE</h1><div class="card"><div id="rank"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
-<script type="module" src="game.js"></script>
+<div id="pause" class="screen hidden"><h1>PAUSED</h1><h3>The ninja is having a little snack.</h3><div class="card"><table>
+ <tr><td>WASD</td><td>Move &nbsp;·&nbsp; <b>Mouse</b>: look (click to capture)</td></tr>
+ <tr><td>Space</td><td>Jump (jump while running = flip)</td></tr>
+ <tr><td>Shift / C</td><td>Crouch-sneak — quiet, and shrinks guards' sight fans</td></tr>
+ <tr><td>Left-click / F</td><td>Takedown from behind (red prompt)</td></tr>
+ <tr><td>Right-click / E</td><td>Grappling hook (aim at a roof)</td></tr>
+ <tr><td>Middle-click / G</td><td>Throw a pebble to distract guards (5)</td></tr>
+ <tr><td>Wheel</td><td>Camera zoom</td></tr>
+ <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
+ </table>
+ <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div></div><button id="resumeBtn">Resume</button></div>
+<div id="end" class="screen hidden"><h1 id="endTitle">MISSION COMPLETE</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
+<script type="module" src="game.js?v=5"></script>
 </body></html>
