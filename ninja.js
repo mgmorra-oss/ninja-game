@@ -55,14 +55,14 @@ function chain(parent, mat, segs, w, h, z) {
 
 export function createNinja(ctx) {
   const { T, rimify, inkHull, RAMP, RAMP2, skinM } = ctx;
-  const NRIM = new THREE.Color(0.38, 0.52, 1.08);
-  const dark = rimify(T(0x31406e), NRIM, 2.35);
-  const dark2 = rimify(T(0x1c2748), NRIM, 2.45);
-  const cloth = rimify(T(0x425384), NRIM, 2.25);
-  const wrap = rimify(T(0x7a86aa), NRIM, 2.2);
-  const wrap2 = rimify(T(0x96a0be), NRIM, 2.15);
-  const tabi = rimify(T(0x0c1018), NRIM, 3.05);
-  const glove = rimify(T(0x121826), NRIM, 3.05);
+  const NRIM = new THREE.Color(0.22, 0.34, 0.86);
+  const dark = rimify(T(0x141c2c), NRIM, 2.62);
+  const dark2 = rimify(T(0x0c1018), NRIM, 2.72);
+  const cloth = rimify(T(0x1c2740), NRIM, 2.52);
+  const wrap = rimify(T(0x36425c), NRIM, 2.46);
+  const wrap2 = rimify(T(0x45506c), NRIM, 2.4);
+  const tabi = rimify(T(0x080b12), NRIM, 3.2);
+  const glove = rimify(T(0x0b0e16), NRIM, 3.2);
   const red = rimify(T(0xe0283a, { emissive: 0x5a0a14 }), new THREE.Color(1.05, 0.32, 0.3), 2.1);
   const gold = T(0xc9a24a);
   const steel = T(0x2a2c38);
@@ -487,13 +487,13 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(lerp(0.38, 0.64, walkW), 0.96, runW) * moveW;
+    const swing = lerp(lerp(0.3, 0.48, walkW), 0.56, runW) * moveW;
     const sArm = Math.sin(ph - 0.38);
-    aLx = -0.28 - sArm * swing - runW * 0.12; aRx = -0.26 + sArm * swing - runW * 0.1;
-    eL = lerp(-0.78, -0.96, walkW) - Math.max(0, -sArm) * lerp(0.12, 0.46, runW) * moveW - runW * 0.36 + Math.max(0, sArm) * runW * 0.1;
-    eR = lerp(-0.78, -0.96, walkW) - Math.max(0, sArm) * lerp(0.12, 0.46, runW) * moveW - runW * 0.36 + Math.max(0, -sArm) * runW * 0.1;
-    azL = -0.18 - runW * 0.06; azR = 0.18 + runW * 0.06;
-    hyL = 0.14; hyR = -0.14; hLy = 0.12 - sArm * 0.18 * moveW; hRy = 0.1 + sArm * 0.18 * moveW;
+    aLx = -0.16 - sArm * swing - runW * 0.04; aRx = -0.14 + sArm * swing - runW * 0.03;
+    eL = lerp(-1.08, -1.28, walkW) - Math.max(0, -sArm) * lerp(0.16, 0.34, runW) * moveW - runW * 0.42 + Math.max(0, sArm) * runW * 0.08;
+    eR = lerp(-1.08, -1.28, walkW) - Math.max(0, sArm) * lerp(0.16, 0.34, runW) * moveW - runW * 0.42 + Math.max(0, -sArm) * runW * 0.08;
+    azL = -0.12 - runW * 0.05; azR = 0.12 + runW * 0.05;
+    hyL = 0.16; hyR = -0.16; hLy = 0.14 - sArm * 0.18 * moveW; hRy = 0.12 + sArm * 0.18 * moveW;
     if (idleW > 0.001) {
       let iLx = -0.52 + Math.sin(t * 1.15) * 0.045, iRx = -1.28 + Math.sin(t * 1.15 + 0.6) * 0.035;
       let ieL = -1.22, ieR = -1.96, iazL = 0.26, iazR = -0.52;
@@ -513,20 +513,20 @@ function animate(g, dt, env) {
       hLz = lerp(hLz, ihLz, idleW); hRz = lerp(hRz, ihRz, idleW);
     }
     if (crouchW > 0.001) {
-      const cLx = -0.58 - s * 0.1 * moveW, cRx = -0.74 + s * 0.08 * moveW;
+      const cLx = -0.14 - s * 0.08 * moveW, cRx = -0.2 + s * 0.07 * moveW;
       aLx = lerp(aLx, cLx, crouchW); aRx = lerp(aRx, cRx, crouchW);
-      eL = lerp(eL, -1.18, crouchW); eR = lerp(eR, -1.28, crouchW);
-      azL = lerp(azL, 0.18, crouchW); azR = lerp(azR, -0.24, crouchW);
-      hLy = lerp(hLy, 0.22, crouchW); hRy = lerp(hRy, 0.3, crouchW);
-      hyL = lerp(hyL, 0.14, crouchW); hyR = lerp(hyR, -0.2, crouchW);
+      eL = lerp(eL, -2.08, crouchW); eR = lerp(eR, -2.16, crouchW);
+      azL = lerp(azL, 0.1, crouchW); azR = lerp(azR, -0.16, crouchW);
+      hLy = lerp(hLy, 0.22, crouchW); hRy = lerp(hRy, 0.28, crouchW);
+      hyL = lerp(hyL, 0.1, crouchW); hyR = lerp(hyR, -0.14, crouchW);
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
-      aLx = lerp(aLx, lerp(-1.52, -1.82, up) - dn * 0.28, airW);
-      aRx = lerp(aRx, lerp(-0.78, -0.18, up) + dn * 0.22, airW);
-      eL = lerp(eL, lerp(-0.72, -0.38, up) - dn * 0.18, airW); eR = lerp(eR, lerp(-1.28, -0.32, up) - dn * 0.22, airW);
-      azL = lerp(azL, lerp(-0.2, -0.5, up), airW); azR = lerp(azR, lerp(0.22, 0.54, up), airW);
-      hLy = lerp(hLy, lerp(0.32, 0.26, up), airW); hRy = lerp(hRy, lerp(0.4, 0.1, up), airW);
+      aLx = lerp(aLx, lerp(-0.92, -1.18, up) - dn * 0.16, airW);
+      aRx = lerp(aRx, lerp(-0.62, -0.28, up) + dn * 0.12, airW);
+      eL = lerp(eL, lerp(-1.18, -0.92, up) - dn * 0.12, airW); eR = lerp(eR, lerp(-1.42, -0.78, up) - dn * 0.14, airW);
+      azL = lerp(azL, lerp(-0.16, -0.34, up), airW); azR = lerp(azR, lerp(0.18, 0.36, up), airW);
+      hLy = lerp(hLy, lerp(0.28, 0.22, up), airW); hRy = lerp(hRy, lerp(0.32, 0.12, up), airW);
     }
   }
   if (flipping) {
@@ -535,10 +535,11 @@ function animate(g, dt, env) {
     azL = 0.22 + flipTuck * 0.12; azR = -0.22 - flipTuck * 0.12;
     hLy = 0.36 + flipTuck * 0.34; hRy = 0.34 + flipTuck * 0.34; hyL = 0.18; hyR = -0.16;
   }
-  aLx -= startK * 0.42; aRx -= startK * 0.34;
-  aLx += stopK * 0.26; aRx += stopK * 0.22;
-  aLx -= landK * 0.42; aRx -= landK * 0.38;
-  eL -= landK * 0.32; eR -= landK * 0.3;
+  aLx -= startK * 0.28; aRx -= startK * 0.22;
+  aLx += stopK * 0.18; aRx += stopK * 0.14;
+  aLx -= landK * 0.1; aRx -= landK * 0.08;
+  eL -= landK * 0.22; eR -= landK * 0.2;
+  azL -= landK * 0.22; azR += landK * 0.22;
 
   let tw = torY;
   if (u.act) {
