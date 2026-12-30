@@ -55,7 +55,7 @@ function chain(parent, mat, segs, w, h, z) {
 
 export function createNinja(ctx) {
   const { T, rimify, inkHull, RAMP, RAMP2, skinM } = ctx;
-  const NRIM = new THREE.Color(0.52, 0.68, 1.28);
+  const NRIM = new THREE.Color(0.62, 0.78, 1.42);
   const dark = rimify(T(0x2a335c), NRIM, 2.4);
   const dark2 = rimify(T(0x14182c), NRIM, 2.5);
   const cloth = rimify(T(0x3a4578), NRIM, 2.3);
