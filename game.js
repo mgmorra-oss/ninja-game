@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=16';
+import { createNinja } from './ninja.js?v=18';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -24,7 +24,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const FOGC=new THREE.Color(0x0b1328); scene.fog=new THREE.FogExp2(FOGC,0.0152); scene.background=FOGC.clone();
+const FOGC=new THREE.Color(0x0b1328); scene.fog=new THREE.FogExp2(FOGC,0.0168); scene.background=FOGC.clone();
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,500);
 const uTime={value:0};
 
@@ -37,10 +37,10 @@ function canvasTex(w,h,draw,rep=[1,1]){const c=document.createElement('canvas');
 
 // lights: cool moon vs warm lanterns
 const MOONDIR=new THREE.Vector3(-0.5,0.36,-0.79).normalize();
-scene.add(new THREE.HemisphereLight(0x3a5898,0x0a1020,0.58));
-const moon=new THREE.DirectionalLight(0xc8d8ff,3.28); moon.castShadow=true;
-const moonFill=new THREE.DirectionalLight(0x5a74b4,0.34); moonFill.position.set(40,28,50); scene.add(moonFill);
-const moonRim=new THREE.DirectionalLight(0xb4c8ff,1.42); scene.add(moonRim);
+scene.add(new THREE.HemisphereLight(0x35548f,0x080c18,0.5));
+const moon=new THREE.DirectionalLight(0xc8d8ff,3.46); moon.castShadow=true;
+const moonFill=new THREE.DirectionalLight(0x4e68a8,0.26); moonFill.position.set(40,28,50); scene.add(moonFill);
+const moonRim=new THREE.DirectionalLight(0xc4d4ff,1.88); scene.add(moonRim);
 moon.shadow.mapSize.set(QP[quality].shadow,QP[quality].shadow); Object.assign(moon.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});
 moon.shadow.bias=-0.0006; moon.shadow.normalBias=0.04; moon.shadow.camera.updateProjectionMatrix();
 moon.target.position.set(0,0,-50); moon.position.copy(moon.target.position).addScaledVector(MOONDIR,140); scene.add(moon,moon.target);
@@ -54,10 +54,10 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(450,48,24),new THREE.ShaderMat
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
  void main(){vec3 d=normalize(vD);float y=d.y;
-  vec3 zen=vec3(.001,.003,.018),mid=vec3(.016,.03,.11),hor=vec3(.055,.09,.24);
+  vec3 zen=vec3(.001,.002,.014),mid=vec3(.018,.034,.13),hor=vec3(.07,.11,.28);
   vec3 c=mix(hor,mid,smoothstep(0.,.25,y));c=mix(c,zen,smoothstep(.25,.85,y));
   float md=dot(d,moonDir);
-  c+=vec3(.14,.22,.5)*pow(max(md,0.),7.)*.62+vec3(.72,.82,1.1)*pow(max(md,0.),48.)*1.05+vec3(1.18,1.1,.98)*pow(max(md,0.),620.)*1.42;
+  c+=vec3(.16,.24,.54)*pow(max(md,0.),6.4)*.78+vec3(.78,.88,1.16)*pow(max(md,0.),42.)*1.18+vec3(1.22,1.14,1.02)*pow(max(md,0.),580.)*1.55;
   // milky way band
   vec3 mwN=normalize(vec3(.35,.55,-.75));float mw=pow(1.-abs(dot(d,mwN)),6.2);
   float mwn=fbm(vec2(atan(d.z,d.x)*3.2,y*6.));c+=vec3(.22,.26,.5)*mw*(.4+.7*mwn)*smoothstep(.02,.18,y);
@@ -215,7 +215,7 @@ const waterMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifo
   float rings=step(.96,sin(r*26.-time*2.))*(1.-r)*.14;c+=vec3(.6,.75,1.)*rings;
   float foam=smoothstep(.93,.99,r)*.7*(.6+.4*step(.0,sin(atan(p.y-center.y,p.x-center.x)*14.+time)));c=mix(c,vec3(.7,.82,1.),foam*.55);
   float caus=pow(max(0.,sin(p.x*3.1+time*1.4)+sin(p.y*2.7-time*1.1)+sin((p.x+p.y)*4.2+time*.8)),2.)*.08;
-  c+=vec3(.15,.35,.4)*caus*(1.-r);float fd=length(cameraPosition-vWP);c=mix(c,fogC,1.-exp(-fd*fd*.0152*.0152));
+  c+=vec3(.15,.35,.4)*caus*(1.-r);float fd=length(cameraPosition-vWP);c=mix(c,fogC,1.-exp(-fd*fd*.0168*.0168));
   gl_FragColor=vec4(c,mix(.94,mix(.7,.97,fres),useRefl));}`});
 let reflector=null;
 {const w=new THREE.Mesh(new THREE.CircleGeometry(POND.r,64),waterMat);w.rotation.x=-Math.PI/2;w.position.set(POND.x,0.07,POND.z);w.renderOrder=1;scene.add(w);
@@ -381,7 +381,7 @@ const mistMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:fa
  fragmentShader:`uniform float time,amt;uniform vec3 fogC;varying vec3 vWP;varying float vF;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  void main(){vec2 p=vWP.xz*.045+vec2(time*.012,time*.004)+vWP.y;float m=n(p)*.6+n(p*2.3-time*.01)*.4;float a=smoothstep(.45,.8,m);
-  vec2 e=abs(vWP.xz-vec2(0.,-53.))/vec2(36.,75.);float edge=1.-smoothstep(.6,1.,max(e.x,e.y));gl_FragColor=vec4(fogC,a*.16*vF*amt*edge);}`});
+  vec2 e=abs(vWP.xz-vec2(0.,-53.))/vec2(36.,75.);float edge=1.-smoothstep(.6,1.,max(e.x,e.y));gl_FragColor=vec4(fogC,a*.22*vF*amt*edge);}`});
 const mistLayers=[], shaftCards=[];
 {for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(90,160),mistMat);m.rotation.x=-Math.PI/2;m.position.set(0,0.45+i*0.7,-52);m.renderOrder=4;m.userData.dyn=1;scene.add(m);mistLayers.push(m);}}
 // ---------- footstep dust / leaves / splashes (pooled) ----------
@@ -492,12 +492,12 @@ const inkPass=new ShaderPass({uniforms:{tScene:{value:null},tDepth:{value:null},
  vec3 atmos(vec3 col){float dr=texture2D(tDepth,vUv).x;vec4 v=invProj*vec4(vUv*2.-1.,dr*2.-1.,1.);v/=v.w;vec3 wp=(camW*v).xyz;vec3 rd=wp-camPos;float L=length(rd);rd/=L;L=min(L,140.);
   float H=1.3,y0=max(camPos.y,0.),y1=y0+rd.y*L,dy=y1-y0;float I=abs(dy)<1e-3?L*exp(-y0/H):L*H*(exp(-y0/H)-exp(-max(y1,-1.)/H))/dy;
   vec3 mp=camPos+rd*min(L,30.)*.7;float nz=nn(mp.xz*.09+vec2(time*.03,time*.01))*.6+nn(mp.xz*.23-time*.02)*.4;
-  float mist=1.-exp(-max(I,0.)*.034*(.45+nz)*atmo);col=mix(col,vec3(.06,.1,.24),mist*.88);
+  float mist=1.-exp(-max(I,0.)*.04*(.45+nz)*atmo);col=mix(col,vec3(.055,.095,.23),mist*.92);
   if(vol>0.){float Lr=length(wp-camPos);float acc2=0.;for(int i=0;i<8;i++){vec4 l=lp[i];if(l.w<=0.)continue;vec3 oc=l.xyz-camPos;float t0=dot(oc,rd);float hd=max(length(oc-rd*t0),.45);acc2+=(atan((Lr-t0)/hd)-atan(-t0/hd))/hd*l.w*(.75+.5*nz)*smoothstep(2.,8.,length(oc));}
    col+=vec3(1.,.5,.2)*min(acc2*.00095,.16)*vol;float mf=pow(max(dot(rd,moonDir),0.),5.);col+=vec3(.22,.32,.7)*mist*mf*.32*vol;}
   if(shafts>0.){vec3 ax=normalize(cross(moonDir,vec3(0,1,0))),ay=cross(ax,moonDir);float Ls=min(L,70.),st=Ls/8.,acc=0.,j=hh(vUv*res);
    for(int i=0;i<8;i++){vec3 q=camPos+rd*(st*(float(i)+j));vec2 pq=vec2(dot(q,ax),dot(q,ay));float s=smoothstep(.6,.85,nn(pq*vec2(.11,.03)+vec2(time*.015,0.)));acc+=s*smoothstep(28.,2.,q.y)*smoothstep(-.5,1.5,q.y)*st;}
-   col+=vec3(.42,.55,1.)*acc*.011*shafts;}
+   col+=vec3(.46,.58,1.)*acc*.014*shafts;}
   return col;}
  float lz(vec2 uv){float d=texture2D(tDepth,uv).x;return -perspectiveDepthToViewZ(d,near,far);}
  // plane-aware screen-space AO: pairs of opposite taps, 1/z is linear on flat surfaces so only creases darken
