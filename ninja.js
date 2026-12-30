@@ -174,19 +174,19 @@ export function createNinja(ctx) {
   mask.scale.setScalar(1.03); head.add(mask);
   const face = new THREE.Mesh(new THREE.SphereGeometry(0.208, 20, 12, -1.08, 2.16, 0.7, 0.62), skinM);
   face.position.z = 0.018; head.add(face); face.userData.noHull = true;
-  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), skinM);
-  cheekL.scale.set(1.05, 0.68, 0.5); cheekL.position.set(-0.1, -0.018, 0.162); head.add(cheekL); cheekL.userData.noHull = true;
-  const cheekR = cheekL.clone(); cheekR.position.x = 0.1; head.add(cheekR); cheekR.userData.noHull = true;
+  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), skinM);
+  cheekL.scale.set(0.92, 0.58, 0.36); cheekL.position.set(-0.09, -0.024, 0.148); head.add(cheekL); cheekL.userData.noHull = true;
+  const cheekR = cheekL.clone(); cheekR.position.x = 0.09; head.add(cheekR); cheekR.userData.noHull = true;
 
   const eyes = [];
   [-1, 1].forEach(s => {
     const eg = new THREE.Group(); eg.position.set(s * 0.068, 0.03, 0.188);
     const socket = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), socketM);
     socket.scale.set(1.22, 0.92, 0.28); socket.position.z = -0.006; eg.add(socket); socket.userData.noHull = true;
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), eyeW);
-    white.scale.set(1.22, 0.86, 0.38); eg.add(white); white.userData.noHull = true;
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), irisM);
-    iris.position.z = 0.018; iris.scale.set(1, 1.12, 0.48); eg.add(iris); iris.userData.noHull = true;
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), eyeW);
+    white.scale.set(1.14, 0.78, 0.36); eg.add(white); white.userData.noHull = true;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), irisM);
+    iris.position.z = 0.018; iris.scale.set(1, 1.16, 0.48); eg.add(iris); iris.userData.noHull = true;
     const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), pupilM);
     pupil.position.z = 0.028; eg.add(pupil); pupil.userData.noHull = true;
     const glint = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 5), glintM);
@@ -220,8 +220,17 @@ export function createNinja(ctx) {
 
   inkHull(g);
 
-  const SEG = 18;
-  const sg = new THREE.PlaneGeometry(0.34, 2.05, 4, SEG);
+  const SEG = 22;
+  const sg = new THREE.PlaneGeometry(0.22, 2.2, 5, SEG);
+  {
+    const pos = sg.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const k = clamp((1.05 - pos.getY(i)) / 2.2, 0, 1);
+      pos.setX(i, pos.getX(i) * (1 - k * 0.66));
+      pos.setZ(i, pos.getZ(i) + Math.sin(k * Math.PI) * 0.018);
+    }
+    pos.needsUpdate = true; sg.computeVertexNormals();
+  }
   const scarf = new THREE.Mesh(sg, new THREE.MeshToonMaterial({ color: 0xff3344, emissive: 0x6a0a14, gradientMap: RAMP2, side: THREE.DoubleSide }));
   scarf.castShadow = true; scarf.frustumCulled = false;
   scarf.userData.base = sg.attributes.position.array.slice();
@@ -240,6 +249,7 @@ export function createNinja(ctx) {
     planted: false, landT: 0, wasGround: true, airT: 0, lastStep: -1, blink: 0, blinkT: 1.8,
     scarfVel: new Float32Array(sg.attributes.position.count * 3),
     prevPos: new THREE.Vector3(), speed: 0, prevSpd: 0, turn: 0, squash: 1, stopT: 0, startT: 0, chestS: 1, accel: 0,
+    scarfSpd: 0, lookSaccade: 0, saccadeT: 0.8,
   };
   g.userData = u;
   return { group: g, animate: (dt, env) => animate(g, dt, env), reset: () => resetPose(g) };
@@ -249,7 +259,7 @@ function resetPose(g) {
   const u = g.userData;
   u.hip.rotation.set(0, 0, 0); u.torso.rotation.set(0, 0, 0); u.head.rotation.set(0, 0, 0);
   u.spine.rotation.set(0, 0, 0); u.flipT = null; u.act = null; u.planted = false; u.landT = 0;
-  u.springs = {}; u.phase = 0; u.speed = 0; u.prevSpd = 0; u.stopT = 0; u.startT = 0; u.accel = 0;
+  u.springs = {}; u.phase = 0; u.speed = 0; u.prevSpd = 0; u.stopT = 0; u.startT = 0; u.accel = 0; u.scarfSpd = 0;
 }
 
 function animate(g, dt, env) {
@@ -260,6 +270,7 @@ function animate(g, dt, env) {
   const inst = dist / Math.max(dt, 1e-3);
   u.prevPos.copy(P.pos);
   u.speed = damp(u.speed, Math.min(inst, 9), 11, dt);
+  u.scarfSpd = damp(u.scarfSpd, u.speed, 5.4, dt);
   const spd = u.speed;
   u.accel = damp(u.accel, (spd - u.prevSpd) / Math.max(dt, 1e-3), 8, dt);
   if (u.prevSpd < 0.7 && spd > 1.6 && P.ground) u.startT = 0.28;
@@ -279,10 +290,10 @@ function animate(g, dt, env) {
   const ph = u.phase;
   const s = Math.sin(ph);
 
-  if (P.ground && !u.wasGround && u.airT > 0.1) { u.landT = 0.32; env.stepFx?.(P.pos.x, P.pos.y, P.pos.z, 18); }
+  if (P.ground && !u.wasGround && u.airT > 0.1) { u.landT = 0.38; env.stepFx?.(P.pos.x, P.pos.y, P.pos.z, 18); }
   u.airT = P.ground ? 0 : u.airT + dt; u.wasGround = P.ground;
   if (u.landT > 0) u.landT -= dt;
-  const landK = u.landT > 0 ? Math.sin((1 - u.landT / 0.32) * Math.PI) : 0;
+  const landK = u.landT > 0 ? Math.sin((1 - u.landT / 0.38) * Math.PI) : 0;
   const stopK = u.stopT > 0 ? Math.sin((u.stopT / 0.38) * Math.PI) : 0;
   const startK = u.startT > 0 ? Math.sin((u.startT / 0.28) * Math.PI) : 0;
   const flipping = u.flipT != null;
@@ -292,16 +303,20 @@ function animate(g, dt, env) {
   if (u.blink > 0) u.blink -= dt;
   if (spd < 0.18 && P.ground && !u.act) {
     u.fidgetT -= dt;
-    if (u.fidgetT <= 0) { u.fidget = 1 + ((Math.random() * 5) | 0); u.fidgetT = 2.2 + Math.random() * 2.8; u.fidgetAge = 0; }
+    if (u.fidgetT <= 0) { u.fidget = 1 + ((Math.random() * 6) | 0); u.fidgetT = 2.0 + Math.random() * 2.6; u.fidgetAge = 0; }
   } else u.fidget = 0;
   if (u.fidget) u.fidgetAge = (u.fidgetAge || 0) + dt;
+  u.saccadeT -= dt;
+  if (u.saccadeT <= 0) { u.lookSaccade = (Math.random() - 0.5) * (spd < 0.2 ? 0.22 : 0.08); u.saccadeT = 0.45 + Math.random() * 1.1; }
 
   const bodyYaw = g.rotation.y;
-  let wantLookY = clamp(angDiff(env.yaw ?? bodyYaw, bodyYaw), -0.95, 0.95);
+  let wantLookY = clamp(angDiff(env.yaw ?? bodyYaw, bodyYaw), -0.95, 0.95) + u.lookSaccade;
   let wantLookX = clamp(-(env.pitch ?? 0.2) * 0.5, -0.38, 0.42);
   if (spd < 0.22 && u.fidget === 2) wantLookY += Math.sin(u.fidgetAge * 2.4) * 0.7;
   if (spd < 0.22 && u.fidget === 5) wantLookY += Math.sin(clamp(u.fidgetAge / 1.1, 0, 1) * Math.PI) * 0.85;
-  if (crouch) { wantLookX -= 0.14; wantLookY *= 0.75; }
+  if (spd < 0.22 && u.fidget === 6) { wantLookY += 0.55; wantLookX += 0.12; }
+  if (crouch) { wantLookX -= 0.16; wantLookY *= 0.7; }
+  if (runW > 0.4) wantLookX -= 0.06;
   u.lookYaw = damp(u.lookYaw, wantLookY, 7, dt);
   u.lookPitch = damp(u.lookPitch, wantLookX, 7, dt);
 
@@ -313,48 +328,50 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.14 * u.chestS, 1, 0.8 * (2 - u.chestS));
 
-  let hipY = crouch ? 0.4 : 0.86;
+  let hipY = crouch ? 0.34 : 0.86;
   hipY += breath;
-  hipY -= landK * 0.22;
-  hipY -= stopK * 0.07;
-  hipY -= startK * 0.05;
-  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.03 : lerp(0.026, 0.085, runW)) * moveW;
-  if (spd < 0.18 && P.ground) hipY += Math.sin(t * 1.15) * 0.01;
+  hipY -= landK * 0.26;
+  hipY -= stopK * 0.08;
+  hipY -= startK * 0.06;
+  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.034 : lerp(0.03, 0.1, runW)) * moveW;
+  if (spd < 0.18 && P.ground) hipY += Math.sin(t * 1.15) * 0.012;
   if (air) hipY += 0.03;
-  if (flipping) hipY += 0.08;
-  u.hip.position.y = spr(u.springs, 'hipY', hipY, dt, 17, 0.74);
-  const squash = 1 - landK * 0.18 + (air && P.vy > 1 ? 0.06 : 0) - stopK * 0.05 - startK * 0.04;
-  u.squash = damp(u.squash, squash, 15, dt);
+  if (flipping) hipY += 0.1;
+  u.hip.position.y = spr(u.springs, 'hipY', hipY, dt, 16, 0.7);
+  const squash = 1 - landK * 0.22 + (air && P.vy > 1 ? 0.07 : 0) - stopK * 0.055 - startK * 0.05;
+  u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.62 : lerp(0.06, 0.18, walkW) + runW * 0.48;
-  torX += stopK * 0.26;
-  torX += startK * 0.2;
-  torX += clamp(u.accel * 0.012, -0.08, 0.14);
-  let torY = -s * (crouch ? 0.12 : lerp(0.14, 0.26, runW)) * moveW;
-  let torZ = clamp(-u.turn * 0.78, -0.38, 0.38) * Math.max(moveW, 0.15);
-  if (spd < 0.18 && P.ground) torZ += Math.sin(t * 0.72) * 0.045;
-  if (air) { torX = P.vy > 0 ? 0.26 : -0.1; torY = 0; }
+  let torX = crouch ? 0.72 : lerp(0.07, 0.2, walkW) + runW * 0.54;
+  torX += stopK * 0.28;
+  torX += startK * 0.24;
+  torX += clamp(u.accel * 0.014, -0.1, 0.16);
+  let torY = -s * (crouch ? 0.14 : lerp(0.16, 0.3, runW)) * moveW;
+  let torZ = clamp(-u.turn * 0.88, -0.42, 0.42) * Math.max(moveW, 0.15);
+  if (spd < 0.18 && P.ground) torZ += Math.sin(t * 0.72) * 0.05;
+  if (air) { torX = P.vy > 0 ? 0.28 : -0.12; torY = 0; }
   if (grap) { torX = -0.18; torY = 0; }
-  if (flipping) { torX = 0.35; torY = 0; }
-  if (u.fidget === 1) torZ += Math.sin(u.fidgetAge * 2.6) * 0.12;
-  if (u.fidget === 4) torY += 0.28 * Math.sin(clamp(u.fidgetAge / 0.85, 0, 1) * Math.PI);
+  if (flipping) { torX = 0.42; torY = 0; }
+  if (u.fidget === 1) torZ += Math.sin(u.fidgetAge * 2.6) * 0.14;
+  if (u.fidget === 4) torY += 0.32 * Math.sin(clamp(u.fidgetAge / 0.85, 0, 1) * Math.PI);
+  if (u.fidget === 6) torY += 0.18;
   u.spine.rotation.x = spr(u.springs, 'spX', torX * 0.42, dt, 13);
   u.torso.rotation.x = spr(u.springs, 'toX', torX * 0.58, dt, 13);
   u.torso.rotation.y = spr(u.springs, 'toY', torY, dt, 12);
   u.torso.rotation.z = spr(u.springs, 'toZ', torZ, dt, 11);
-  u.hip.rotation.y = spr(u.springs, 'hpY', s * 0.16 * moveW * (crouch ? 0.55 : 1), dt, 13);
-  u.hip.rotation.z = spr(u.springs, 'hpZ', -torZ * 0.4 + s * 0.04 * moveW, dt, 11);
+  u.hip.rotation.y = spr(u.springs, 'hpY', s * 0.2 * moveW * (crouch ? 0.5 : 1), dt, 12);
+  u.hip.rotation.z = spr(u.springs, 'hpZ', -torZ * 0.45 + s * 0.05 * moveW, dt, 10);
 
-  let hdY = u.lookYaw, hdX = u.lookPitch + (crouch ? -0.24 : -torX * 0.32);
-  hdX += Math.abs(Math.sin(ph)) * 0.055 * runW * moveW;
-  hdX += startK * 0.08;
-  if (u.fidget === 3) { hdX += 0.2; hdY += 0.38; }
-  if (u.fidget === 2) hdY += Math.sin(u.fidgetAge * 2.4) * 0.12;
-  u.head.rotation.y = spr(u.springs, 'hdY', hdY, dt, 10, 0.82);
-  u.head.rotation.x = spr(u.springs, 'hdX', hdX, dt, 10, 0.82);
-  u.head.rotation.z = spr(u.springs, 'hdZ', -torZ * 0.45, dt, 9);
-  u.neck.rotation.y = u.head.rotation.y * 0.38;
+  let hdY = u.lookYaw, hdX = u.lookPitch + (crouch ? -0.28 : -torX * 0.34);
+  hdX += Math.abs(Math.sin(ph)) * 0.07 * runW * moveW;
+  hdX += startK * 0.1;
+  if (u.fidget === 3) { hdX += 0.22; hdY += 0.42; }
+  if (u.fidget === 2) hdY += Math.sin(u.fidgetAge * 2.4) * 0.14;
+  if (u.fidget === 6) { hdY += 0.48; hdX += 0.1; }
+  u.head.rotation.y = spr(u.springs, 'hdY', hdY, dt, 9, 0.78);
+  u.head.rotation.x = spr(u.springs, 'hdX', hdX, dt, 9, 0.78);
+  u.head.rotation.z = spr(u.springs, 'hdZ', -torZ * 0.5, dt, 8);
+  u.neck.rotation.y = u.head.rotation.y * 0.42;
 
   const blink = u.blink > 0 ? 1 : 0;
   u.eyes.forEach((e, i) => {
@@ -363,8 +380,8 @@ function animate(g, dt, env) {
     e.iris.position.y = -u.lookPitch * 0.016;
     e.pupil.position.x = e.iris.position.x; e.pupil.position.y = e.iris.position.y;
     e.glint.position.x = 0.012 + e.iris.position.x; e.glint.position.y = 0.012 + e.iris.position.y;
-    e.brow.rotation.z = (i ? -1 : 1) * (0.28 + (crouch ? 0.16 : 0) + runW * 0.12 + (u.act ? 0.1 : 0));
-    e.lash.position.y = blink ? 0.01 : 0.046;
+    e.brow.rotation.z = (i ? -1 : 1) * (0.3 + (crouch ? 0.2 : 0) + runW * 0.14 + (u.act ? 0.12 : 0) + landK * 0.08);
+    e.lash.position.y = blink ? 0.01 : 0.044;
   });
 
   let aLx, aRx, eL, eR, azL, azR, hLy = 0, hRy = 0;
@@ -375,24 +392,27 @@ function animate(g, dt, env) {
     aLx = up ? -2.25 : -1.05; aRx = up ? -0.55 : -1.55;
     eL = -0.85; eR = -0.95; azL = -0.62; azR = 0.62;
   } else if (crouch) {
-    aLx = -1.05 - s * 0.28 * moveW; aRx = -1.22 + s * 0.28 * moveW;
-    eL = -1.62; eR = -1.72; azL = -0.34; azR = 0.38;
+    aLx = -1.18 - s * 0.22 * moveW; aRx = -1.32 + s * 0.22 * moveW;
+    eL = -1.78; eR = -1.86; azL = -0.42; azR = 0.46;
   } else {
-    const swing = lerp(0.7, 1.38, runW) * moveW;
+    const swing = lerp(0.78, 1.52, runW) * moveW;
     aLx = -s * swing; aRx = s * swing;
-    eL = -0.32 - Math.max(0, s) * 0.62 * moveW - runW * 0.42;
-    eR = -0.32 - Math.max(0, -s) * 0.62 * moveW - runW * 0.42;
-    azL = -0.16 - runW * 0.28; azR = 0.16 + runW * 0.28;
+    eL = -0.36 - Math.max(0, s) * 0.7 * moveW - runW * 0.5;
+    eR = -0.36 - Math.max(0, -s) * 0.7 * moveW - runW * 0.5;
+    azL = -0.18 - runW * 0.32; azR = 0.18 + runW * 0.32;
     if (spd < 0.18) {
-      aLx = -0.12; aRx = -0.34; eL = -0.48; eR = -0.86; azL = -0.18; azR = 0.4;
-      if (u.fidget === 3) { aRx = -1.35; eR = -1.55; hRy = 0.4; }
-      if (u.fidget === 1) { aLx += 0.12; aRx -= 0.08; }
-      if (u.fidget === 4) { aLx = -0.55; eL = -1.1; }
+      aLx = -0.14; aRx = -0.38; eL = -0.52; eR = -0.92; azL = -0.2; azR = 0.42;
+      if (u.fidget === 3) { aRx = -1.42; eR = -1.62; hRy = 0.45; }
+      if (u.fidget === 1) { aLx += 0.14; aRx -= 0.1; }
+      if (u.fidget === 4) { aLx = -0.62; eL = -1.18; }
+      if (u.fidget === 6) { aRx = -1.15; eR = -1.35; hRy = 0.28; }
     }
   }
   if (flipping) {
-    aLx = -2.55; aRx = -2.45; eL = -1.35; eR = -1.3; azL = -0.35; azR = 0.35;
+    aLx = -2.7; aRx = -2.6; eL = -1.5; eR = -1.45; azL = -0.28; azR = 0.28;
   }
+  aLx -= startK * 0.35; aRx -= startK * 0.28;
+  aLx += stopK * 0.22; aRx += stopK * 0.18;
 
   let tw = u.torso.rotation.y;
   if (u.act) {
@@ -419,12 +439,12 @@ function animate(g, dt, env) {
     }
   }
 
-  u.armL.rotation.x = spr(u.springs, 'aLx', aLx, dt, 14);
-  u.armR.rotation.x = spr(u.springs, 'aRx', aRx, dt, 14);
-  u.elL.rotation.x = spr(u.springs, 'eL', eL, dt, 15);
-  u.elR.rotation.x = spr(u.springs, 'eR', eR, dt, 15);
-  u.armL.rotation.z = spr(u.springs, 'azL', azL, dt, 13);
-  u.armR.rotation.z = spr(u.springs, 'azR', azR, dt, 13);
+  u.armL.rotation.x = spr(u.springs, 'aLx', aLx, dt, 12, 0.82);
+  u.armR.rotation.x = spr(u.springs, 'aRx', aRx, dt, 12, 0.82);
+  u.elL.rotation.x = spr(u.springs, 'eL', eL, dt, 13, 0.8);
+  u.elR.rotation.x = spr(u.springs, 'eR', eR, dt, 13, 0.8);
+  u.armL.rotation.z = spr(u.springs, 'azL', azL, dt, 11, 0.84);
+  u.armR.rotation.z = spr(u.springs, 'azR', azR, dt, 11, 0.84);
   u.handL.rotation.x = spr(u.springs, 'hL', hLy, dt, 11);
   u.handR.rotation.x = spr(u.springs, 'hR', hRy, dt, 11);
 
@@ -466,7 +486,7 @@ function animate(g, dt, env) {
     const start = plant.clone();
     const end = rest.clone().addScaledVector(fwd, stride * 0.52);
     const p = start.lerp(end, smooth(uSw));
-    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.09 : lerp(0.13, 0.24, runW));
+    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.07 : lerp(0.14, 0.28, runW));
     return p;
   }
 
@@ -495,17 +515,17 @@ function animate(g, dt, env) {
     u.flipT += dt; const k = Math.min(1, u.flipT / 0.58);
     const ease = k < 0.16 ? (k / 0.16) * 0.08 : 0.08 + (1 - Math.pow(1 - (k - 0.16) / 0.84, 2.4)) * 0.92;
     u.hip.rotation.x = ease * Math.PI * 2;
-    u.torso.rotation.x = Math.sin(k * Math.PI) * 0.62;
-    u.armL.rotation.x = -2.55; u.armR.rotation.x = -2.45;
-    u.elL.rotation.x = -1.35; u.elR.rotation.x = -1.3;
+    u.torso.rotation.x = Math.sin(k * Math.PI) * 0.7;
+    u.armL.rotation.x = -2.7; u.armR.rotation.x = -2.6;
+    u.elL.rotation.x = -1.5; u.elR.rotation.x = -1.45;
     if (k >= 1 || (P.ground && u.flipT > 0.12)) { u.flipT = null; u.hip.rotation.x = 0; }
-  } else u.hip.rotation.x = spr(u.springs, 'hpX', landK * 0.24 + stopK * 0.1 - startK * 0.06, dt, 15);
+  } else u.hip.rotation.x = spr(u.springs, 'hpX', landK * 0.28 + stopK * 0.12 - startK * 0.08, dt, 14);
 
-  const swordLag = -u.speed * 0.04 - u.turn * 0.18 + Math.sin(t * 3.2) * 0.025;
-  u.sword.rotation.x = spr(u.springs, 'swX', swordLag, dt, 8, 0.68);
-  u.sword.rotation.z = spr(u.springs, 'swZ', 0.62 + u.turn * 0.1, dt, 8, 0.68);
+  const swordLag = -u.scarfSpd * 0.05 - u.turn * 0.22 + Math.sin(t * 3.2) * 0.03;
+  u.sword.rotation.x = spr(u.springs, 'swX', swordLag, dt, 7.2, 0.62);
+  u.sword.rotation.z = spr(u.springs, 'swZ', 0.62 + u.turn * 0.12, dt, 7.2, 0.62);
 
-  const wind = 0.42 + spd * 0.18 + (air ? 0.42 : 0) + runW * 0.28 + (flipping ? 0.35 : 0);
+  const wind = 0.38 + u.scarfSpd * 0.2 + (air ? 0.46 : 0) + runW * 0.32 + (flipping ? 0.42 : 0);
   u.sashTails.forEach((bones, i) => {
     bones.forEach((tail, j) => {
       tail.rotation.x = spr(u.springs, 'saX' + i + j, 0.18 + wind * (0.16 + j * 0.1) + Math.sin(t * 6.2 + i + j) * 0.12, dt, 7.2 - j, 0.52);
@@ -525,18 +545,23 @@ function animate(g, dt, env) {
 
   const arr = u.scarf.geometry.attributes.position.array, b = u.scarf.userData.base;
   const sv = u.scarfVel;
+  const lagSpd = u.scarfSpd;
+  const lagRun = clamp((lagSpd - 3.2) / 2.8, 0, 1);
+  const lagWalk = clamp(lagSpd / 3.0, 0, 1) * (1 - lagRun);
   for (let i = 0; i < arr.length; i += 3) {
-    const k = (0.95 - b[i + 1]) / 2.05;
-    const lift = 0.18 + runW * 0.42 + walkW * 0.22 + (air ? 0.2 : 0) + (flipping ? 0.28 : 0) + Math.sin(t * 3.2 - k * 4.2) * 0.08;
-    const L = k * 2.05, ang = lift * (1 - 0.22 * k);
-    const tx = b[i] + L * 0.3 * Math.sin(k * 2.1) + Math.sin(t * 8.2 - k * 6.2) * 0.18 * k * (0.45 + spd * 0.08) + u.turn * 0.28 * k;
-    const ty = -L * Math.cos(ang) + Math.sin(t * 10.2 - k * 9.2) * 0.08 * k * (0.45 + runW);
-    const tz = -L * Math.sin(ang) - spd * 0.06 * k - runW * 0.14 * k;
-    sv[i] += (tx - arr[i]) * 24 * dt; sv[i + 1] += (ty - arr[i + 1]) * 24 * dt; sv[i + 2] += (tz - arr[i + 2]) * 24 * dt;
-    sv[i] *= 0.8; sv[i + 1] *= 0.8; sv[i + 2] *= 0.8;
-    arr[i] = clamp(arr[i] + sv[i], b[i] - 0.7, b[i] + 0.7);
-    arr[i + 1] = clamp(arr[i + 1] + sv[i + 1], -2.25, 0.28);
-    arr[i + 2] = clamp(arr[i + 2] + sv[i + 2], -2.35, 0.2);
+    const k = clamp((1.05 - b[i + 1]) / 2.2, 0, 1);
+    const wave = Math.sin(t * 7.6 - k * 9.2);
+    const lift = 0.07 + lagRun * 0.62 + lagWalk * 0.26 + (air ? 0.24 : 0) + (flipping ? 0.36 : 0) + Math.sin(t * 2.8 - k * 3.6) * 0.045;
+    const L = k * 2.2, ang = lift * (1 - 0.16 * k);
+    const twist = Math.sin(k * 3.6 + t * 2.1) * 0.11 * k + wave * 0.12 * k * (0.35 + lagRun);
+    const tx = b[i] + L * 0.2 * Math.sin(k * 2.3) + twist + u.turn * 0.34 * k;
+    const ty = -L * Math.cos(ang) + wave * 0.055 * k * (0.4 + lagRun);
+    const tz = -L * Math.sin(ang) - lagSpd * 0.075 * k - lagRun * 0.2 * k;
+    sv[i] += (tx - arr[i]) * 22 * dt; sv[i + 1] += (ty - arr[i + 1]) * 22 * dt; sv[i + 2] += (tz - arr[i + 2]) * 22 * dt;
+    sv[i] *= 0.78; sv[i + 1] *= 0.78; sv[i + 2] *= 0.78;
+    arr[i] = clamp(arr[i] + sv[i], b[i] - 0.72, b[i] + 0.72);
+    arr[i + 1] = clamp(arr[i + 1] + sv[i + 1], -2.32, 0.22);
+    arr[i + 2] = clamp(arr[i + 2] + sv[i + 2], -2.45, 0.16);
   }
   u.scarf.geometry.attributes.position.needsUpdate = true;
   u.scarf.geometry.computeVertexNormals();
