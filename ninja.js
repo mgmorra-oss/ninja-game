@@ -55,14 +55,14 @@ function chain(parent, mat, segs, w, h, z) {
 
 export function createNinja(ctx) {
   const { T, rimify, inkHull, RAMP, RAMP2, skinM } = ctx;
-  const NRIM = new THREE.Color(0.74, 0.88, 1.58);
-  const dark = rimify(T(0x323c68), NRIM, 2.55);
-  const dark2 = rimify(T(0x1a2038), NRIM, 2.65);
-  const cloth = rimify(T(0x445084), NRIM, 2.45);
-  const wrap = rimify(T(0x868eb8), NRIM, 2.45);
-  const wrap2 = rimify(T(0xaab2ce), NRIM, 2.25);
-  const tabi = rimify(T(0x10141e), NRIM, 2.85);
-  const glove = rimify(T(0x1a2034), NRIM, 2.85);
+  const NRIM = new THREE.Color(0.38, 0.52, 1.08);
+  const dark = rimify(T(0x1c2444), NRIM, 2.85);
+  const dark2 = rimify(T(0x101628), NRIM, 2.95);
+  const cloth = rimify(T(0x2a345c), NRIM, 2.75);
+  const wrap = rimify(T(0x5c668c), NRIM, 2.7);
+  const wrap2 = rimify(T(0x7a84a6), NRIM, 2.55);
+  const tabi = rimify(T(0x0c1018), NRIM, 3.05);
+  const glove = rimify(T(0x121826), NRIM, 3.05);
   const red = rimify(T(0xe0283a, { emissive: 0x5a0a14 }), new THREE.Color(1.05, 0.32, 0.3), 2.1);
   const gold = T(0xc9a24a);
   const steel = T(0x2a2c38);
@@ -360,8 +360,8 @@ function animate(g, dt, env) {
   if (flipping) {
     u.flipT += dt;
     flipK = Math.min(1, u.flipT / 0.58);
-    const tuckIn = smooth(clamp(flipK / 0.09, 0, 1));
-    const tuckOut = 1 - smooth(clamp((flipK - 0.8) / 0.18, 0, 1));
+    const tuckIn = smooth(clamp(flipK / 0.07, 0, 1));
+    const tuckOut = 1 - smooth(clamp((flipK - 0.78) / 0.2, 0, 1));
     flipTuck = tuckIn * tuckOut;
     flipSpin = flipK < 0.08 ? (flipK / 0.08) * 0.04 : 0.04 + (1 - Math.pow(1 - (flipK - 0.08) / 0.92, 1.42)) * 0.96;
     if (flipK >= 1 || (P.ground && u.flipT > 0.12)) {
@@ -395,7 +395,7 @@ function animate(g, dt, env) {
   if (crouchW > 0.04) { wantLookX -= 0.2 * crouchW; wantLookY *= lerp(1, 0.52, crouchW); wantLookY += Math.sin(t * 0.62) * 0.32 * crouchW; }
   if (spd < 0.18 && P.ground && !u.act && crouchW < 0.3) { wantLookX -= 0.04; wantLookY += Math.sin(t * 0.38) * 0.08; }
   if (runW > 0.4) wantLookX -= 0.06;
-  if (airW > 0.2) { wantLookX += rise > 0 ? -0.12 * airW : 0.16 * airW; }
+  if (airW > 0.2) { wantLookX += rise > 0 ? -0.14 * airW : 0.22 * airW; }
   u.lookYaw = damp(u.lookYaw, wantLookY, 7, dt);
   u.lookPitch = damp(u.lookPitch, wantLookX, 7, dt);
 
@@ -434,9 +434,9 @@ function animate(g, dt, env) {
     torY += Math.sin(t * 0.41) * 0.1 * idleW;
   }
   if (airW > 0.001) {
-    torX = lerp(torX, rise > 0 ? 0.38 : -0.22, airW);
+    torX = lerp(torX, rise > 0 ? 0.4 : -0.08, airW);
     torY = lerp(torY, rise * 0.12, airW);
-    torZ = lerp(torZ, rise > 0 ? -0.08 : 0.06, airW);
+    torZ = lerp(torZ, rise > 0 ? -0.1 : 0.04, airW);
   }
   if (grap) { torX = -0.18; torY = 0; }
   if (flipping) { torX = 0.42 + flipTuck * 0.38; torY = 0; }
@@ -510,11 +510,11 @@ function animate(g, dt, env) {
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
-      aLx = lerp(aLx, lerp(-1.18, -1.92, up), airW);
-      aRx = lerp(aRx, lerp(-1.24, 0.62, up), airW);
-      eL = lerp(eL, lerp(-0.42, -0.58, up), airW); eR = lerp(eR, lerp(-0.46, -0.38, up), airW);
-      azL = lerp(azL, lerp(-1.08, -0.62, up), airW); azR = lerp(azR, lerp(1.12, 0.7, up), airW);
-      hLy = lerp(hLy, lerp(0.18, 0.28, up), airW); hRy = lerp(hRy, lerp(0.2, 0.12, up), airW);
+      aLx = lerp(aLx, lerp(-0.72, -1.62, up) - dn * 0.18, airW);
+      aRx = lerp(aRx, lerp(-0.86, -0.22, up) - dn * 0.12, airW);
+      eL = lerp(eL, lerp(-0.72, -0.48, up), airW); eR = lerp(eR, lerp(-0.68, -0.36, up), airW);
+      azL = lerp(azL, lerp(-0.92, -0.58, up), airW); azR = lerp(azR, lerp(0.96, 0.62, up), airW);
+      hLy = lerp(hLy, lerp(0.22, 0.3, up), airW); hRy = lerp(hRy, lerp(0.2, 0.14, up), airW);
     }
   }
   if (flipping) {
@@ -618,13 +618,13 @@ function animate(g, dt, env) {
         const rise = clamp(P.vy / 6.2, -1, 1);
         const up = Math.max(0, rise), dn = Math.max(0, -rise);
         if (side < 0) {
-          rest.addScaledVector(fwd, lerp(-0.1, -0.4, up) + dn * 0.08);
-          rest.addScaledVector(right, -0.08);
-          rest.y += lerp(0.14, 0.2, up) + dn * 0.1;
+          rest.addScaledVector(fwd, lerp(-0.08, -0.36, up) + dn * 0.16);
+          rest.addScaledVector(right, -0.07);
+          rest.y += lerp(0.1, 0.18, up) - dn * 0.04;
         } else {
-          rest.addScaledVector(fwd, lerp(0.14, 0.44, up) - dn * 0.06);
-          rest.addScaledVector(right, 0.08);
-          rest.y += lerp(0.18, 0.54, up) + dn * 0.16;
+          rest.addScaledVector(fwd, lerp(0.12, 0.42, up) + dn * 0.08);
+          rest.addScaledVector(right, 0.07);
+          rest.y += lerp(0.14, 0.5, up) - dn * 0.06;
         }
       }
       return rest;
@@ -663,10 +663,10 @@ function animate(g, dt, env) {
     g.updateMatrixWorld(true);
     u.hip.getWorldPosition(hipW);
     const hipPt = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(u.hip.matrixWorld);
-    const openL = hipPt(-0.13, -0.58, 0.08), openR = hipPt(0.13, -0.56, 0.1);
-    const tuckL = hipPt(-0.09, 0.2, 0.2), tuckR = hipPt(0.09, 0.22, 0.22);
+    const openL = hipPt(-0.12, -0.56, 0.08), openR = hipPt(0.12, -0.54, 0.1);
+    const tuckL = hipPt(-0.07, 0.3, 0.28), tuckR = hipPt(0.07, 0.32, 0.3);
     const tL = openL.lerp(tuckL, flipTuck), tR = openR.lerp(tuckR, flipTuck);
-    const poleL = hipPt(-0.13, 0.04, 0.5), poleR = hipPt(0.13, 0.04, 0.5);
+    const poleL = hipPt(-0.1, 0.08, 0.56), poleR = hipPt(0.1, 0.08, 0.56);
     twoBoneIK(u.legL, u.knL, tL, u.L1, u.L2, poleL);
     twoBoneIK(u.legR, u.knR, tR, u.L1, u.L2, poleR);
     u.ankL.rotation.x = -0.5 - flipTuck * 0.32; u.ankR.rotation.x = -0.48 - flipTuck * 0.32;

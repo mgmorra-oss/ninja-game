@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=42';
+import { createNinja } from './ninja.js?v=43';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -24,7 +24,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const FOGC=new THREE.Color(0x050a16); scene.fog=new THREE.FogExp2(FOGC,0.0214); scene.background=FOGC.clone();
+const FOGC=new THREE.Color(0x040814); scene.fog=new THREE.FogExp2(FOGC,0.0248); scene.background=FOGC.clone();
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,500);
 const uTime={value:0};
 
@@ -37,10 +37,10 @@ function canvasTex(w,h,draw,rep=[1,1]){const c=document.createElement('canvas');
 
 // lights: cool moon vs warm lanterns
 const MOONDIR=new THREE.Vector3(-0.5,0.36,-0.79).normalize();
-scene.add(new THREE.HemisphereLight(0x3a5688,0x070b14,0.36));
-const moon=new THREE.DirectionalLight(0xd8e6ff,4.28); moon.castShadow=true;
-const moonFill=new THREE.DirectionalLight(0x5270b0,0.28); moonFill.position.set(40,28,50); scene.add(moonFill);
-const moonRim=new THREE.DirectionalLight(0xf2f6ff,4.38); scene.add(moonRim);
+scene.add(new THREE.HemisphereLight(0x314872,0x060910,0.32));
+const moon=new THREE.DirectionalLight(0xd4e4ff,4.05); moon.castShadow=true;
+const moonFill=new THREE.DirectionalLight(0x4a68a8,0.24); moonFill.position.set(40,28,50); scene.add(moonFill);
+const moonRim=new THREE.DirectionalLight(0xe8f0ff,3.15); scene.add(moonRim);
 moon.shadow.mapSize.set(QP[quality].shadow,QP[quality].shadow); Object.assign(moon.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});
 moon.shadow.bias=-0.0006; moon.shadow.normalBias=0.04; moon.shadow.camera.updateProjectionMatrix();
 moon.target.position.set(0,0,-50); moon.position.copy(moon.target.position).addScaledVector(MOONDIR,140); scene.add(moon,moon.target);
@@ -54,7 +54,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(450,48,24),new THREE.ShaderMat
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
  void main(){vec3 d=normalize(vD);float y=d.y;
-  vec3 zen=vec3(.000008,.00003,.00055),mid=vec3(.0007,.0022,.016),hor=vec3(.009,.02,.056);
+  vec3 zen=vec3(.000006,.00002,.00042),mid=vec3(.0005,.0016,.012),hor=vec3(.006,.014,.04);
   vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=mix(c,zen,smoothstep(.22,.88,y));
   float md=dot(d,moonDir);
   c+=vec3(.035,.06,.16)*pow(max(md,0.),10.)*.26+vec3(.26,.34,.54)*pow(max(md,0.),70.)*.38+vec3(.7,.64,.46)*pow(max(md,0.),480.)*.34;
@@ -133,10 +133,10 @@ function roof(x,z,w,d,y,_h,col){const W=w+1.6,D=d+1.0,H=Math.min(1.9,0.22*w),hw=
   [-1,1].forEach(s=>{const o=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8),darkWood);o.scale.set(1,1.2,1);o.position.set(x,y+prof(0)+0.18,z+s*(D/2+0.15));scene.add(o);});
   colliders.push({minX:x-hw,maxX:x+hw,minZ:z-D/2,maxZ:z+D/2,top:y+prof(0)+0.2,bot:y,h:(px)=>y+prof(THREE.MathUtils.clamp((px-x)/hw,-1,1))+0.02});}
 const lanterns=[],flick=[];let lightCount=0;
-const lanternMat=new THREE.MeshBasicMaterial({color:new THREE.Color(2.95,1.08,0.3)});
+const lanternMat=new THREE.MeshBasicMaterial({color:new THREE.Color(2.35,0.92,0.28)});
 function lantern(x,y,z,light){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(0.3,14,10),lanternMat);b.scale.set(1,1.3,1);
   const c1=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.08,10),darkWood);c1.position.y=0.38;const c2=c1.clone();c2.position.y=-0.38;g.add(b,c1,c2);
-  g.position.set(x,y,z);scene.add(g);lanterns.push(g);if(light&&lightCount<14){lightCount++;const l=new THREE.PointLight(0xff9a50,7.45,14.6,1.58);l.position.set(x,y-0.3,z);scene.add(l);flick.push([l,7.45]);}}
+  g.position.set(x,y,z);scene.add(g);lanterns.push(g);if(light&&lightCount<14){lightCount++;const l=new THREE.PointLight(0xff9a50,6.35,13.8,1.68);l.position.set(x,y-0.3,z);scene.add(l);flick.push([l,6.35]);}}
 // stone lantern (toro)
 const stoneM=T(0x9a98a0);const toroGlow=new THREE.MeshBasicMaterial({color:new THREE.Color(3,1.9,0.8)});
 function toro(x,z,light){const g=new THREE.Group();const add=(geo,y,m=stoneM)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;o.castShadow=true;g.add(o);return o;};
@@ -374,7 +374,7 @@ function animateGuards(dt){for(const g of guards){const v=g.prev.distanceTo(g.g.
 const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,uniforms:{time:uTime,amt:{value:1}},
  vertexShader:`varying vec2 vUv;varying float vF;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vF=smoothstep(4.,22.,-mv.z);gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`uniform float time,amt;varying vec2 vUv;varying float vF;void main(){float e=smoothstep(0.,.35,vUv.x)*smoothstep(1.,.65,vUv.x);
-  float a=e*smoothstep(0.,.25,vUv.y)*smoothstep(1.,.55,vUv.y)*(.65+.35*sin(time*.35+vUv.x*7.+vUv.y*3.));gl_FragColor=vec4(vec3(.5,.66,1.)*a*.38*vF*amt,1.);}`});
+  float a=e*smoothstep(0.,.25,vUv.y)*smoothstep(1.,.55,vUv.y)*(.65+.35*sin(time*.35+vUv.x*7.+vUv.y*3.));gl_FragColor=vec4(vec3(.48,.64,1.)*a*.52*vF*amt,1.);}`});
 // ---------- drifting mist layers ----------
 const mistMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{time:uTime,fogC:{value:new THREE.Color(0.034,0.056,0.12)},amt:{value:1}},
  vertexShader:`varying vec3 vWP;varying float vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;vec4 mv=viewMatrix*w;vF=smoothstep(3.,16.,-mv.z);gl_Position=projectionMatrix*mv;}`,
@@ -496,10 +496,10 @@ const inkPass=new ShaderPass({uniforms:{tScene:{value:null},tDepth:{value:null},
   vec3 mp=camPos+rd*min(L,30.)*.7;float nz=nn(mp.xz*.09+vec2(time*.03,time*.01))*.6+nn(mp.xz*.23-time*.02)*.4;
   float mist=1.-exp(-max(I,0.)*.066*(.5+nz)*atmo);col=mix(col,vec3(.012,.024,.06),mist*.9);
   if(vol>0.){float Lr=length(wp-camPos);float acc2=0.;for(int i=0;i<8;i++){vec4 l=lp[i];if(l.w<=0.)continue;vec3 oc=l.xyz-camPos;float t0=dot(oc,rd);float hd=max(length(oc-rd*t0),.45);acc2+=(atan((Lr-t0)/hd)-atan(-t0/hd))/hd*l.w*(.75+.5*nz)*smoothstep(2.,8.,length(oc));}
-   col+=vec3(1.,.54,.24)*min(acc2*.0018,.32)*vol;float mf=pow(max(dot(rd,moonDir),0.),5.);col+=vec3(.2,.32,.7)*mist*mf*.4*vol;}
+   col+=vec3(1.,.54,.24)*min(acc2*.0014,.18)*vol;float mf=pow(max(dot(rd,moonDir),0.),5.);col+=vec3(.16,.26,.58)*mist*mf*.22*vol;}
   if(shafts>0.){vec3 ax=normalize(cross(moonDir,vec3(0,1,0))),ay=cross(ax,moonDir);float Ls=min(L,70.),st=Ls/8.,acc=0.,j=hh(vUv*res);
    for(int i=0;i<8;i++){vec3 q=camPos+rd*(st*(float(i)+j));vec2 pq=vec2(dot(q,ax),dot(q,ay));float s=smoothstep(.52,.8,nn(pq*vec2(.11,.03)+vec2(time*.015,0.)));acc+=s*smoothstep(28.,2.,q.y)*smoothstep(-.5,1.5,q.y)*st;}
-   col+=vec3(.5,.64,1.)*acc*.064*shafts;}
+   col+=vec3(.48,.62,1.)*acc*.078*shafts;}
   return col;}
  float lz(vec2 uv){float d=texture2D(tDepth,uv).x;return -perspectiveDepthToViewZ(d,near,far);}
  // plane-aware screen-space AO: pairs of opposite taps, 1/z is linear on flat surfaces so only creases darken
@@ -567,7 +567,7 @@ let boldInk=localStorage.getItem('ms_ink')==='1';
 function applyInk(){const soft=lookPBR&&!boldInk;hullMat.visible=treeHull.visible=!soft;inkPass.uniforms.inkS.value=soft?0.38:1;}
 function setLook(on){on=!!on;if(on===lookPBR)return;lookPBR=on;if(on&&!TWIN.size)TOONS.forEach(m=>TWIN.set(m,makeTwin(m)));const back=new Map();if(!on)TWIN.forEach((t,m)=>back.set(t,m));
  scene.traverse(o=>{if(!o.material||Array.isArray(o.material))return;const n=on?TWIN.get(o.material):back.get(o.material);if(n)o.material=n;});
- scene.environment=on?envTex:null;renderer.toneMappingExposure=on?0.88:0.98;applyInk();}
+ scene.environment=on?envTex:null;renderer.toneMappingExposure=on?0.82:0.92;applyInk();}
 // volumetric lantern scattering: 8 nearest flickering lights feed the analytic in-scatter in the atmosphere pass
 const vlights=flick.map(f=>f[0]);
 function updVol(){const cp=camera.position,U=inkPass.uniforms.lp.value;const arr=vlights.filter(l=>l.visible).map(l=>[l,l.position.distanceToSquared(cp)]).sort((a,b)=>a[1]-b[1]);
@@ -595,7 +595,7 @@ function updateFans(){for(const g of guards){if(!g.fan.visible)continue;const sc
 let dynPR=1,autoLvl=0;const PRMIN=0.5;
 function setShadow(ss){if(moon.shadow.mapSize.x!==ss){moon.shadow.mapSize.set(ss,ss);if(moon.shadow.map)moon.shadow.map.setSize(ss,ss);moon.shadow.needsUpdate=true;}}
 function applyQuality(){const q=QP[quality];dynPR=Math.min(devicePixelRatio,q.pr);renderer.setPixelRatio(dynPR);onResize();if(rtScene.samples!==q.msaa){rtScene.samples=q.msaa;rtScene.dispose();}inkPass.uniforms.shafts.value=quality==='low'?0:1;moon.shadow.autoUpdate=true;setShadow(q.shadow);
- bloom.enabled=q.bloom;bloom.strength=quality==='ultra'?0.32:quality==='high'?0.28:0.24;bloom.radius=quality==='ultra'?0.36:0.3;bloom.threshold=quality==='ultra'?1.34:1.38;inkPass.uniforms.ink.value=q.ink?1:0;inkPass.uniforms.ao.value=q.ao;gradePass.uniforms.dof.value=q.dof;grass.count=Math.floor(grass.userData.max*q.grass);
+ bloom.enabled=q.bloom;bloom.strength=quality==='ultra'?0.26:quality==='high'?0.22:0.2;bloom.radius=quality==='ultra'?0.32:0.28;bloom.threshold=quality==='ultra'?1.48:1.52;inkPass.uniforms.ink.value=q.ink?1:0;inkPass.uniforms.ao.value=q.ao;gradePass.uniforms.dof.value=q.dof;grass.count=Math.floor(grass.userData.max*q.grass);
  setLook(q.pbr);if(reflector){reflector.visible=!!q.refl;if(q.refl)reflector.getRenderTarget().setSize(q.refl,q.refl);}waterMat.uniforms.useRefl.value=q.refl?1:0;inkPass.uniforms.vol.value=q.vol;gradePass.uniforms.lens.value=q.lens;smaa.enabled=!!q.smaa;EMB.visible=quality!=='low';
  mistLayers.forEach((m,i)=>m.visible=quality!=='low'&&(quality!=='medium'||i<2));
  shaftCards.forEach((c,i)=>c.visible=quality!=='low'&&(quality!=='medium'||i<4));
@@ -611,7 +611,7 @@ function adapt(dt){fpsAcc+=dt;fpsN++;if(fpsAcc<1)return;const fps=fpsN/fpsAcc;fp
   // degrade ladder once resolution is at its floor: 1 bloom off, 2 fewer grass + cheap shadows, 3 no MSAA + no ink
   if(dynPR<=PRMIN+0.01&&fps<30&&autoLvl<4)setAuto(autoLvl+1);else if(fps>55&&autoLvl>0)setAuto(autoLvl-1);}
 // auto ladder: 1 AO+DOF off, 2 bloom off, 3 fewer grass + cheap shadows + no shafts, 4 no MSAA + no ink
-function setAuto(l){autoLvl=l;setLook(l<3);if(reflector)reflector.visible=l<1;waterMat.uniforms.useRefl.value=l<1?1:0;inkPass.uniforms.vol.value=l<2?1:0;gradePass.uniforms.lens.value=l<1?1:0;inkPass.uniforms.ao.value=l>=1?0:1;gradePass.uniforms.dof.value=l>=1?0:1;bloom.enabled=l<2;bloom.strength=0.28;bloom.threshold=1.38;grass.count=Math.floor(grass.userData.max*(l>=3?0.25:QP.auto.grass));
+function setAuto(l){autoLvl=l;setLook(l<3);if(reflector)reflector.visible=l<1;waterMat.uniforms.useRefl.value=l<1?1:0;inkPass.uniforms.vol.value=l<2?1:0;gradePass.uniforms.lens.value=l<1?1:0;inkPass.uniforms.ao.value=l>=1?0:1;gradePass.uniforms.dof.value=l>=1?0:1;bloom.enabled=l<2;bloom.strength=0.22;bloom.threshold=1.52;grass.count=Math.floor(grass.userData.max*(l>=3?0.25:QP.auto.grass));
   setShadow(l>=3?1024:2048);inkPass.uniforms.ink.value=l>=4?0:1;inkPass.uniforms.shafts.value=l>=3?0:1;shaftCards.forEach(c=>c.visible=l<3);const ms=l>=4?0:QP.auto.msaa;if(rtScene.samples!==ms){rtScene.samples=ms;rtScene.dispose();}}
 let frameN=0;
 function render(){uTime.value=performance.now()*0.001;camera.updateMatrixWorld();inkPass.uniforms.invProj.value.copy(camera.projectionMatrixInverse);inkPass.uniforms.camW.value.copy(camera.matrixWorld);inkPass.uniforms.camPos.value.copy(camera.position);stars.position.copy(camera.position);bakeSky(uTime.value);if(!envTex&&skyT>-99){envTex=pmrem.fromCubemap(skyRT.texture).texture;if(lookPBR)scene.environment=envTex;}updVol();updateFans();frameN++;if(quality==='low'||(QP[quality].adaptive&&autoLvl>=3))moon.shadow.autoUpdate=frameN%3===0;renderer.setRenderTarget(rtScene);renderer.render(scene,camera);renderer.setRenderTarget(null);composer.render();}
