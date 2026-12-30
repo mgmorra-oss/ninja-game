@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=33';
+import { createNinja } from './ninja.js?v=34';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -24,7 +24,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const FOGC=new THREE.Color(0x050914); scene.fog=new THREE.FogExp2(FOGC,0.0214); scene.background=FOGC.clone();
+const FOGC=new THREE.Color(0x03060e); scene.fog=new THREE.FogExp2(FOGC,0.0232); scene.background=FOGC.clone();
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,500);
 const uTime={value:0};
 
@@ -54,10 +54,10 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(450,48,24),new THREE.ShaderMat
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
  void main(){vec3 d=normalize(vD);float y=d.y;
-  vec3 zen=vec3(.0001,.0003,.0032),mid=vec3(.0035,.009,.052),hor=vec3(.026,.048,.13);
+  vec3 zen=vec3(.00004,.00012,.0016),mid=vec3(.0022,.006,.038),hor=vec3(.014,.03,.086);
   vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=mix(c,zen,smoothstep(.22,.88,y));
   float md=dot(d,moonDir);
-  c+=vec3(.07,.12,.3)*pow(max(md,0.),11.)*.34+vec3(.4,.5,.74)*pow(max(md,0.),86.)*.5+vec3(.74,.72,.6)*pow(max(md,0.),540.)*.4;
+  c+=vec3(.05,.09,.24)*pow(max(md,0.),14.)*.28+vec3(.38,.48,.72)*pow(max(md,0.),92.)*.56+vec3(.82,.78,.62)*pow(max(md,0.),620.)*.48;
   // milky way band
   vec3 mwN=normalize(vec3(.35,.55,-.75));float mw=pow(1.-abs(dot(d,mwN)),6.2);
   float mwn=fbm(vec2(atan(d.z,d.x)*3.2,y*6.));c+=vec3(.22,.26,.5)*mw*(.4+.7*mwn)*smoothstep(.02,.18,y);
@@ -68,10 +68,10 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(450,48,24),new THREE.ShaderMat
   vec2 sp2=sp*1.7+3.1;float st2=h(floor(sp2));float sd2=length(fract(sp2)-.5);
   c+=vec3(.7,.8,1.)*step(.988,st2)*smoothstep(.1,0.,sd2)*smoothstep(.08,.3,y)*.7;
   // moon disk
-  float disk=smoothstep(.9944,.996,md);
+  float disk=smoothstep(.9948,.9964,md);
   vec2 mu=vec2(dot(d,normalize(cross(moonDir,vec3(0,1,0)))),d.y-moonDir.y)*30.;
   float cr=fbm(mu*1.35+3.)*.55+fbm(mu*3.4)*.3+fbm(mu*8.)*.15;
-  vec3 moonC=vec3(1.46,1.4,1.18)*(.56+.44*smoothstep(.2,.7,cr));
+  vec3 moonC=vec3(1.58,1.5,1.22)*(.52+.48*smoothstep(.18,.72,cr));
   moonC*=.74+.26*smoothstep(.95,.12,length(mu));
   c=mix(c,moonC,disk);
   // toon clouds
@@ -376,7 +376,7 @@ const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blend
  fragmentShader:`uniform float time,amt;varying vec2 vUv;varying float vF;void main(){float e=smoothstep(0.,.35,vUv.x)*smoothstep(1.,.65,vUv.x);
   float a=e*smoothstep(0.,.25,vUv.y)*smoothstep(1.,.55,vUv.y)*(.65+.35*sin(time*.35+vUv.x*7.+vUv.y*3.));gl_FragColor=vec4(vec3(.5,.64,1.)*a*.15*vF*amt,1.);}`});
 // ---------- drifting mist layers ----------
-const mistMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{time:uTime,fogC:{value:new THREE.Color(0.055,0.09,0.2)},amt:{value:1}},
+const mistMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{time:uTime,fogC:{value:new THREE.Color(0.028,0.048,0.11)},amt:{value:1}},
  vertexShader:`varying vec3 vWP;varying float vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;vec4 mv=viewMatrix*w;vF=smoothstep(3.,16.,-mv.z);gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`uniform float time,amt;uniform vec3 fogC;varying vec3 vWP;varying float vF;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -492,7 +492,7 @@ const inkPass=new ShaderPass({uniforms:{tScene:{value:null},tDepth:{value:null},
  vec3 atmos(vec3 col){float dr=texture2D(tDepth,vUv).x;vec4 v=invProj*vec4(vUv*2.-1.,dr*2.-1.,1.);v/=v.w;vec3 wp=(camW*v).xyz;vec3 rd=wp-camPos;float L=length(rd);rd/=L;L=min(L,140.);
   float H=1.3,y0=max(camPos.y,0.),y1=y0+rd.y*L,dy=y1-y0;float I=abs(dy)<1e-3?L*exp(-y0/H):L*H*(exp(-y0/H)-exp(-max(y1,-1.)/H))/dy;
   vec3 mp=camPos+rd*min(L,30.)*.7;float nz=nn(mp.xz*.09+vec2(time*.03,time*.01))*.6+nn(mp.xz*.23-time*.02)*.4;
-  float mist=1.-exp(-max(I,0.)*.062*(.5+nz)*atmo);col=mix(col,vec3(.022,.04,.1),mist*.96);
+  float mist=1.-exp(-max(I,0.)*.058*(.5+nz)*atmo);col=mix(col,vec3(.012,.024,.062),mist*.94);
   if(vol>0.){float Lr=length(wp-camPos);float acc2=0.;for(int i=0;i<8;i++){vec4 l=lp[i];if(l.w<=0.)continue;vec3 oc=l.xyz-camPos;float t0=dot(oc,rd);float hd=max(length(oc-rd*t0),.45);acc2+=(atan((Lr-t0)/hd)-atan(-t0/hd))/hd*l.w*(.75+.5*nz)*smoothstep(2.,8.,length(oc));}
    col+=vec3(1.,.52,.22)*min(acc2*.0012,.22)*vol;float mf=pow(max(dot(rd,moonDir),0.),5.);col+=vec3(.26,.4,.84)*mist*mf*.48*vol;}
   if(shafts>0.){vec3 ax=normalize(cross(moonDir,vec3(0,1,0))),ay=cross(ax,moonDir);float Ls=min(L,70.),st=Ls/8.,acc=0.,j=hh(vUv*res);

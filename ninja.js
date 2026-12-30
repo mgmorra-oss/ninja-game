@@ -266,14 +266,14 @@ export function createNinja(ctx) {
 
   inkHull(g);
 
-  const SEG = 16, SCARF_L = 1.08, SCARF_W = 0.156;
+  const SEG = 16, SCARF_L = 0.74, SCARF_W = 0.168;
   const sg = new THREE.PlaneGeometry(SCARF_W, SCARF_L, 5, SEG);
   {
     const pos = sg.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const k = clamp((SCARF_L * 0.5 - pos.getY(i)) / SCARF_L, 0, 1);
-      pos.setX(i, pos.getX(i) * (1 - k * 0.58));
-      pos.setZ(i, pos.getZ(i) + Math.sin(k * Math.PI) * 0.014);
+      pos.setX(i, pos.getX(i) * (1 - k * 0.42));
+      pos.setZ(i, pos.getZ(i) + Math.sin(k * Math.PI) * 0.022);
     }
     pos.needsUpdate = true; sg.computeVertexNormals();
   }
@@ -385,7 +385,7 @@ function animate(g, dt, env) {
   hipY -= landK * 0.38;
   hipY -= stopK * 0.16;
   hipY -= startK * 0.14;
-  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.038 : lerp(0.028, 0.11, runW)) * moveW;
+  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.042 : lerp(0.03, 0.12, runW)) * moveW;
   if (spd < 0.18 && P.ground) hipY += Math.sin(t * 1.15) * 0.02 + Math.sin(t * 0.47) * 0.014;
   if (air) hipY += 0.03;
   if (flipping) hipY += 0.08;
@@ -393,7 +393,7 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.62 : lerp(0.08, 0.2, walkW) + runW * 0.4;
+  let torX = crouch ? 0.64 : lerp(0.08, 0.22, walkW) + runW * 0.44;
   if (spd < 0.18 && P.ground) torX = 0.14;
   torX += stopK * 0.36;
   torX += startK * 0.34;
@@ -452,12 +452,12 @@ function animate(g, dt, env) {
     eL = -1.82; eR = -1.86; azL = 0.36; azR = -0.32;
     hLy = 0.66; hRy = 0.62; hyL = 0.3; hyR = -0.28;
   } else {
-    const swing = lerp(0.92, 1.94, runW) * moveW;
-    const sArm = Math.sin(ph - 0.34);
-    aLx = -sArm * swing - runW * 0.26; aRx = sArm * swing - runW * 0.26;
-    eL = -0.86 - Math.max(0, s) * lerp(0.62, 1.08, runW) * moveW - runW * 0.52;
-    eR = -0.86 - Math.max(0, -s) * lerp(0.62, 1.08, runW) * moveW - runW * 0.52;
-    azL = -0.08 - runW * 0.14; azR = 0.08 + runW * 0.14;
+    const swing = lerp(0.96, 2.02, runW) * moveW;
+    const sArm = Math.sin(ph - 0.42);
+    aLx = -sArm * swing - runW * 0.28; aRx = sArm * swing - runW * 0.28;
+    eL = -0.92 - Math.max(0, s) * lerp(0.66, 1.14, runW) * moveW - runW * 0.56;
+    eR = -0.92 - Math.max(0, -s) * lerp(0.66, 1.14, runW) * moveW - runW * 0.56;
+    azL = -0.1 - runW * 0.16; azR = 0.1 + runW * 0.16;
     hyL = 0.26; hyR = -0.26; hLy = 0.16 - sArm * 0.2 * moveW; hRy = 0.14 + sArm * 0.2 * moveW;
     if (spd < 0.18) {
       aLx = -0.7; aRx = -0.62; eL = -1.72; eR = -1.64; azL = 0.42; azR = -0.38;
@@ -639,17 +639,17 @@ function animate(g, dt, env) {
   u.sword.rotation.x = spr(u.springs, 'swX', swordLag, dt, 7.2, 0.62);
   u.sword.rotation.z = spr(u.springs, 'swZ', 0.62 + u.turn * 0.12, dt, 7.2, 0.62);
 
-  const wind = 0.38 + u.scarfSpd * 0.2 + (air ? 0.46 : 0) + runW * 0.32 + (flipping ? 0.42 : 0);
+  const wind = 0.22 + Math.min(u.scarfSpd, 6.4) * 0.08 + (air ? 0.18 : 0) + runW * 0.12 + (flipping ? 0.16 : 0);
   u.sashTails.forEach((bones, i) => {
     bones.forEach((tail, j) => {
-      tail.rotation.x = spr(u.springs, 'saX' + i + j, 0.18 + wind * (0.16 + j * 0.1) + Math.sin(t * 6.2 + i + j) * 0.12, dt, 7.2 - j, 0.52);
-      tail.rotation.z = spr(u.springs, 'saZ' + i + j, (i - 1) * 0.1 + u.turn * (0.28 + j * 0.12) + Math.sin(t * 5.1 + i * 1.7 + j) * 0.12, dt, 7.2 - j, 0.52);
+      tail.rotation.x = spr(u.springs, 'saX' + i + j, 0.1 + wind * (0.1 + j * 0.06) + Math.sin(t * 5.4 + i + j) * 0.08, dt, 8.4 - j, 0.68);
+      tail.rotation.z = spr(u.springs, 'saZ' + i + j, (i - 1) * 0.08 + u.turn * (0.18 + j * 0.08) + Math.sin(t * 4.6 + i * 1.7 + j) * 0.08, dt, 8.4 - j, 0.68);
     });
   });
   u.bandTails.forEach((bones, i) => {
     bones.forEach((tail, j) => {
-      tail.rotation.x = spr(u.springs, 'btX' + i + j, 0.22 + wind * (0.12 + j * 0.08) + Math.sin(t * 7.1 + i + j) * 0.1, dt, 8.2 - j * 0.4, 0.62);
-      tail.rotation.z = spr(u.springs, 'btZ' + i + j, (i ? 0.12 : -0.12) + u.turn * (0.22 + j * 0.1) + Math.cos(t * 6.3 + i + j) * 0.08, dt, 8.2 - j * 0.4, 0.62);
+      tail.rotation.x = spr(u.springs, 'btX' + i + j, 0.16 + wind * (0.07 + j * 0.04) + Math.sin(t * 6.4 + i + j) * 0.07, dt, 9.4 - j * 0.4, 0.74);
+      tail.rotation.z = spr(u.springs, 'btZ' + i + j, (i ? 0.1 : -0.1) + u.turn * (0.14 + j * 0.06) + Math.cos(t * 5.8 + i + j) * 0.06, dt, 9.4 - j * 0.4, 0.74);
     });
   });
   u.hems.forEach((hem, i) => {
@@ -662,24 +662,26 @@ function animate(g, dt, env) {
   });
 
   const arr = u.scarf.geometry.attributes.position.array, b = u.scarf.userData.base;
-  const sv = u.scarfVel, SL = u.scarf.userData.len || 1.08;
+  const sv = u.scarfVel, SL = u.scarf.userData.len || 0.74;
   const lagSpd = u.scarfSpd;
   const lagRun = clamp((lagSpd - 3.2) / 2.8, 0, 1);
   const lagWalk = clamp(lagSpd / 3.0, 0, 1) * (1 - lagRun);
+  const hang = 0.06 + lagWalk * 0.14 + lagRun * 0.34 + (air ? 0.16 : 0) + (flipping ? 0.12 : 0);
   for (let i = 0; i < arr.length; i += 3) {
     const k = clamp((SL * 0.5 - b[i + 1]) / SL, 0, 1);
-    const wave = Math.sin(t * 7.6 - k * 9.2);
-    const lift = 0.1 + lagRun * 0.92 + lagWalk * 0.32 + (air ? 0.28 : 0) + (flipping ? 0.46 : 0) + Math.sin(t * 2.8 - k * 3.6) * 0.05;
-    const L = k * SL, ang = lift * (1 - 0.16 * k);
-    const twist = Math.sin(k * 3.6 + t * 2.1) * 0.1 * k + wave * 0.1 * k * (0.35 + lagRun);
-    const tx = b[i] + L * 0.18 * Math.sin(k * 2.3) + twist + u.turn * 0.3 * k;
-    const ty = -L * Math.cos(ang) + wave * 0.048 * k * (0.4 + lagRun);
-    const tz = -L * Math.sin(ang) - lagSpd * 0.07 * k - lagRun * 0.18 * k;
-    sv[i] += (tx - arr[i]) * 26 * dt; sv[i + 1] += (ty - arr[i + 1]) * 26 * dt; sv[i + 2] += (tz - arr[i + 2]) * 26 * dt;
-    sv[i] *= 0.74; sv[i + 1] *= 0.74; sv[i + 2] *= 0.74;
-    arr[i] = clamp(arr[i] + sv[i], b[i] - 0.55, b[i] + 0.55);
-    arr[i + 1] = clamp(arr[i + 1] + sv[i + 1], -SL - 0.12, 0.18);
-    arr[i + 2] = clamp(arr[i + 2] + sv[i + 2], -SL - 0.2, 0.14);
+    const wave = Math.sin(t * 6.2 - k * 7.8);
+    const curl = Math.sin(k * Math.PI) * (0.05 + lagRun * 0.07 + (air ? 0.04 : 0));
+    const lift = hang + Math.sin(t * 2.2 - k * 3.1) * 0.035;
+    const L = k * SL, ang = lift * (0.7 + 0.3 * k);
+    const twist = Math.sin(k * 4.1 + t * 1.7) * 0.09 * k + wave * 0.08 * k * (0.42 + lagRun);
+    const tx = b[i] + L * 0.14 * Math.sin(k * 2.2) + twist + u.turn * 0.2 * k;
+    const ty = -L * Math.cos(ang) + wave * 0.04 * k * (0.5 + lagRun) - curl * 0.05;
+    const tz = -L * Math.sin(ang) - lagSpd * 0.022 * k - lagRun * 0.05 * k - curl * 0.08;
+    sv[i] += (tx - arr[i]) * 22 * dt; sv[i + 1] += (ty - arr[i + 1]) * 22 * dt; sv[i + 2] += (tz - arr[i + 2]) * 22 * dt;
+    sv[i] *= 0.78; sv[i + 1] *= 0.78; sv[i + 2] *= 0.78;
+    arr[i] = clamp(arr[i] + sv[i], b[i] - 0.38, b[i] + 0.38);
+    arr[i + 1] = clamp(arr[i + 1] + sv[i + 1], -SL - 0.08, 0.12);
+    arr[i + 2] = clamp(arr[i + 2] + sv[i + 2], -SL - 0.1, 0.12);
   }
   u.scarf.geometry.attributes.position.needsUpdate = true;
   u.scarf.geometry.computeVertexNormals();
