@@ -56,11 +56,11 @@ function chain(parent, mat, segs, w, h, z) {
 export function createNinja(ctx) {
   const { T, rimify, inkHull, RAMP, RAMP2, skinM } = ctx;
   const NRIM = new THREE.Color(0.38, 0.52, 1.08);
-  const dark = rimify(T(0x1c2444), NRIM, 2.85);
-  const dark2 = rimify(T(0x101628), NRIM, 2.95);
-  const cloth = rimify(T(0x2a345c), NRIM, 2.75);
-  const wrap = rimify(T(0x5c668c), NRIM, 2.7);
-  const wrap2 = rimify(T(0x7a84a6), NRIM, 2.55);
+  const dark = rimify(T(0x243056), NRIM, 2.55);
+  const dark2 = rimify(T(0x141a30), NRIM, 2.7);
+  const cloth = rimify(T(0x33406c), NRIM, 2.45);
+  const wrap = rimify(T(0x667094), NRIM, 2.4);
+  const wrap2 = rimify(T(0x848eae), NRIM, 2.3);
   const tabi = rimify(T(0x0c1018), NRIM, 3.05);
   const glove = rimify(T(0x121826), NRIM, 3.05);
   const red = rimify(T(0xe0283a, { emissive: 0x5a0a14 }), new THREE.Color(1.05, 0.32, 0.3), 2.1);
@@ -162,8 +162,8 @@ export function createNinja(ctx) {
     root.userData = { j: elbow, hand, up: upper, lo: lower, fingers, thumb };
     return root;
   }
-  const shL = new THREE.Group(); shL.position.set(-0.34, 0.35, 0); torso.add(shL);
-  const shR = new THREE.Group(); shR.position.set(0.34, 0.35, 0); torso.add(shR);
+  const shL = new THREE.Group(); shL.position.set(-0.29, 0.35, 0.01); torso.add(shL);
+  const shR = new THREE.Group(); shR.position.set(0.29, 0.35, 0.01); torso.add(shR);
   [[shL, -1], [shR, 1]].forEach(([sh, s]) => {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), dark2);
     cap.scale.set(1.22, 0.62, 1.02); cap.position.set(s * -0.048, 0.018, 0); sh.add(cap);
@@ -395,7 +395,7 @@ function animate(g, dt, env) {
   if (crouchW > 0.04) { wantLookX -= 0.2 * crouchW; wantLookY *= lerp(1, 0.52, crouchW); wantLookY += Math.sin(t * 0.62) * 0.32 * crouchW; }
   if (spd < 0.18 && P.ground && !u.act && crouchW < 0.3) { wantLookX -= 0.04; wantLookY += Math.sin(t * 0.38) * 0.08; }
   if (runW > 0.4) wantLookX -= 0.06;
-  if (airW > 0.2) { wantLookX += rise > 0 ? -0.16 * airW : 0.28 * airW; }
+  if (airW > 0.2) { wantLookX += rise > 0 ? -0.18 * airW : 0.34 * airW; }
   u.lookYaw = damp(u.lookYaw, wantLookY, 7, dt);
   u.lookPitch = damp(u.lookPitch, wantLookX, 7, dt);
 
@@ -434,9 +434,9 @@ function animate(g, dt, env) {
     torY += Math.sin(t * 0.41) * 0.1 * idleW;
   }
   if (airW > 0.001) {
-    torX = lerp(torX, rise > 0 ? 0.42 : 0.26, airW);
-    torY = lerp(torY, rise * 0.1, airW);
-    torZ = lerp(torZ, rise > 0 ? -0.12 : 0.08, airW);
+    torX = lerp(torX, rise > 0 ? 0.4 : 0.38, airW);
+    torY = lerp(torY, rise * 0.08, airW);
+    torZ = lerp(torZ, rise > 0 ? -0.1 : 0.06, airW);
   }
   if (grap) { torX = -0.18; torY = 0; }
   if (flipping) { torX = 0.42 + flipTuck * 0.38; torY = 0; }
@@ -475,12 +475,12 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(0.98, 2.18, runW) * moveW;
+    const swing = lerp(0.86, 1.62, runW) * moveW;
     const sArm = Math.sin(ph - 0.46);
-    aLx = -sArm * swing - runW * 0.38; aRx = sArm * swing - runW * 0.38;
-    eL = -0.88 - Math.max(0, s) * lerp(0.62, 1.22, runW) * moveW - runW * 0.56;
-    eR = -0.88 - Math.max(0, -s) * lerp(0.62, 1.22, runW) * moveW - runW * 0.56;
-    azL = -0.12 - runW * 0.18; azR = 0.12 + runW * 0.18;
+    aLx = -sArm * swing - runW * 0.46; aRx = sArm * swing - runW * 0.46;
+    eL = -1.08 - Math.max(0, s) * lerp(0.42, 0.86, runW) * moveW - runW * 0.48;
+    eR = -1.08 - Math.max(0, -s) * lerp(0.42, 0.86, runW) * moveW - runW * 0.48;
+    azL = -0.1 - runW * 0.12; azR = 0.1 + runW * 0.12;
     hyL = 0.26; hyR = -0.26; hLy = 0.18 - sArm * 0.22 * moveW; hRy = 0.16 + sArm * 0.22 * moveW;
     if (idleW > 0.001) {
       let iLx = -0.52 + Math.sin(t * 1.15) * 0.045, iRx = -1.28 + Math.sin(t * 1.15 + 0.6) * 0.035;
@@ -510,11 +510,11 @@ function animate(g, dt, env) {
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
-      aLx = lerp(aLx, lerp(-1.18, -1.68, up) - dn * 0.08, airW);
-      aRx = lerp(aRx, lerp(-0.42, -0.18, up) + dn * 0.22, airW);
-      eL = lerp(eL, lerp(-0.62, -0.46, up), airW); eR = lerp(eR, lerp(-0.98, -0.34, up), airW);
-      azL = lerp(azL, lerp(-0.48, -0.52, up), airW); azR = lerp(azR, lerp(0.58, 0.54, up), airW);
-      hLy = lerp(hLy, lerp(0.28, 0.32, up), airW); hRy = lerp(hRy, lerp(0.18, 0.12, up), airW);
+      aLx = lerp(aLx, lerp(-1.46, -1.74, up) - dn * 0.06, airW);
+      aRx = lerp(aRx, lerp(-0.82, -0.2, up) + dn * 0.08, airW);
+      eL = lerp(eL, lerp(-0.78, -0.44, up), airW); eR = lerp(eR, lerp(-1.32, -0.36, up), airW);
+      azL = lerp(azL, lerp(-0.18, -0.46, up), airW); azR = lerp(azR, lerp(0.2, 0.5, up), airW);
+      hLy = lerp(hLy, lerp(0.34, 0.3, up), airW); hRy = lerp(hRy, lerp(0.42, 0.12, up), airW);
     }
   }
   if (flipping) {
@@ -617,14 +617,14 @@ function animate(g, dt, env) {
       } else if (air) {
         const rise = clamp(P.vy / 6.2, -1, 1);
         const up = Math.max(0, rise), dn = Math.max(0, -rise);
+        rest.copy(hipW);
+        rest.addScaledVector(right, side * 0.11);
         if (side < 0) {
-          rest.addScaledVector(fwd, lerp(-0.1, -0.38, up) + dn * 0.22);
-          rest.addScaledVector(right, -0.08);
-          rest.y += lerp(0.08, 0.16, up) - dn * 0.22;
+          rest.addScaledVector(fwd, lerp(-0.08, -0.24, up) + dn * 0.26);
+          rest.y -= lerp(0.58, 0.48, up) - dn * 0.06;
         } else {
-          rest.addScaledVector(fwd, lerp(0.16, 0.46, up) + dn * 0.04);
-          rest.addScaledVector(right, 0.08);
-          rest.y += lerp(0.12, 0.52, up) - dn * 0.18;
+          rest.addScaledVector(fwd, lerp(0.12, 0.3, up) - dn * 0.14);
+          rest.y -= lerp(0.5, 0.26, up) + dn * 0.08;
         }
       }
       return rest;
