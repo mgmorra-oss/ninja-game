@@ -81,23 +81,27 @@ export function createNinja(ctx) {
 
   const spine = new THREE.Group(); spine.position.y = 0.08; hip.add(spine);
   const torso = new THREE.Group(); torso.position.y = 0.16; spine.add(torso);
-  const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.225, 0.28, 8, 18), cloth);
-  chest.position.y = 0.2; chest.scale.set(1.14, 1, 0.8); torso.add(chest);
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), dark);
-  belly.scale.set(1.02, 0.68, 0.76); belly.position.y = 0.02; spine.add(belly);
+  const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.198, 0.32, 8, 16), cloth);
+  chest.position.y = 0.2; chest.scale.set(1.12, 1, 0.74); torso.add(chest);
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.176, 14, 10), dark);
+  belly.scale.set(1.02, 0.68, 0.72); belly.position.y = 0.02; spine.add(belly);
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.48, 0.024), dark2);
+  strap.position.set(0.028, 0.2, 0.168); strap.rotation.z = 0.62; torso.add(strap);
 
   const hems = [];
   [-1, 1].forEach(s => {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.44, 0.045), cloth);
-    panel.position.set(s * 0.125, 0.12, 0.165); panel.rotation.y = s * 0.2; torso.add(panel);
-    const hem = new THREE.Group(); hem.position.set(s * 0.13, -0.02, 0.15);
-    const hm = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.2, 0.05), dark);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.038), cloth);
+    panel.position.set(s * 0.112, 0.14, 0.158); panel.rotation.y = s * 0.22; torso.add(panel);
+    const hem = new THREE.Group(); hem.position.set(s * 0.12, -0.02, 0.14);
+    const hm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.04), dark);
     hm.position.y = -0.1; hem.add(hm); spine.add(hem); hems.push(hem);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.04), dark2);
-    back.position.set(s * 0.1, 0.1, -0.16); back.rotation.y = s * -0.16; torso.add(back);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.034), dark2);
+    back.position.set(s * 0.09, 0.12, -0.15); back.rotation.y = s * -0.16; torso.add(back);
   });
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.038, 6, 16, Math.PI), dark2);
-  collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.41, 0.02); torso.add(collar);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.028, 6, 16, Math.PI), dark2);
+  collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.4, 0.03); torso.add(collar);
+  const cowl = new THREE.Mesh(new THREE.SphereGeometry(0.168, 14, 10, 0, Math.PI * 2, 0.9, 1.15), dark2);
+  cowl.scale.set(1.12, 0.7, 1.02); cowl.position.set(0, 0.4, -0.02); torso.add(cowl);
 
   const belt = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.048, 8, 20), red);
   belt.rotation.x = Math.PI / 2; belt.position.y = 0.1; belt.scale.set(1.08, 0.82, 1); spine.add(belt);
@@ -111,10 +115,10 @@ export function createNinja(ctx) {
   }
 
   [-1, 1].forEach(s => {
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 10), dark2);
-    sh.scale.set(1.4, 0.8, 1.18); sh.position.set(s * 0.31, 0.37, 0); torso.add(sh);
-    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), wrap);
-    pad.scale.set(1.25, 0.58, 1.05); pad.position.set(s * 0.31, 0.41, 0.02); torso.add(pad);
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), dark2);
+    sh.scale.set(1.22, 0.62, 1.02); sh.position.set(s * 0.292, 0.368, 0); torso.add(sh);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.045, 0.12), wrap);
+    pad.position.set(s * 0.292, 0.408, 0.01); pad.rotation.z = s * -0.18; torso.add(pad);
   });
 
   function makeArm(side) {
@@ -164,44 +168,55 @@ export function createNinja(ctx) {
     return root;
   }
   const legL = makeLeg(-1), legR = makeLeg(1); hip.add(legL, legR);
+  const hakama = [];
+  [-1, 1].forEach(s => {
+    const h = new THREE.Group(); h.position.set(s * 0.168, 0.02, 0.01);
+    const clothH = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.38, 4, 8), dark);
+    clothH.position.y = -0.22; clothH.scale.set(0.85, 1, 1.35); h.add(clothH); hip.add(h); hakama.push(h);
+  });
 
   const neck = new THREE.Group(); neck.position.y = 0.45; torso.add(neck);
   const head = new THREE.Group(); head.position.y = 0.16; neck.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 16), dark2); head.add(skull);
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.188, 16, 12), dark);
-  jaw.scale.set(0.95, 0.7, 0.9); jaw.position.set(0, -0.078, 0.036); head.add(jaw);
-  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.224, 20, 12, -1.12, 2.24, 1.28, 0.58), dark);
-  mask.scale.setScalar(1.03); head.add(mask);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.208, 20, 12, -1.08, 2.16, 0.7, 0.62), skinM);
-  face.position.z = 0.018; head.add(face); face.userData.noHull = true;
-  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), skinM);
-  cheekL.scale.set(0.92, 0.58, 0.36); cheekL.position.set(-0.09, -0.024, 0.148); head.add(cheekL); cheekL.userData.noHull = true;
-  const cheekR = cheekL.clone(); cheekR.position.x = 0.09; head.add(cheekR); cheekR.userData.noHull = true;
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.208, 22, 16), dark2);
+  skull.scale.set(0.96, 1.06, 1.02); head.add(skull);
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.224, 18, 12, 0, Math.PI * 2, 0, 0.92), dark2);
+  hood.scale.set(0.98, 1.04, 1.04); hood.position.set(0, 0.02, -0.016); head.add(hood);
+  const hoodBack = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12, Math.PI * 1.12, Math.PI * 0.76, 0.62, 1.28), dark2);
+  hoodBack.position.set(0, 0.008, -0.012); head.add(hoodBack);
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), dark);
+  jaw.scale.set(0.92, 0.7, 0.9); jaw.position.set(0, -0.082, 0.036); head.add(jaw);
+  const mask = new THREE.Mesh(new THREE.SphereGeometry(0.216, 20, 12, Math.PI * 0.5 - 1.22, 2.44, 1.52, 0.72), dark);
+  mask.scale.set(0.98, 1.04, 1.04); head.add(mask);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.212, 20, 12, Math.PI * 0.5 - 1.02, 2.04, 1.22, 0.38), skinM);
+  face.scale.set(0.96, 1.04, 1.02); head.add(face); face.userData.noHull = true;
+  const maskFold = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.011, 5, 16, Math.PI * 0.78), dark2);
+  maskFold.rotation.set(Math.PI / 2 + 0.22, 0, Math.PI * 0.11); maskFold.position.set(0, -0.062, 0.048); head.add(maskFold); maskFold.userData.noHull = true;
+  const maskFold2 = maskFold.clone(); maskFold2.position.y = -0.098; maskFold2.scale.setScalar(0.9); head.add(maskFold2);
 
   const eyes = [];
   [-1, 1].forEach(s => {
-    const eg = new THREE.Group(); eg.position.set(s * 0.068, 0.03, 0.188);
-    const socket = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), socketM);
-    socket.scale.set(1.22, 0.92, 0.28); socket.position.z = -0.006; eg.add(socket); socket.userData.noHull = true;
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), eyeW);
-    white.scale.set(1.14, 0.78, 0.36); eg.add(white); white.userData.noHull = true;
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), irisM);
-    iris.position.z = 0.018; iris.scale.set(1, 1.16, 0.48); eg.add(iris); iris.userData.noHull = true;
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), pupilM);
-    pupil.position.z = 0.028; eg.add(pupil); pupil.userData.noHull = true;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 5), glintM);
-    glint.position.set(0.009, 0.009, 0.034); eg.add(glint); glint.userData.noHull = true;
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8, 0, Math.PI * 2, 0, 1.18), lidM);
-    lid.scale.set(1.28, 0.68, 0.46); lid.position.y = 0.012; eg.add(lid);
-    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.01, 0.016), lashM);
-    lash.position.set(0, 0.038, 0.022); lash.rotation.z = s * -0.12; eg.add(lash); lash.userData.noHull = true;
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.016, 0.02), dark2);
-    brow.position.set(s * 0.002, 0.056, 0.02); brow.rotation.z = s * -0.28; eg.add(brow);
+    const eg = new THREE.Group(); eg.position.set(s * 0.058, 0.006, 0.202);
+    const socket = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), socketM);
+    socket.scale.set(1.38, 0.7, 0.24); socket.position.z = -0.004; eg.add(socket); socket.userData.noHull = true;
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), eyeW);
+    white.scale.set(1.36, 0.48, 0.3); eg.add(white); white.userData.noHull = true;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), irisM);
+    iris.position.z = 0.015; iris.scale.set(1.05, 1.12, 0.42); eg.add(iris); iris.userData.noHull = true;
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), pupilM);
+    pupil.position.z = 0.023; eg.add(pupil); pupil.userData.noHull = true;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 5), glintM);
+    glint.position.set(0.007, 0.006, 0.027); eg.add(glint); glint.userData.noHull = true;
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8, 0, Math.PI * 2, 0, 1.22), lidM);
+    lid.scale.set(1.42, 0.46, 0.38); lid.position.y = 0.008; eg.add(lid);
+    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.008, 0.012), lashM);
+    lash.position.set(0, 0.022, 0.018); lash.rotation.z = s * -0.24; eg.add(lash); lash.userData.noHull = true;
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.012, 0.016), dark2);
+    brow.position.set(s * 0.002, 0.042, 0.016); brow.rotation.z = s * -0.48; eg.add(brow);
     head.add(eg); eyes.push({ g: eg, iris, pupil, lid, brow, glint, lash });
   });
 
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.032, 8, 24), red);
-  band.position.y = 0.096; band.rotation.x = Math.PI / 2 + 0.12; head.add(band); band.userData.noHull = true;
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.022, 8, 24), red);
+  band.position.y = 0.086; band.rotation.x = Math.PI / 2 + 0.04; head.add(band); band.userData.noHull = true;
   const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), red);
   knot.position.set(0, 0.048, -0.222); head.add(knot);
   const bandTails = [];
@@ -243,7 +258,7 @@ export function createNinja(ctx) {
     dyn: 1, hip, spine, torso, body: chest, scarf, armL, armR, legL, legR, head, neck,
     elL: armL.userData.j, elR: armR.userData.j, knL: legL.userData.j, knR: legR.userData.j,
     ankL: legL.userData.ankle, ankR: legR.userData.ankle, handL: armL.userData.hand, handR: armR.userData.hand,
-    sashTails, bandTails, hems, sword, eyes, L1, L2,
+    sashTails, bandTails, hems, hakama, sword, eyes, L1, L2,
     springs: {}, phase: 0, idleT: 0, fidget: 0, fidgetT: 1.6, lookYaw: 0, lookPitch: 0,
     plantL: new THREE.Vector3(), plantR: new THREE.Vector3(), swingL: 0, swingR: 0,
     planted: false, landT: 0, wasGround: true, airT: 0, lastStep: -1, blink: 0, blinkT: 1.8,
@@ -326,9 +341,9 @@ function animate(g, dt, env) {
   const breathAmt = spd < 0.28 ? 0.018 : 0.007;
   const breath = Math.sin(t * (crouch ? 1.55 : 2.15)) * breathAmt;
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
-  u.body.scale.set(1.14 * u.chestS, 1, 0.8 * (2 - u.chestS));
+  u.body.scale.set(1.12 * u.chestS, 1, 0.74 * (2 - u.chestS));
 
-  let hipY = crouch ? 0.34 : 0.86;
+  let hipY = crouch ? 0.3 : 0.86;
   hipY += breath;
   hipY -= landK * 0.26;
   hipY -= stopK * 0.08;
@@ -342,7 +357,7 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.72 : lerp(0.07, 0.2, walkW) + runW * 0.54;
+  let torX = crouch ? 0.78 : lerp(0.07, 0.22, walkW) + runW * 0.6;
   torX += stopK * 0.28;
   torX += startK * 0.24;
   torX += clamp(u.accel * 0.014, -0.1, 0.16);
@@ -368,9 +383,9 @@ function animate(g, dt, env) {
   if (u.fidget === 3) { hdX += 0.22; hdY += 0.42; }
   if (u.fidget === 2) hdY += Math.sin(u.fidgetAge * 2.4) * 0.14;
   if (u.fidget === 6) { hdY += 0.48; hdX += 0.1; }
-  u.head.rotation.y = spr(u.springs, 'hdY', hdY, dt, 9, 0.78);
-  u.head.rotation.x = spr(u.springs, 'hdX', hdX, dt, 9, 0.78);
-  u.head.rotation.z = spr(u.springs, 'hdZ', -torZ * 0.5, dt, 8);
+  u.head.rotation.y = spr(u.springs, 'hdY', hdY, dt, 8.2, 0.72);
+  u.head.rotation.x = spr(u.springs, 'hdX', hdX, dt, 8.2, 0.72);
+  u.head.rotation.z = spr(u.springs, 'hdZ', -torZ * 0.55, dt, 7.4);
   u.neck.rotation.y = u.head.rotation.y * 0.42;
 
   const blink = u.blink > 0 ? 1 : 0;
@@ -395,11 +410,11 @@ function animate(g, dt, env) {
     aLx = -1.18 - s * 0.22 * moveW; aRx = -1.32 + s * 0.22 * moveW;
     eL = -1.78; eR = -1.86; azL = -0.42; azR = 0.46;
   } else {
-    const swing = lerp(0.78, 1.52, runW) * moveW;
+    const swing = lerp(0.82, 1.62, runW) * moveW;
     aLx = -s * swing; aRx = s * swing;
-    eL = -0.36 - Math.max(0, s) * 0.7 * moveW - runW * 0.5;
-    eR = -0.36 - Math.max(0, -s) * 0.7 * moveW - runW * 0.5;
-    azL = -0.18 - runW * 0.32; azR = 0.18 + runW * 0.32;
+    eL = -0.38 - Math.max(0, s) * 0.78 * moveW - runW * 0.56;
+    eR = -0.38 - Math.max(0, -s) * 0.78 * moveW - runW * 0.56;
+    azL = -0.18 - runW * 0.34; azR = 0.18 + runW * 0.34;
     if (spd < 0.18) {
       aLx = -0.14; aRx = -0.38; eL = -0.52; eR = -0.92; azL = -0.2; azR = 0.42;
       if (u.fidget === 3) { aRx = -1.42; eR = -1.62; hRy = 0.45; }
@@ -463,8 +478,8 @@ function animate(g, dt, env) {
     if (!P.ground || grap || spd < 0.16 || flipping) {
       plant.lerp(rest, 1 - Math.exp(-dt * 11));
       if (flipping) {
-        rest.addScaledVector(fwd, side < 0 ? -0.08 : 0.12);
-        rest.y += 0.28;
+        rest.addScaledVector(fwd, side < 0 ? -0.16 : 0.1);
+        rest.y += 0.42;
       } else if (air) {
         const tuck = P.vy > 0 ? 0.28 : 0.12;
         rest.addScaledVector(fwd, side < 0 ? -tuck : tuck * 0.5);
@@ -486,7 +501,7 @@ function animate(g, dt, env) {
     const start = plant.clone();
     const end = rest.clone().addScaledVector(fwd, stride * 0.52);
     const p = start.lerp(end, smooth(uSw));
-    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.07 : lerp(0.14, 0.28, runW));
+    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.06 : lerp(0.15, 0.32, runW));
     return p;
   }
 
@@ -541,6 +556,10 @@ function animate(g, dt, env) {
   u.hems.forEach((hem, i) => {
     hem.rotation.x = spr(u.springs, 'hmX' + i, 0.12 + spd * 0.04 + Math.sin(t * 5 + i) * 0.06 + s * 0.08 * moveW, dt, 9, 0.7);
     hem.rotation.z = spr(u.springs, 'hmZ' + i, (i ? 0.08 : -0.08) + u.turn * 0.2, dt, 9, 0.7);
+  });
+  u.hakama.forEach((h, i) => {
+    h.rotation.x = spr(u.springs, 'hkX' + i, 0.08 + spd * 0.05 + Math.sin(t * 4.4 + i) * 0.05 + s * 0.12 * moveW * (i ? -1 : 1), dt, 8.4, 0.62);
+    h.rotation.z = spr(u.springs, 'hkZ' + i, (i ? 0.1 : -0.1) + u.turn * 0.22, dt, 8.4, 0.62);
   });
 
   const arr = u.scarf.geometry.attributes.position.array, b = u.scarf.userData.base;

@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=11';
+import { createNinja } from './ninja.js?v=13';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -24,7 +24,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
 document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-const FOGC=new THREE.Color(0x10182e); scene.fog=new THREE.FogExp2(FOGC,0.0144); scene.background=FOGC.clone();
+const FOGC=new THREE.Color(0x0e162c); scene.fog=new THREE.FogExp2(FOGC,0.0128); scene.background=FOGC.clone();
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,500);
 const uTime={value:0};
 
@@ -37,10 +37,10 @@ function canvasTex(w,h,draw,rep=[1,1]){const c=document.createElement('canvas');
 
 // lights: cool moon vs warm lanterns
 const MOONDIR=new THREE.Vector3(-0.5,0.36,-0.79).normalize();
-scene.add(new THREE.HemisphereLight(0x3a5498,0x080c16,0.52));
-const moon=new THREE.DirectionalLight(0xc8d8ff,2.72); moon.castShadow=true;
-const moonFill=new THREE.DirectionalLight(0x4a5e96,0.14); moonFill.position.set(40,28,50); scene.add(moonFill);
-const moonRim=new THREE.DirectionalLight(0xb4c8ff,1.18); scene.add(moonRim);
+scene.add(new THREE.HemisphereLight(0x3e5aa0,0x0a1020,0.58));
+const moon=new THREE.DirectionalLight(0xc8d8ff,2.88); moon.castShadow=true;
+const moonFill=new THREE.DirectionalLight(0x5a72b0,0.28); moonFill.position.set(40,28,50); scene.add(moonFill);
+const moonRim=new THREE.DirectionalLight(0xb4c8ff,1.22); scene.add(moonRim);
 moon.shadow.mapSize.set(QP[quality].shadow,QP[quality].shadow); Object.assign(moon.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});
 moon.shadow.bias=-0.0006; moon.shadow.normalBias=0.04; moon.shadow.camera.updateProjectionMatrix();
 moon.target.position.set(0,0,-50); moon.position.copy(moon.target.position).addScaledVector(MOONDIR,140); scene.add(moon,moon.target);
@@ -54,10 +54,10 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(450,48,24),new THREE.ShaderMat
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
  void main(){vec3 d=normalize(vD);float y=d.y;
-  vec3 zen=vec3(.002,.005,.028),mid=vec3(.018,.032,.12),hor=vec3(.07,.1,.26);
+  vec3 zen=vec3(.002,.004,.024),mid=vec3(.02,.036,.13),hor=vec3(.08,.12,.3);
   vec3 c=mix(hor,mid,smoothstep(0.,.25,y));c=mix(c,zen,smoothstep(.25,.85,y));
   float md=dot(d,moonDir);
-  c+=vec3(.14,.22,.48)*pow(max(md,0.),8.)*.42+vec3(.62,.74,1.02)*pow(max(md,0.),64.)*.82+vec3(1.08,1.04,.94)*pow(max(md,0.),720.)*1.22;
+  c+=vec3(.16,.24,.52)*pow(max(md,0.),7.)*.5+vec3(.68,.78,1.06)*pow(max(md,0.),56.)*.9+vec3(1.12,1.06,.96)*pow(max(md,0.),680.)*1.28;
   // milky way band
   vec3 mwN=normalize(vec3(.35,.55,-.75));float mw=pow(1.-abs(dot(d,mwN)),6.2);
   float mwn=fbm(vec2(atan(d.z,d.x)*3.2,y*6.));c+=vec3(.22,.26,.5)*mw*(.4+.7*mwn)*smoothstep(.02,.18,y);
@@ -215,7 +215,7 @@ const waterMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifo
   float rings=step(.96,sin(r*26.-time*2.))*(1.-r)*.14;c+=vec3(.6,.75,1.)*rings;
   float foam=smoothstep(.93,.99,r)*.7*(.6+.4*step(.0,sin(atan(p.y-center.y,p.x-center.x)*14.+time)));c=mix(c,vec3(.7,.82,1.),foam*.55);
   float caus=pow(max(0.,sin(p.x*3.1+time*1.4)+sin(p.y*2.7-time*1.1)+sin((p.x+p.y)*4.2+time*.8)),2.)*.08;
-  c+=vec3(.15,.35,.4)*caus*(1.-r);float fd=length(cameraPosition-vWP);c=mix(c,fogC,1.-exp(-fd*fd*.0144*.0144));
+  c+=vec3(.15,.35,.4)*caus*(1.-r);float fd=length(cameraPosition-vWP);c=mix(c,fogC,1.-exp(-fd*fd*.0128*.0128));
   gl_FragColor=vec4(c,mix(.94,mix(.7,.97,fres),useRefl));}`});
 let reflector=null;
 {const w=new THREE.Mesh(new THREE.CircleGeometry(POND.r,64),waterMat);w.rotation.x=-Math.PI/2;w.position.set(POND.x,0.07,POND.z);w.renderOrder=1;scene.add(w);
@@ -565,7 +565,7 @@ let boldInk=localStorage.getItem('ms_ink')==='1';
 function applyInk(){const soft=lookPBR&&!boldInk;hullMat.visible=treeHull.visible=!soft;inkPass.uniforms.inkS.value=soft?0.38:1;}
 function setLook(on){on=!!on;if(on===lookPBR)return;lookPBR=on;if(on&&!TWIN.size)TOONS.forEach(m=>TWIN.set(m,makeTwin(m)));const back=new Map();if(!on)TWIN.forEach((t,m)=>back.set(t,m));
  scene.traverse(o=>{if(!o.material||Array.isArray(o.material))return;const n=on?TWIN.get(o.material):back.get(o.material);if(n)o.material=n;});
- scene.environment=on?envTex:null;renderer.toneMappingExposure=on?0.84:0.94;applyInk();}
+ scene.environment=on?envTex:null;renderer.toneMappingExposure=on?0.88:0.98;applyInk();}
 // volumetric lantern scattering: 8 nearest flickering lights feed the analytic in-scatter in the atmosphere pass
 const vlights=flick.map(f=>f[0]);
 function updVol(){const cp=camera.position,U=inkPass.uniforms.lp.value;const arr=vlights.filter(l=>l.visible).map(l=>[l,l.position.distanceToSquared(cp)]).sort((a,b)=>a[1]-b[1]);
