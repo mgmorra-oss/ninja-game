@@ -428,7 +428,7 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = lerp(lerp(0.06, 0.13, walkW) + runW * 0.22, 0.46, crouchW);
+  let torX = lerp(lerp(0.06, 0.14, walkW) + runW * 0.28, 0.46, crouchW);
   torX = lerp(torX, 0.08, idleW);
   torX += stopK * 0.22;
   torX += startK * 0.2;
@@ -453,7 +453,8 @@ function animate(g, dt, env) {
   if (u.fidget === 6) torY += 0.18;
 
   let hdY = u.lookYaw, hdX = u.lookPitch + lerp(-torX * 0.28, -0.06, crouchW);
-  hdX -= Math.abs(Math.sin(ph)) * 0.01 * runW * moveW;
+  hdX -= torX * 0.22 * runW * moveW;
+  hdX -= Math.abs(Math.sin(ph)) * 0.012 * runW * moveW;
   hdX += startK * 0.12;
   hdX -= landK * 0.1;
   if (idleW > 0.35 && P.ground) { hdX += 0.04 * idleW; hdY += 0.06 * idleW; }
@@ -568,10 +569,11 @@ function animate(g, dt, env) {
   u.hip.rotation.y = spr(u.springs, 'hpY', s * lerp(0.28, 0.4, runW) * moveW * lerp(1, 0.55, crouchW), dt, 13, 0.8);
   u.hip.rotation.z = spr(u.springs, 'hpZ', -torZ * 0.5 + s * 0.07 * moveW * (1 - idleW) + (idleW > 0.35 && P.ground ? Math.sin(t * 0.55) * 0.045 * idleW : 0), dt, 9.5, 0.74);
 
-  u.shL.rotation.x = spr(u.springs, 'shLx', aLx * 0.18 + torX * 0.1, dt, 9.2, 0.68);
-  u.shR.rotation.x = spr(u.springs, 'shRx', aRx * 0.18 + torX * 0.1, dt, 9.2, 0.68);
-  u.shL.rotation.z = spr(u.springs, 'shLz', azL * 0.32 - torZ * 0.2, dt, 8.6, 0.7);
-  u.shR.rotation.z = spr(u.springs, 'shRz', azR * 0.32 - torZ * 0.2, dt, 8.6, 0.7);
+  const shDrive = s * lerp(0.05, 0.16, runW) * moveW * (1 - idleW) * (1 - crouchW * 0.6);
+  u.shL.rotation.x = spr(u.springs, 'shLx', aLx * 0.18 + torX * 0.1 - shDrive, dt, 9.2, 0.68);
+  u.shR.rotation.x = spr(u.springs, 'shRx', aRx * 0.18 + torX * 0.1 + shDrive, dt, 9.2, 0.68);
+  u.shL.rotation.z = spr(u.springs, 'shLz', azL * 0.32 - torZ * 0.2 - shDrive * 0.35, dt, 8.6, 0.7);
+  u.shR.rotation.z = spr(u.springs, 'shRz', azR * 0.32 - torZ * 0.2 + shDrive * 0.35, dt, 8.6, 0.7);
   u.armL.rotation.x = spr(u.springs, 'aLx', aLx, dt, 14.2, 0.72);
   u.armR.rotation.x = spr(u.springs, 'aRx', aRx, dt, 14.2, 0.72);
   u.elL.rotation.x = spr(u.springs, 'eL', eL, dt, 11.2, 0.62);
@@ -752,7 +754,7 @@ function animate(g, dt, env) {
   const lagSpd = u.scarfSpd;
   const lagRun = clamp((lagSpd - 3.2) / 2.8, 0, 1);
   const lagWalk = clamp(lagSpd / 3.0, 0, 1) * (1 - lagRun);
-  const hang = 0.06 + lagWalk * 0.16 + lagRun * 0.42 + airW * 0.22 + (flipping ? 0.18 : 0);
+  const hang = 0.06 + lagWalk * 0.16 + lagRun * 0.58 + airW * 0.22 + (flipping ? 0.18 : 0);
   for (let i = 0; i < arr.length; i += 3) {
     const k = clamp((SL * 0.5 - b[i + 1]) / SL, 0, 1);
     const wave = Math.sin(t * 6.2 - k * 7.8);
@@ -762,7 +764,7 @@ function animate(g, dt, env) {
     const twist = Math.sin(k * 4.1 + t * 1.7) * 0.09 * k + wave * 0.08 * k * (0.42 + lagRun);
     const tx = b[i] + L * 0.14 * Math.sin(k * 2.2) + twist + u.turn * 0.2 * k;
     const ty = -L * Math.cos(ang) + wave * 0.04 * k * (0.5 + lagRun) - curl * 0.05;
-    const tz = -L * Math.sin(ang) - lagSpd * 0.022 * k - lagRun * 0.05 * k - curl * 0.08;
+    const tz = -L * Math.sin(ang) - lagSpd * 0.028 * k - lagRun * 0.08 * k - curl * 0.08;
     sv[i] += (tx - arr[i]) * 22 * dt; sv[i + 1] += (ty - arr[i + 1]) * 22 * dt; sv[i + 2] += (tz - arr[i + 2]) * 22 * dt;
     sv[i] *= 0.78; sv[i + 1] *= 0.78; sv[i + 2] *= 0.78;
     arr[i] = clamp(arr[i] + sv[i], b[i] - 0.38, b[i] + 0.38);
