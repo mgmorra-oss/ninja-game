@@ -120,24 +120,24 @@ export function createNinja(ctx) {
     const root = new THREE.Group();
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.074, 0.2, 6, 12), cloth);
     upper.position.y = -0.12; root.add(upper);
-    const wrapU = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.076, 0.11, 10), wrap);
+    const wrapU = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.072, 0.08, 10), wrap);
     wrapU.position.y = -0.2; root.add(wrapU);
     const elbow = new THREE.Group(); elbow.position.y = -0.26; root.add(elbow);
-    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.18, 6, 12), wrap);
+    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.18, 6, 12), cloth);
     lower.position.y = -0.12; elbow.add(lower);
-    for (let i = 0; i < 2; i++) {
-      const w = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.008, 5, 10), wrap2);
-      w.rotation.x = Math.PI / 2; w.position.y = -0.07 - i * 0.07; elbow.add(w); w.userData.noHull = true;
+    for (let i = 0; i < 3; i++) {
+      const w = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.007, 5, 10), wrap);
+      w.rotation.x = Math.PI / 2; w.position.y = -0.05 - i * 0.055; elbow.add(w); w.userData.noHull = true;
     }
-    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.066, 0.055, 10), wrap2);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.058, 0.042, 10), wrap2);
     cuff.position.y = -0.22; elbow.add(cuff);
     const hand = new THREE.Group(); hand.position.y = -0.28; elbow.add(hand);
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), glove);
-    palm.scale.set(1.16, 0.98, 0.9); palm.position.set(0, -0.022, 0.006); hand.add(palm);
-    const fist = new THREE.Mesh(new THREE.SphereGeometry(0.046, 12, 10), glove);
-    fist.scale.set(1.28, 0.72, 1.02); fist.position.set(0, -0.05, 0.014); hand.add(fist);
-    const knuckleBar = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), wrap2);
-    knuckleBar.scale.set(1.42, 0.42, 0.7); knuckleBar.position.set(0, -0.072, 0.02); hand.add(knuckleBar);
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), glove);
+    palm.scale.set(1.12, 0.92, 0.86); palm.position.set(0, -0.02, 0.006); hand.add(palm);
+    const fist = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), glove);
+    fist.scale.set(1.22, 0.68, 0.96); fist.position.set(0, -0.046, 0.012); hand.add(fist);
+    const knuckleBar = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), wrap2);
+    knuckleBar.scale.set(1.36, 0.38, 0.64); knuckleBar.position.set(0, -0.066, 0.018); hand.add(knuckleBar);
     for (let i = 0; i < 4; i++) {
       const kn = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 6), wrap2);
       kn.scale.set(1.08, 0.78, 0.92);
@@ -225,9 +225,9 @@ export function createNinja(ctx) {
     const socket = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), socketM);
     socket.scale.set(1.38, 0.7, 0.24); socket.position.z = -0.004; eg.add(socket); socket.userData.noHull = true;
     const white = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 10), eyeW);
-    white.scale.set(1.28, 0.36, 0.28); eg.add(white); white.userData.noHull = true;
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), irisM);
-    iris.position.z = 0.014; iris.scale.set(1.08, 1.05, 0.4); eg.add(iris); iris.userData.noHull = true;
+    white.scale.set(1.34, 0.3, 0.26); eg.add(white); white.userData.noHull = true;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 8), irisM);
+    iris.position.z = 0.014; iris.scale.set(1.02, 1.12, 0.4); eg.add(iris); iris.userData.noHull = true;
     const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), pupilM);
     pupil.position.z = 0.02; eg.add(pupil); pupil.userData.noHull = true;
     const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 6, 5), glintM);
@@ -377,12 +377,12 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.12 * u.chestS, 1, 0.74 * (2 - u.chestS));
 
-  let hipY = crouch ? 0.42 : (spd < 0.18 && P.ground ? 0.64 : 0.73);
+  let hipY = crouch ? 0.44 : (spd < 0.18 && P.ground ? 0.68 : 0.74);
   hipY += breath;
   hipY -= landK * 0.38;
   hipY -= stopK * 0.16;
   hipY -= startK * 0.14;
-  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.046 : lerp(0.038, 0.15, runW)) * moveW;
+  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.04 : lerp(0.034, 0.092, runW)) * moveW;
   if (spd < 0.18 && P.ground) hipY += Math.sin(t * 1.15) * 0.016 + Math.sin(t * 0.47) * 0.01;
   if (air) hipY += 0.03;
   if (flipping) hipY += 0.08;
@@ -390,8 +390,8 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.78 : lerp(0.12, 0.34, walkW) + runW * 1.02;
-  if (spd < 0.18 && P.ground) torX = 0.24;
+  let torX = crouch ? 0.58 : lerp(0.1, 0.22, walkW) + runW * 0.3;
+  if (spd < 0.18 && P.ground) torX = 0.14;
   torX += stopK * 0.36;
   torX += startK * 0.34;
   torX += landK * 0.24;
@@ -409,8 +409,8 @@ function animate(g, dt, env) {
   if (u.fidget === 4) torY += 0.32 * Math.sin(clamp(u.fidgetAge / 0.85, 0, 1) * Math.PI);
   if (u.fidget === 6) torY += 0.18;
 
-  let hdY = u.lookYaw, hdX = u.lookPitch + (crouch ? -0.3 : -torX * 0.34);
-  hdX += Math.abs(Math.sin(ph)) * 0.08 * runW * moveW;
+  let hdY = u.lookYaw, hdX = u.lookPitch + (crouch ? -0.22 : -torX * 0.78);
+  hdX += Math.abs(Math.sin(ph)) * 0.045 * runW * moveW;
   hdX += startK * 0.12;
   hdX -= landK * 0.1;
   if (spd < 0.18 && P.ground) { hdX += 0.04; hdY += 0.06; }
@@ -449,15 +449,15 @@ function animate(g, dt, env) {
     eL = -1.74; eR = -1.78; azL = 0.32; azR = -0.28;
     hLy = 0.62; hRy = 0.58; hyL = 0.28; hyR = -0.26;
   } else {
-    const swing = lerp(1.22, 2.36, runW) * moveW;
-    const sArm = Math.sin(ph - 0.38);
-    aLx = -sArm * swing; aRx = sArm * swing;
-    eL = -0.78 - Math.max(0, s) * 1.22 * moveW - runW * 0.96;
-    eR = -0.78 - Math.max(0, -s) * 1.22 * moveW - runW * 0.96;
-    azL = -0.08 - runW * 0.14; azR = 0.08 + runW * 0.14;
+    const swing = lerp(1.05, 1.72, runW) * moveW;
+    const sArm = Math.sin(ph - 0.42);
+    aLx = -sArm * swing - runW * 0.18; aRx = sArm * swing - runW * 0.18;
+    eL = -0.92 - Math.max(0, s) * 0.86 * moveW - runW * 0.42;
+    eR = -0.92 - Math.max(0, -s) * 0.86 * moveW - runW * 0.42;
+    azL = -0.1 - runW * 0.1; azR = 0.1 + runW * 0.1;
     hyL = 0.28; hyR = -0.28; hLy = 0.18 - sArm * 0.16 * moveW; hRy = 0.16 + sArm * 0.16 * moveW;
     if (spd < 0.18) {
-      aLx = -0.82; aRx = -0.74; eL = -1.88; eR = -1.8; azL = 0.52; azR = -0.48;
+      aLx = -0.7; aRx = -0.62; eL = -1.72; eR = -1.64; azL = 0.42; azR = -0.38;
       aLx += Math.sin(t * 1.15) * 0.04; aRx += Math.sin(t * 1.15 + 0.6) * 0.035;
       hLy = 0.58; hRy = 0.54; hyL = 0.22; hyR = -0.18; hLz = 0.04; hRz = -0.03;
       if (u.fidget === 3) { aRx = -1.72; eR = -1.92; hRy = 0.62; }
@@ -598,10 +598,10 @@ function animate(g, dt, env) {
     const tuck = Math.sin(Math.min(1, fk * 1.55) * Math.PI);
     u.legL.quaternion.identity(); u.legR.quaternion.identity();
     u.knL.quaternion.identity(); u.knR.quaternion.identity();
-    u.legL.rotation.set(-1.22 - tuck * 0.42, 0.1, 0.14);
-    u.legR.rotation.set(-1.12 - tuck * 0.46, -0.08, -0.12);
-    u.knL.rotation.set(1.92 + tuck * 0.38, 0, 0);
-    u.knR.rotation.set(1.98 + tuck * 0.34, 0, 0);
+    u.legL.rotation.set(-1.38 - tuck * 0.48, 0.08, 0.12);
+    u.legR.rotation.set(-1.28 - tuck * 0.52, -0.06, -0.1);
+    u.knL.rotation.set(2.12 + tuck * 0.32, 0, 0);
+    u.knR.rotation.set(2.18 + tuck * 0.28, 0, 0);
     u.ankL.rotation.x = -0.42; u.ankR.rotation.x = -0.38;
   } else {
     const tL = footTarget(-1, 0), tR = footTarget(1, 1);
@@ -624,10 +624,10 @@ function animate(g, dt, env) {
     u.flipT += dt; const k = Math.min(1, u.flipT / 0.58);
     const ease = k < 0.16 ? (k / 0.16) * 0.08 : 0.08 + (1 - Math.pow(1 - (k - 0.16) / 0.84, 2.4)) * 0.92;
     u.hip.rotation.x = ease * Math.PI * 2;
-    u.torso.rotation.x = Math.sin(k * Math.PI) * 1.18;
-    u.head.rotation.x = 0.42;
-    u.armL.rotation.x = -2.48; u.armR.rotation.x = -2.42;
-    u.elL.rotation.x = -2.32; u.elR.rotation.x = -2.28;
+    u.torso.rotation.x = Math.sin(k * Math.PI) * 1.32;
+    u.head.rotation.x = 0.52;
+    u.armL.rotation.x = -2.58; u.armR.rotation.x = -2.52;
+    u.elL.rotation.x = -2.42; u.elR.rotation.x = -2.38;
     u.armL.rotation.z = 0.28; u.armR.rotation.z = -0.28;
     if (k >= 1 || (P.ground && u.flipT > 0.12)) { u.flipT = null; u.hip.rotation.x = 0; }
   } else u.hip.rotation.x = spr(u.springs, 'hpX', landK * 0.28 + stopK * 0.12 - startK * 0.08, dt, 14);
