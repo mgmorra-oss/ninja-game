@@ -487,11 +487,11 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(lerp(0.38, 0.64, walkW), 1.12, runW) * moveW;
+    const swing = lerp(lerp(0.38, 0.64, walkW), 0.96, runW) * moveW;
     const sArm = Math.sin(ph - 0.38);
-    aLx = -0.22 - sArm * swing - runW * 0.18; aRx = -0.2 + sArm * swing - runW * 0.16;
-    eL = lerp(-0.78, -0.96, walkW) - Math.max(0, -sArm) * lerp(0.12, 0.38, runW) * moveW - runW * 0.28 + Math.max(0, sArm) * runW * 0.16;
-    eR = lerp(-0.78, -0.96, walkW) - Math.max(0, sArm) * lerp(0.12, 0.38, runW) * moveW - runW * 0.28 + Math.max(0, -sArm) * runW * 0.16;
+    aLx = -0.28 - sArm * swing - runW * 0.12; aRx = -0.26 + sArm * swing - runW * 0.1;
+    eL = lerp(-0.78, -0.96, walkW) - Math.max(0, -sArm) * lerp(0.12, 0.46, runW) * moveW - runW * 0.36 + Math.max(0, sArm) * runW * 0.1;
+    eR = lerp(-0.78, -0.96, walkW) - Math.max(0, sArm) * lerp(0.12, 0.46, runW) * moveW - runW * 0.36 + Math.max(0, -sArm) * runW * 0.1;
     azL = -0.18 - runW * 0.06; azR = 0.18 + runW * 0.06;
     hyL = 0.14; hyR = -0.14; hLy = 0.12 - sArm * 0.18 * moveW; hRy = 0.1 + sArm * 0.18 * moveW;
     if (idleW > 0.001) {
@@ -513,12 +513,12 @@ function animate(g, dt, env) {
       hLz = lerp(hLz, ihLz, idleW); hRz = lerp(hRz, ihRz, idleW);
     }
     if (crouchW > 0.001) {
-      const cLx = -0.92 - s * 0.22 * moveW, cRx = -1.18 + s * 0.18 * moveW;
+      const cLx = -0.58 - s * 0.1 * moveW, cRx = -0.74 + s * 0.08 * moveW;
       aLx = lerp(aLx, cLx, crouchW); aRx = lerp(aRx, cRx, crouchW);
-      eL = lerp(eL, -1.62, crouchW); eR = lerp(eR, -1.7, crouchW);
-      azL = lerp(azL, 0.28, crouchW); azR = lerp(azR, -0.34, crouchW);
-      hLy = lerp(hLy, 0.36, crouchW); hRy = lerp(hRy, 0.48, crouchW);
-      hyL = lerp(hyL, 0.18, crouchW); hyR = lerp(hyR, -0.26, crouchW);
+      eL = lerp(eL, -1.18, crouchW); eR = lerp(eR, -1.28, crouchW);
+      azL = lerp(azL, 0.18, crouchW); azR = lerp(azR, -0.24, crouchW);
+      hLy = lerp(hLy, 0.22, crouchW); hRy = lerp(hRy, 0.3, crouchW);
+      hyL = lerp(hyL, 0.14, crouchW); hyR = lerp(hyR, -0.2, crouchW);
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
