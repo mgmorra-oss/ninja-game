@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=43';
+import { createNinja } from './ninja.js?v=44';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -374,7 +374,7 @@ function animateGuards(dt){for(const g of guards){const v=g.prev.distanceTo(g.g.
 const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,uniforms:{time:uTime,amt:{value:1}},
  vertexShader:`varying vec2 vUv;varying float vF;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vF=smoothstep(4.,22.,-mv.z);gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`uniform float time,amt;varying vec2 vUv;varying float vF;void main(){float e=smoothstep(0.,.35,vUv.x)*smoothstep(1.,.65,vUv.x);
-  float a=e*smoothstep(0.,.25,vUv.y)*smoothstep(1.,.55,vUv.y)*(.65+.35*sin(time*.35+vUv.x*7.+vUv.y*3.));gl_FragColor=vec4(vec3(.48,.64,1.)*a*.52*vF*amt,1.);}`});
+  float a=e*smoothstep(0.,.25,vUv.y)*smoothstep(1.,.55,vUv.y)*(.65+.35*sin(time*.35+vUv.x*7.+vUv.y*3.));gl_FragColor=vec4(vec3(.46,.62,1.)*a*.38*vF*amt,1.);}`});
 // ---------- drifting mist layers ----------
 const mistMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{time:uTime,fogC:{value:new THREE.Color(0.034,0.056,0.12)},amt:{value:1}},
  vertexShader:`varying vec3 vWP;varying float vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;vec4 mv=viewMatrix*w;vF=smoothstep(3.,16.,-mv.z);gl_Position=projectionMatrix*mv;}`,
@@ -497,9 +497,10 @@ const inkPass=new ShaderPass({uniforms:{tScene:{value:null},tDepth:{value:null},
   float mist=1.-exp(-max(I,0.)*.066*(.5+nz)*atmo);col=mix(col,vec3(.012,.024,.06),mist*.9);
   if(vol>0.){float Lr=length(wp-camPos);float acc2=0.;for(int i=0;i<8;i++){vec4 l=lp[i];if(l.w<=0.)continue;vec3 oc=l.xyz-camPos;float t0=dot(oc,rd);float hd=max(length(oc-rd*t0),.45);acc2+=(atan((Lr-t0)/hd)-atan(-t0/hd))/hd*l.w*(.75+.5*nz)*smoothstep(2.,8.,length(oc));}
    col+=vec3(1.,.54,.24)*min(acc2*.0014,.18)*vol;float mf=pow(max(dot(rd,moonDir),0.),5.);col+=vec3(.16,.26,.58)*mist*mf*.22*vol;}
-  if(shafts>0.){vec3 ax=normalize(cross(moonDir,vec3(0,1,0))),ay=cross(ax,moonDir);float Ls=min(L,70.),st=Ls/8.,acc=0.,j=hh(vUv*res);
-   for(int i=0;i<8;i++){vec3 q=camPos+rd*(st*(float(i)+j));vec2 pq=vec2(dot(q,ax),dot(q,ay));float s=smoothstep(.52,.8,nn(pq*vec2(.11,.03)+vec2(time*.015,0.)));acc+=s*smoothstep(28.,2.,q.y)*smoothstep(-.5,1.5,q.y)*st;}
-   col+=vec3(.48,.62,1.)*acc*.078*shafts;}
+  if(shafts>0.){vec3 ax=normalize(cross(moonDir,vec3(0,1,0))),ay=cross(ax,moonDir);float Ls=min(L,46.),st=Ls/8.,acc=0.,j=hh(vUv*res);
+   for(int i=0;i<8;i++){vec3 q=camPos+rd*(st*(float(i)+j));vec2 pq=vec2(dot(q,ax),dot(q,ay));float s=smoothstep(.64,.88,nn(pq*vec2(.13,.035)+vec2(time*.015,0.)));acc+=s*smoothstep(16.,2.4,q.y)*smoothstep(-.2,1.15,q.y)*st;}
+   float lum=dot(col,vec3(.3,.5,.2));float shaftK=min(acc*.034,.11)*shafts*(1.-smoothstep(.28,.78,lum))*smoothstep(62.,16.,L);
+   col+=vec3(.42,.56,.96)*shaftK;}
   return col;}
  float lz(vec2 uv){float d=texture2D(tDepth,uv).x;return -perspectiveDepthToViewZ(d,near,far);}
  // plane-aware screen-space AO: pairs of opposite taps, 1/z is linear on flat surfaces so only creases darken

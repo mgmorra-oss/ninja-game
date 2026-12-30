@@ -395,7 +395,7 @@ function animate(g, dt, env) {
   if (crouchW > 0.04) { wantLookX -= 0.2 * crouchW; wantLookY *= lerp(1, 0.52, crouchW); wantLookY += Math.sin(t * 0.62) * 0.32 * crouchW; }
   if (spd < 0.18 && P.ground && !u.act && crouchW < 0.3) { wantLookX -= 0.04; wantLookY += Math.sin(t * 0.38) * 0.08; }
   if (runW > 0.4) wantLookX -= 0.06;
-  if (airW > 0.2) { wantLookX += rise > 0 ? -0.14 * airW : 0.22 * airW; }
+  if (airW > 0.2) { wantLookX += rise > 0 ? -0.16 * airW : 0.28 * airW; }
   u.lookYaw = damp(u.lookYaw, wantLookY, 7, dt);
   u.lookPitch = damp(u.lookPitch, wantLookX, 7, dt);
 
@@ -434,9 +434,9 @@ function animate(g, dt, env) {
     torY += Math.sin(t * 0.41) * 0.1 * idleW;
   }
   if (airW > 0.001) {
-    torX = lerp(torX, rise > 0 ? 0.4 : -0.08, airW);
-    torY = lerp(torY, rise * 0.12, airW);
-    torZ = lerp(torZ, rise > 0 ? -0.1 : 0.04, airW);
+    torX = lerp(torX, rise > 0 ? 0.42 : 0.26, airW);
+    torY = lerp(torY, rise * 0.1, airW);
+    torZ = lerp(torZ, rise > 0 ? -0.12 : 0.08, airW);
   }
   if (grap) { torX = -0.18; torY = 0; }
   if (flipping) { torX = 0.42 + flipTuck * 0.38; torY = 0; }
@@ -510,11 +510,11 @@ function animate(g, dt, env) {
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
-      aLx = lerp(aLx, lerp(-0.72, -1.62, up) - dn * 0.18, airW);
-      aRx = lerp(aRx, lerp(-0.86, -0.22, up) - dn * 0.12, airW);
-      eL = lerp(eL, lerp(-0.72, -0.48, up), airW); eR = lerp(eR, lerp(-0.68, -0.36, up), airW);
-      azL = lerp(azL, lerp(-0.92, -0.58, up), airW); azR = lerp(azR, lerp(0.96, 0.62, up), airW);
-      hLy = lerp(hLy, lerp(0.22, 0.3, up), airW); hRy = lerp(hRy, lerp(0.2, 0.14, up), airW);
+      aLx = lerp(aLx, lerp(-1.18, -1.68, up) - dn * 0.08, airW);
+      aRx = lerp(aRx, lerp(-0.42, -0.18, up) + dn * 0.22, airW);
+      eL = lerp(eL, lerp(-0.62, -0.46, up), airW); eR = lerp(eR, lerp(-0.98, -0.34, up), airW);
+      azL = lerp(azL, lerp(-0.48, -0.52, up), airW); azR = lerp(azR, lerp(0.58, 0.54, up), airW);
+      hLy = lerp(hLy, lerp(0.28, 0.32, up), airW); hRy = lerp(hRy, lerp(0.18, 0.12, up), airW);
     }
   }
   if (flipping) {
@@ -618,13 +618,13 @@ function animate(g, dt, env) {
         const rise = clamp(P.vy / 6.2, -1, 1);
         const up = Math.max(0, rise), dn = Math.max(0, -rise);
         if (side < 0) {
-          rest.addScaledVector(fwd, lerp(-0.08, -0.36, up) + dn * 0.16);
-          rest.addScaledVector(right, -0.07);
-          rest.y += lerp(0.1, 0.18, up) - dn * 0.04;
+          rest.addScaledVector(fwd, lerp(-0.1, -0.38, up) + dn * 0.22);
+          rest.addScaledVector(right, -0.08);
+          rest.y += lerp(0.08, 0.16, up) - dn * 0.22;
         } else {
-          rest.addScaledVector(fwd, lerp(0.12, 0.42, up) + dn * 0.08);
-          rest.addScaledVector(right, 0.07);
-          rest.y += lerp(0.14, 0.5, up) - dn * 0.06;
+          rest.addScaledVector(fwd, lerp(0.16, 0.46, up) + dn * 0.04);
+          rest.addScaledVector(right, 0.08);
+          rest.y += lerp(0.12, 0.52, up) - dn * 0.18;
         }
       }
       return rest;
