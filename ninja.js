@@ -352,8 +352,8 @@ function animate(g, dt, env) {
   if (flipping) {
     u.flipT += dt;
     flipK = Math.min(1, u.flipT / 0.58);
-    const tuckIn = smooth(clamp(flipK / 0.14, 0, 1));
-    const tuckOut = 1 - smooth(clamp((flipK - 0.76) / 0.24, 0, 1));
+    const tuckIn = smooth(clamp(flipK / 0.1, 0, 1));
+    const tuckOut = 1 - smooth(clamp((flipK - 0.84) / 0.16, 0, 1));
     flipTuck = tuckIn * tuckOut;
     flipSpin = flipK < 0.1 ? (flipK / 0.1) * 0.08 : 0.08 + (1 - Math.pow(1 - (flipK - 0.1) / 0.9, 1.7)) * 0.92;
     if (flipK >= 1 || (P.ground && u.flipT > 0.12)) {
@@ -367,7 +367,7 @@ function animate(g, dt, env) {
   if (u.blink > 0) u.blink -= dt;
   if (spd < 0.18 && P.ground && !u.act) {
     u.fidgetT -= dt;
-    if (u.fidgetT <= 0) { u.fidget = 1 + ((Math.random() * 6) | 0); u.fidgetT = 2.0 + Math.random() * 2.6; u.fidgetAge = 0; }
+    if (u.fidgetT <= 0) { u.fidget = 1 + ((Math.random() * 7) | 0); u.fidgetT = 2.0 + Math.random() * 2.6; u.fidgetAge = 0; }
   } else u.fidget = 0;
   if (u.fidget) u.fidgetAge = (u.fidgetAge || 0) + dt;
   u.saccadeT -= dt;
@@ -393,7 +393,7 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.12 * u.chestS, 1, 0.74 * (2 - u.chestS));
 
-  let hipY = crouch ? 0.38 : (spd < 0.18 && P.ground ? 0.68 : 0.74);
+  let hipY = crouch ? 0.32 : (spd < 0.18 && P.ground ? 0.66 : 0.74);
   hipY += breath;
   hipY -= landK * 0.38;
   hipY -= stopK * 0.16;
@@ -406,7 +406,7 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.72 : lerp(0.08, 0.22, walkW) + runW * 0.48;
+  let torX = crouch ? 0.88 : lerp(0.08, 0.22, walkW) + runW * 0.48;
   if (spd < 0.18 && P.ground) torX = 0.14;
   torX += stopK * 0.36;
   torX += startK * 0.34;
@@ -415,8 +415,8 @@ function animate(g, dt, env) {
   let torY = -s * (crouch ? 0.18 : lerp(0.22, 0.54, runW)) * moveW;
   let torZ = clamp(-u.turn * 0.96, -0.5, 0.5) * Math.max(moveW, 0.15);
   if (spd < 0.18 && P.ground) {
-    torZ += 0.12 + Math.sin(t * 0.55) * 0.07;
-    torY += Math.sin(t * 0.41) * 0.08;
+    torZ += 0.14 + Math.sin(t * 0.55) * 0.1;
+    torY += Math.sin(t * 0.41) * 0.1;
   }
   if (air) { torX = P.vy > 0 ? 0.32 : -0.16; torY = 0; }
   if (grap) { torX = -0.18; torY = 0; }
@@ -433,6 +433,7 @@ function animate(g, dt, env) {
   if (u.fidget === 3) { hdX += 0.22; hdY += 0.42; }
   if (u.fidget === 2) hdY += Math.sin(u.fidgetAge * 2.4) * 0.14;
   if (u.fidget === 6) { hdY += 0.48; hdX += 0.1; }
+  if (u.fidget === 7) { hdY -= 0.62; hdX += 0.08; }
   u.head.rotation.y = spr(u.springs, 'hdY', hdY, dt, 7.4, 0.68);
   u.head.rotation.x = spr(u.springs, 'hdX', hdX, dt, 7.4, 0.68);
   u.head.rotation.z = spr(u.springs, 'hdZ', -torZ * 0.62 + (spd < 0.18 && P.ground ? -0.06 : 0), dt, 6.8, 0.7);
@@ -461,9 +462,9 @@ function animate(g, dt, env) {
     azL = up ? -0.42 : -0.86; azR = up ? 0.28 : 0.86;
     hLy = up ? 0.28 : 0.08; hRy = up ? 0.18 : 0.14;
   } else if (crouch) {
-    aLx = -1.18 - s * 0.08 * moveW; aRx = -1.24 + s * 0.08 * moveW;
-    eL = -1.92; eR = -1.96; azL = 0.42; azR = -0.38;
-    hLy = 0.7; hRy = 0.66; hyL = 0.32; hyR = -0.3;
+    aLx = -1.42 - s * 0.1 * moveW; aRx = -1.48 + s * 0.1 * moveW;
+    eL = -2.08; eR = -2.12; azL = 0.28; azR = -0.26;
+    hLy = 0.82; hRy = 0.78; hyL = 0.38; hyR = -0.36;
   } else {
     const swing = lerp(0.98, 2.12, runW) * moveW;
     const sArm = Math.sin(ph - 0.48);
@@ -480,6 +481,7 @@ function animate(g, dt, env) {
       if (u.fidget === 1) { aLx += 0.14; aRx -= 0.1; }
       if (u.fidget === 4) { aLx = -1.18; eL = -1.72; }
       if (u.fidget === 6) { aRx = -1.48; eR = -1.62; hRy = 0.48; }
+      if (u.fidget === 7) { aRx = -1.86; eR = -1.78; hRy = 0.7; azR = -0.18; }
     }
   }
   if (flipping) {
@@ -569,7 +571,7 @@ function animate(g, dt, env) {
     const plant = side < 0 ? u.plantL : u.plantR;
     const localPh = ((ph / Math.PI) + phaseOff) % 2;
     const stance = localPh < 1;
-    const rest = hipW.clone().addScaledVector(right, side * (crouch ? 0.16 : 0.145)).addScaledVector(fwd, crouch ? 0.1 : 0.02);
+    const rest = hipW.clone().addScaledVector(right, side * (crouch ? 0.13 : 0.145)).addScaledVector(fwd, crouch ? 0.14 : 0.02);
     rest.y = groundY + 0.04;
     if (spd < 0.16 && P.ground && !crouch) rest.addScaledVector(fwd, side < 0 ? 0.09 : -0.07);
     if (!P.ground || grap || spd < 0.16 || flipping) {
@@ -613,28 +615,25 @@ function animate(g, dt, env) {
 
   if (flipping) {
     u.hip.rotation.x = flipSpin * Math.PI * 2;
-    u.torso.rotation.x = 0.28 + flipTuck * 0.92;
-    u.head.rotation.x = 0.38 + flipTuck * 0.42;
-    u.armL.rotation.x = -2.48 - flipTuck * 0.46; u.armR.rotation.x = -2.44 - flipTuck * 0.46;
-    u.elL.rotation.x = -2.32 - flipTuck * 0.38; u.elR.rotation.x = -2.28 - flipTuck * 0.38;
-    u.armL.rotation.z = 0.26; u.armR.rotation.z = -0.26;
+    u.torso.rotation.x = 0.34 + flipTuck * 1.02;
+    u.head.rotation.x = 0.46 + flipTuck * 0.52;
+    u.armL.rotation.x = -2.62 - flipTuck * 0.38; u.armR.rotation.x = -2.58 - flipTuck * 0.38;
+    u.elL.rotation.x = -2.42 - flipTuck * 0.32; u.elR.rotation.x = -2.38 - flipTuck * 0.32;
+    u.armL.rotation.z = 0.12; u.armR.rotation.z = -0.12;
     g.updateMatrixWorld(true);
     u.hip.getWorldPosition(hipW);
-    const chest = new THREE.Vector3(); u.torso.getWorldPosition(chest);
-    const openL = hipW.clone().addScaledVector(fwd, -0.08).addScaledVector(right, -0.1); openL.y -= 0.42;
-    const openR = hipW.clone().addScaledVector(fwd, 0.1).addScaledVector(right, 0.1); openR.y -= 0.4;
-    const tuckL = chest.clone().addScaledVector(fwd, 0.1).addScaledVector(right, -0.08); tuckL.y -= 0.06;
-    const tuckR = chest.clone().addScaledVector(fwd, 0.12).addScaledVector(right, 0.08); tuckR.y -= 0.04;
+    const hipPt = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(u.hip.matrixWorld);
+    const openL = hipPt(-0.12, -0.62, 0.04), openR = hipPt(0.12, -0.6, 0.06);
+    const tuckL = hipPt(-0.07, 0.28, 0.16), tuckR = hipPt(0.07, 0.3, 0.18);
     const tL = openL.lerp(tuckL, flipTuck), tR = openR.lerp(tuckR, flipTuck);
-    const poleL = hipW.clone().addScaledVector(fwd, 0.55).addScaledVector(right, -0.28); poleL.y += 0.08;
-    const poleR = hipW.clone().addScaledVector(fwd, 0.55).addScaledVector(right, 0.28); poleR.y += 0.08;
+    const poleL = hipPt(-0.1, 0.06, 0.48), poleR = hipPt(0.1, 0.06, 0.48);
     twoBoneIK(u.legL, u.knL, tL, u.L1, u.L2, poleL);
     twoBoneIK(u.legR, u.knR, tR, u.L1, u.L2, poleR);
-    u.ankL.rotation.x = -0.72; u.ankR.rotation.x = -0.68;
+    u.ankL.rotation.x = -0.82; u.ankR.rotation.x = -0.78;
   } else {
     const tL = footTarget(-1, 0), tR = footTarget(1, 1);
-    const poleL = hipW.clone().addScaledVector(fwd, 0.65).addScaledVector(right, -0.22); poleL.y += 0.12;
-    const poleR = hipW.clone().addScaledVector(fwd, 0.65).addScaledVector(right, 0.22); poleR.y += 0.12;
+    const poleL = hipW.clone().addScaledVector(fwd, crouch ? 0.52 : 0.65).addScaledVector(right, crouch ? -0.16 : -0.22); poleL.y += crouch ? 0.04 : 0.12;
+    const poleR = hipW.clone().addScaledVector(fwd, crouch ? 0.52 : 0.65).addScaledVector(right, crouch ? 0.16 : 0.22); poleR.y += crouch ? 0.04 : 0.12;
     twoBoneIK(u.legL, u.knL, tL, u.L1, u.L2, poleL);
     twoBoneIK(u.legR, u.knR, tR, u.L1, u.L2, poleR);
     const toeOffL = P.ground && spd > 0.2 ? Math.max(0, -s) * 0.28 * moveW : 0;
