@@ -203,7 +203,7 @@ export function createNinja(ctx) {
 
   const neck = new THREE.Group(); neck.position.y = 0.45; torso.add(neck);
   const head = new THREE.Group(); head.position.y = 0.16; neck.add(head);
-  head.scale.setScalar(0.92);
+  head.scale.setScalar(0.9);
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.208, 22, 16), dark2);
   skull.scale.set(0.96, 1.06, 1.02); head.add(skull);
   const hood = new THREE.Mesh(new THREE.SphereGeometry(0.224, 18, 12, 0, Math.PI * 2, 0, 0.92), dark2);
@@ -227,16 +227,16 @@ export function createNinja(ctx) {
     const eg = new THREE.Group(); eg.position.set(s * 0.058, 0.006, 0.202);
     const socket = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), socketM);
     socket.scale.set(1.38, 0.7, 0.24); socket.position.z = -0.004; eg.add(socket); socket.userData.noHull = true;
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), eyeW);
-    white.scale.set(1.48, 0.22, 0.24); eg.add(white); white.userData.noHull = true;
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), irisM);
-    iris.position.z = 0.013; iris.scale.set(1.05, 1.08, 0.38); eg.add(iris); iris.userData.noHull = true;
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0072, 8, 6), pupilM);
-    pupil.position.z = 0.019; eg.add(pupil); pupil.userData.noHull = true;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 6, 5), glintM);
-    glint.position.set(0.005, 0.004, 0.023); eg.add(glint); glint.userData.noHull = true;
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8, 0, Math.PI * 2, 0, 1.18), lidM);
-    lid.scale.set(1.42, 0.48, 0.34); lid.position.y = 0.005; eg.add(lid);
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 10), eyeW);
+    white.scale.set(1.52, 0.4, 0.28); eg.add(white); white.userData.noHull = true;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 8), irisM);
+    iris.position.z = 0.014; iris.scale.set(1.08, 1.12, 0.42); eg.add(iris); iris.userData.noHull = true;
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0084, 8, 6), pupilM);
+    pupil.position.z = 0.021; eg.add(pupil); pupil.userData.noHull = true;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0038, 6, 5), glintM);
+    glint.position.set(0.006, 0.005, 0.025); eg.add(glint); glint.userData.noHull = true;
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8, 0, Math.PI * 2, 0, 1.18), lidM);
+    lid.scale.set(1.46, 0.42, 0.36); lid.position.y = 0.008; eg.add(lid);
     const lash = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.006, 0.01), lashM);
     lash.position.set(0, 0.014, 0.016); lash.rotation.z = s * -0.32; eg.add(lash); lash.userData.noHull = true;
     const brow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.014), dark2);
@@ -407,13 +407,14 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.08 * u.chestS, 1.02, 0.7 * (2 - u.chestS));
 
-  let hipY = lerp(lerp(0.72, 0.61, idleW), 0.28, crouchW);
+  let hipY = lerp(lerp(0.7, 0.6, idleW), 0.28, crouchW);
+  hipY -= runW * 0.055;
   hipY += breath;
   hipY -= landK * 0.42;
   hipY -= stopK * 0.18;
   hipY -= startK * 0.16;
   hipY -= takeK * 0.14;
-  hipY += Math.abs(Math.sin(ph)) * lerp(lerp(0.032, 0.148, runW), 0.034, crouchW) * moveW * (1 - idleW);
+  hipY += Math.abs(Math.sin(ph)) * lerp(lerp(0.028, 0.092, runW), 0.03, crouchW) * moveW * (1 - idleW);
   if (idleW > 0.2 && P.ground) hipY += (Math.sin(t * 1.15) * 0.02 + Math.sin(t * 0.47) * 0.014) * idleW;
   if (airW > 0.001) hipY += (0.04 + Math.max(0, rise) * 0.05) * airW;
   if (flipping) hipY += 0.08;
@@ -421,7 +422,7 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = lerp(lerp(lerp(0.08, 0.26, walkW) + runW * 0.62, 0.2, idleW), 0.94, crouchW);
+  let torX = lerp(lerp(lerp(0.07, 0.18, walkW) + runW * 0.34, 0.18, idleW), 0.94, crouchW);
   torX += stopK * 0.36;
   torX += startK * 0.34;
   torX += landK * 0.24;
@@ -461,7 +462,7 @@ function animate(g, dt, env) {
 
   const blink = u.blink > 0 ? 1 : 0;
   u.eyes.forEach((e, i) => {
-    e.lid.scale.y = damp(e.lid.scale.y, blink ? 0.08 : lerp(runW > 0.4 ? 0.4 : 0.46, 0.34, crouchW), 30, dt);
+    e.lid.scale.y = damp(e.lid.scale.y, blink ? 0.08 : lerp(runW > 0.4 ? 0.52 : 0.6, 0.4, crouchW), 30, dt);
     e.iris.position.x = u.lookYaw * 0.024;
     e.iris.position.y = -u.lookPitch * 0.016;
     e.pupil.position.x = e.iris.position.x; e.pupil.position.y = e.iris.position.y;
@@ -475,12 +476,12 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(0.86, 1.62, runW) * moveW;
-    const sArm = Math.sin(ph - 0.46);
-    aLx = -sArm * swing - runW * 0.46; aRx = sArm * swing - runW * 0.46;
-    eL = -1.08 - Math.max(0, s) * lerp(0.42, 0.86, runW) * moveW - runW * 0.48;
-    eR = -1.08 - Math.max(0, -s) * lerp(0.42, 0.86, runW) * moveW - runW * 0.48;
-    azL = -0.1 - runW * 0.12; azR = 0.1 + runW * 0.12;
+    const swing = lerp(0.78, 1.42, runW) * moveW;
+    const sArm = Math.sin(ph - 0.52);
+    aLx = -sArm * swing - runW * 0.22; aRx = sArm * swing - runW * 0.18;
+    eL = -1.12 - Math.max(0, s) * lerp(0.38, 0.72, runW) * moveW - runW * 0.36;
+    eR = -1.12 - Math.max(0, -s) * lerp(0.38, 0.72, runW) * moveW - runW * 0.36;
+    azL = -0.08 - runW * 0.08; azR = 0.08 + runW * 0.08;
     hyL = 0.26; hyR = -0.26; hLy = 0.18 - sArm * 0.22 * moveW; hRy = 0.16 + sArm * 0.22 * moveW;
     if (idleW > 0.001) {
       let iLx = -0.52 + Math.sin(t * 1.15) * 0.045, iRx = -1.28 + Math.sin(t * 1.15 + 0.6) * 0.035;
@@ -604,7 +605,7 @@ function animate(g, dt, env) {
     const plant = side < 0 ? u.plantL : u.plantR;
     const localPh = ((ph / Math.PI) + phaseOff) % 2;
     const stance = localPh < 1;
-    const rest = hipW.clone().addScaledVector(right, side * lerp(0.145, 0.13, crouchW)).addScaledVector(fwd, lerp(0.02, 0.14, crouchW));
+    const rest = hipW.clone().addScaledVector(right, side * lerp(0.155, 0.14, crouchW)).addScaledVector(fwd, lerp(0.03, 0.14, crouchW));
     rest.y = groundY + 0.04;
     if (idleW > 0.45 && P.ground) rest.addScaledVector(fwd, (side < 0 ? 0.09 : -0.07) * idleW);
     if (!P.ground || grap || idleW > 0.82 || flipping) {
@@ -643,7 +644,7 @@ function animate(g, dt, env) {
     const start = plant.clone();
     const end = rest.clone().addScaledVector(fwd, stride * 0.52);
     const p = start.lerp(end, smooth(uSw));
-    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * lerp(lerp(0.12, 0.32, runW), 0.065, crouchW);
+    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * lerp(lerp(0.11, 0.28, runW), 0.06, crouchW);
     return p;
   }
 
@@ -685,14 +686,16 @@ function animate(g, dt, env) {
     }
   } else {
     const tL = footTarget(-1, 0), tR = footTarget(1, 1);
-    const poleL = hipW.clone().addScaledVector(fwd, lerp(0.65, 0.52, crouchW)).addScaledVector(right, lerp(-0.22, -0.16, crouchW)); poleL.y += lerp(0.12, 0.04, crouchW);
-    const poleR = hipW.clone().addScaledVector(fwd, lerp(0.65, 0.52, crouchW)).addScaledVector(right, lerp(0.22, 0.16, crouchW)); poleR.y += lerp(0.12, 0.04, crouchW);
+    const poleL = hipW.clone().addScaledVector(fwd, lerp(0.78, 0.58, crouchW)).addScaledVector(right, lerp(-0.28, -0.18, crouchW)); poleL.y += lerp(0.1, 0.03, crouchW);
+    const poleR = hipW.clone().addScaledVector(fwd, lerp(0.78, 0.58, crouchW)).addScaledVector(right, lerp(0.28, 0.18, crouchW)); poleR.y += lerp(0.1, 0.03, crouchW);
     twoBoneIK(u.legL, u.knL, tL, u.L1, u.L2, poleL);
     twoBoneIK(u.legR, u.knR, tR, u.L1, u.L2, poleR);
     const toeOffL = P.ground && spd > 0.2 ? Math.max(0, -s) * 0.28 * moveW : 0;
     const toeOffR = P.ground && spd > 0.2 ? Math.max(0, s) * 0.28 * moveW : 0;
     u.ankL.rotation.x = spr(u.springs, 'ankL', lerp(0.06 + toeOffL, -0.32, airW), dt, 13);
     u.ankR.rotation.x = spr(u.springs, 'ankR', lerp(0.06 + toeOffR, -0.28, airW), dt, 13);
+    u.ankL.rotation.y = spr(u.springs, 'ankLy', lerp(-0.12, -0.06, crouchW), dt, 10);
+    u.ankR.rotation.y = spr(u.springs, 'ankRy', lerp(0.12, 0.06, crouchW), dt, 10);
   }
 
   const st = Math.floor(ph / Math.PI);
