@@ -90,8 +90,8 @@ export function createNinja(ctx) {
 
   const hems = [];
   [-1, 1].forEach(s => {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.038), cloth);
-    panel.position.set(s * 0.112, 0.14, 0.158); panel.rotation.y = s * 0.22; torso.add(panel);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.34, 0.02), cloth);
+    panel.position.set(s * 0.078, 0.16, 0.152); panel.rotation.y = s * 0.38; panel.rotation.z = s * 0.1; torso.add(panel);
     const hem = new THREE.Group(); hem.position.set(s * 0.12, -0.02, 0.14);
     const hm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.04), dark);
     hm.position.y = -0.1; hem.add(hm); spine.add(hem); hems.push(hem);
@@ -111,7 +111,7 @@ export function createNinja(ctx) {
   const sashTails = [];
   for (let i = 0; i < 3; i++) {
     const root = new THREE.Group(); root.position.set((i - 1) * 0.055, 0.08, -0.23);
-    spine.add(root); sashTails.push(chain(root, red, 2, 0.058, 0.22, 0));
+    spine.add(root); sashTails.push(chain(root, red, 2, 0.046, 0.15, 0));
   }
 
   [-1, 1].forEach(s => {
@@ -198,27 +198,29 @@ export function createNinja(ctx) {
     const eg = new THREE.Group(); eg.position.set(s * 0.058, 0.006, 0.202);
     const socket = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), socketM);
     socket.scale.set(1.38, 0.7, 0.24); socket.position.z = -0.004; eg.add(socket); socket.userData.noHull = true;
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), eyeW);
-    white.scale.set(1.36, 0.48, 0.3); eg.add(white); white.userData.noHull = true;
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), irisM);
-    iris.position.z = 0.015; iris.scale.set(1.05, 1.12, 0.42); eg.add(iris); iris.userData.noHull = true;
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), pupilM);
-    pupil.position.z = 0.023; eg.add(pupil); pupil.userData.noHull = true;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 5), glintM);
-    glint.position.set(0.007, 0.006, 0.027); eg.add(glint); glint.userData.noHull = true;
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8, 0, Math.PI * 2, 0, 1.22), lidM);
-    lid.scale.set(1.42, 0.46, 0.38); lid.position.y = 0.008; eg.add(lid);
-    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.008, 0.012), lashM);
-    lash.position.set(0, 0.022, 0.018); lash.rotation.z = s * -0.24; eg.add(lash); lash.userData.noHull = true;
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.012, 0.016), dark2);
-    brow.position.set(s * 0.002, 0.042, 0.016); brow.rotation.z = s * -0.48; eg.add(brow);
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 10), eyeW);
+    white.scale.set(1.28, 0.36, 0.28); eg.add(white); white.userData.noHull = true;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), irisM);
+    iris.position.z = 0.014; iris.scale.set(1.08, 1.05, 0.4); eg.add(iris); iris.userData.noHull = true;
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), pupilM);
+    pupil.position.z = 0.02; eg.add(pupil); pupil.userData.noHull = true;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 6, 5), glintM);
+    glint.position.set(0.006, 0.005, 0.024); eg.add(glint); glint.userData.noHull = true;
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8, 0, Math.PI * 2, 0, 1.18), lidM);
+    lid.scale.set(1.38, 0.52, 0.36); lid.position.y = 0.006; eg.add(lid);
+    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.007, 0.01), lashM);
+    lash.position.set(0, 0.016, 0.016); lash.rotation.z = s * -0.28; eg.add(lash); lash.userData.noHull = true;
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.011, 0.014), dark2);
+    brow.position.set(s * 0.002, 0.034, 0.014); brow.rotation.z = s * -0.52; eg.add(brow);
     head.add(eg); eyes.push({ g: eg, iris, pupil, lid, brow, glint, lash });
   });
 
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.022, 8, 24), red);
-  band.position.y = 0.086; band.rotation.x = Math.PI / 2 + 0.04; head.add(band); band.userData.noHull = true;
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), red);
-  knot.position.set(0, 0.048, -0.222); head.add(knot);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.198, 0.012, 7, 28), red);
+  band.position.y = 0.07; band.rotation.x = Math.PI / 2 + 0.1; head.add(band); band.userData.noHull = true;
+  const bandFront = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.034, 0.028), red);
+  bandFront.position.set(0, 0.068, 0.188); bandFront.rotation.x = -0.18; head.add(bandFront); bandFront.userData.noHull = true;
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), red);
+  knot.position.set(0, 0.042, -0.214); head.add(knot);
   const bandTails = [];
   for (let i = 0; i < 2; i++) {
     const root = new THREE.Group(); root.position.set(i ? 0.042 : -0.042, 0.038, -0.232);
@@ -235,21 +237,24 @@ export function createNinja(ctx) {
 
   inkHull(g);
 
-  const SEG = 22;
-  const sg = new THREE.PlaneGeometry(0.22, 2.2, 5, SEG);
+  const SEG = 18, SCARF_L = 1.52, SCARF_W = 0.148;
+  const sg = new THREE.PlaneGeometry(SCARF_W, SCARF_L, 5, SEG);
   {
     const pos = sg.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const k = clamp((1.05 - pos.getY(i)) / 2.2, 0, 1);
-      pos.setX(i, pos.getX(i) * (1 - k * 0.66));
-      pos.setZ(i, pos.getZ(i) + Math.sin(k * Math.PI) * 0.018);
+      const k = clamp((SCARF_L * 0.5 - pos.getY(i)) / SCARF_L, 0, 1);
+      pos.setX(i, pos.getX(i) * (1 - k * 0.58));
+      pos.setZ(i, pos.getZ(i) + Math.sin(k * Math.PI) * 0.014);
     }
     pos.needsUpdate = true; sg.computeVertexNormals();
   }
-  const scarf = new THREE.Mesh(sg, new THREE.MeshToonMaterial({ color: 0xff3344, emissive: 0x6a0a14, gradientMap: RAMP2, side: THREE.DoubleSide }));
+  const scarf = new THREE.Mesh(sg, new THREE.MeshToonMaterial({ color: 0xe02438, emissive: 0x3a0810, gradientMap: RAMP2, side: THREE.DoubleSide }));
   scarf.castShadow = true; scarf.frustumCulled = false;
   scarf.userData.base = sg.attributes.position.array.slice();
-  torso.add(scarf); scarf.position.set(0, 0.5, -0.25);
+  scarf.userData.len = SCARF_L;
+  torso.add(scarf); scarf.position.set(0, 0.46, -0.24);
+  const scarfWrap = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.028, 6, 16), red);
+  scarfWrap.rotation.x = Math.PI / 2 + 0.18; scarfWrap.position.set(0, 0.42, -0.02); torso.add(scarfWrap);
 
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
 
@@ -343,7 +348,7 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.12 * u.chestS, 1, 0.74 * (2 - u.chestS));
 
-  let hipY = crouch ? 0.3 : 0.86;
+  let hipY = crouch ? 0.42 : 0.86;
   hipY += breath;
   hipY -= landK * 0.26;
   hipY -= stopK * 0.08;
@@ -357,7 +362,7 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.78 : lerp(0.07, 0.22, walkW) + runW * 0.6;
+  let torX = crouch ? 0.62 : lerp(0.08, 0.26, walkW) + runW * 0.68;
   torX += stopK * 0.28;
   torX += startK * 0.24;
   torX += clamp(u.accel * 0.014, -0.1, 0.16);
@@ -390,7 +395,7 @@ function animate(g, dt, env) {
 
   const blink = u.blink > 0 ? 1 : 0;
   u.eyes.forEach((e, i) => {
-    e.lid.scale.y = damp(e.lid.scale.y, blink ? 0.08 : 0.7, 30, dt);
+    e.lid.scale.y = damp(e.lid.scale.y, blink ? 0.08 : (crouch ? 0.42 : runW > 0.4 ? 0.48 : 0.58), 30, dt);
     e.iris.position.x = u.lookYaw * 0.024;
     e.iris.position.y = -u.lookPitch * 0.016;
     e.pupil.position.x = e.iris.position.x; e.pupil.position.y = e.iris.position.y;
@@ -407,14 +412,14 @@ function animate(g, dt, env) {
     aLx = up ? -2.25 : -1.05; aRx = up ? -0.55 : -1.55;
     eL = -0.85; eR = -0.95; azL = -0.62; azR = 0.62;
   } else if (crouch) {
-    aLx = -1.18 - s * 0.22 * moveW; aRx = -1.32 + s * 0.22 * moveW;
-    eL = -1.78; eR = -1.86; azL = -0.42; azR = 0.46;
+    aLx = -0.62 - s * 0.16 * moveW; aRx = -0.7 + s * 0.16 * moveW;
+    eL = -1.22; eR = -1.28; azL = -0.22; azR = 0.26;
   } else {
-    const swing = lerp(0.82, 1.62, runW) * moveW;
+    const swing = lerp(0.88, 1.72, runW) * moveW;
     aLx = -s * swing; aRx = s * swing;
-    eL = -0.38 - Math.max(0, s) * 0.78 * moveW - runW * 0.56;
-    eR = -0.38 - Math.max(0, -s) * 0.78 * moveW - runW * 0.56;
-    azL = -0.18 - runW * 0.34; azR = 0.18 + runW * 0.34;
+    eL = -0.42 - Math.max(0, s) * 0.86 * moveW - runW * 0.62;
+    eR = -0.42 - Math.max(0, -s) * 0.86 * moveW - runW * 0.62;
+    azL = -0.2 - runW * 0.38; azR = 0.2 + runW * 0.38;
     if (spd < 0.18) {
       aLx = -0.14; aRx = -0.38; eL = -0.52; eR = -0.92; azL = -0.2; azR = 0.42;
       if (u.fidget === 3) { aRx = -1.42; eR = -1.62; hRy = 0.45; }
@@ -479,7 +484,7 @@ function animate(g, dt, env) {
       plant.lerp(rest, 1 - Math.exp(-dt * 11));
       if (flipping) {
         rest.addScaledVector(fwd, side < 0 ? -0.16 : 0.1);
-        rest.y += 0.42;
+        rest.y += 0.5;
       } else if (air) {
         const tuck = P.vy > 0 ? 0.28 : 0.12;
         rest.addScaledVector(fwd, side < 0 ? -tuck : tuck * 0.5);
@@ -501,7 +506,7 @@ function animate(g, dt, env) {
     const start = plant.clone();
     const end = rest.clone().addScaledVector(fwd, stride * 0.52);
     const p = start.lerp(end, smooth(uSw));
-    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.06 : lerp(0.15, 0.32, runW));
+    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.07 : lerp(0.16, 0.36, runW));
     return p;
   }
 
@@ -563,24 +568,24 @@ function animate(g, dt, env) {
   });
 
   const arr = u.scarf.geometry.attributes.position.array, b = u.scarf.userData.base;
-  const sv = u.scarfVel;
+  const sv = u.scarfVel, SL = u.scarf.userData.len || 1.52;
   const lagSpd = u.scarfSpd;
   const lagRun = clamp((lagSpd - 3.2) / 2.8, 0, 1);
   const lagWalk = clamp(lagSpd / 3.0, 0, 1) * (1 - lagRun);
   for (let i = 0; i < arr.length; i += 3) {
-    const k = clamp((1.05 - b[i + 1]) / 2.2, 0, 1);
+    const k = clamp((SL * 0.5 - b[i + 1]) / SL, 0, 1);
     const wave = Math.sin(t * 7.6 - k * 9.2);
-    const lift = 0.07 + lagRun * 0.62 + lagWalk * 0.26 + (air ? 0.24 : 0) + (flipping ? 0.36 : 0) + Math.sin(t * 2.8 - k * 3.6) * 0.045;
-    const L = k * 2.2, ang = lift * (1 - 0.16 * k);
-    const twist = Math.sin(k * 3.6 + t * 2.1) * 0.11 * k + wave * 0.12 * k * (0.35 + lagRun);
-    const tx = b[i] + L * 0.2 * Math.sin(k * 2.3) + twist + u.turn * 0.34 * k;
-    const ty = -L * Math.cos(ang) + wave * 0.055 * k * (0.4 + lagRun);
-    const tz = -L * Math.sin(ang) - lagSpd * 0.075 * k - lagRun * 0.2 * k;
+    const lift = 0.08 + lagRun * 0.7 + lagWalk * 0.28 + (air ? 0.26 : 0) + (flipping ? 0.4 : 0) + Math.sin(t * 2.8 - k * 3.6) * 0.05;
+    const L = k * SL, ang = lift * (1 - 0.16 * k);
+    const twist = Math.sin(k * 3.6 + t * 2.1) * 0.1 * k + wave * 0.1 * k * (0.35 + lagRun);
+    const tx = b[i] + L * 0.18 * Math.sin(k * 2.3) + twist + u.turn * 0.3 * k;
+    const ty = -L * Math.cos(ang) + wave * 0.048 * k * (0.4 + lagRun);
+    const tz = -L * Math.sin(ang) - lagSpd * 0.07 * k - lagRun * 0.18 * k;
     sv[i] += (tx - arr[i]) * 22 * dt; sv[i + 1] += (ty - arr[i + 1]) * 22 * dt; sv[i + 2] += (tz - arr[i + 2]) * 22 * dt;
     sv[i] *= 0.78; sv[i + 1] *= 0.78; sv[i + 2] *= 0.78;
-    arr[i] = clamp(arr[i] + sv[i], b[i] - 0.72, b[i] + 0.72);
-    arr[i + 1] = clamp(arr[i + 1] + sv[i + 1], -2.32, 0.22);
-    arr[i + 2] = clamp(arr[i + 2] + sv[i + 2], -2.45, 0.16);
+    arr[i] = clamp(arr[i] + sv[i], b[i] - 0.55, b[i] + 0.55);
+    arr[i + 1] = clamp(arr[i + 1] + sv[i + 1], -SL - 0.12, 0.18);
+    arr[i + 2] = clamp(arr[i + 2] + sv[i + 2], -SL - 0.2, 0.14);
   }
   u.scarf.geometry.attributes.position.needsUpdate = true;
   u.scarf.geometry.computeVertexNormals();

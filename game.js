@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=14';
+import { createNinja } from './ninja.js?v=16';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -37,10 +37,10 @@ function canvasTex(w,h,draw,rep=[1,1]){const c=document.createElement('canvas');
 
 // lights: cool moon vs warm lanterns
 const MOONDIR=new THREE.Vector3(-0.5,0.36,-0.79).normalize();
-scene.add(new THREE.HemisphereLight(0x35528f,0x080c18,0.46));
-const moon=new THREE.DirectionalLight(0xc8d8ff,3.12); moon.castShadow=true;
-const moonFill=new THREE.DirectionalLight(0x4e68a8,0.22); moonFill.position.set(40,28,50); scene.add(moonFill);
-const moonRim=new THREE.DirectionalLight(0xb4c8ff,1.38); scene.add(moonRim);
+scene.add(new THREE.HemisphereLight(0x3a5898,0x0a1020,0.58));
+const moon=new THREE.DirectionalLight(0xc8d8ff,3.28); moon.castShadow=true;
+const moonFill=new THREE.DirectionalLight(0x5a74b4,0.34); moonFill.position.set(40,28,50); scene.add(moonFill);
+const moonRim=new THREE.DirectionalLight(0xb4c8ff,1.42); scene.add(moonRim);
 moon.shadow.mapSize.set(QP[quality].shadow,QP[quality].shadow); Object.assign(moon.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});
 moon.shadow.bias=-0.0006; moon.shadow.normalBias=0.04; moon.shadow.camera.updateProjectionMatrix();
 moon.target.position.set(0,0,-50); moon.position.copy(moon.target.position).addScaledVector(MOONDIR,140); scene.add(moon,moon.target);
@@ -115,7 +115,7 @@ const shojiMat=new THREE.MeshBasicMaterial({map:shojiTex,color:new THREE.Color(1
 const shojiDim=new THREE.MeshBasicMaterial({map:shojiTex,color:new THREE.Color(0.55,0.42,0.3)});
 const woodMat=T(0x4a2f22), darkWood=T(0x2b1d18);
 const roofMats=[0x3b4766,0x4b3a4a,0x35504a].map(c=>{const m=T(c);m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <color_fragment>','#include <color_fragment>\nfloat tl=abs(fract(vWP.z*2.2)-.5);diffuseColor.rgb*=.72+.28*smoothstep(.05,.18,tl);');};return m;});
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <color_fragment>','#include <color_fragment>\nfloat tl=abs(fract(vWP.z*2.2)-.5);diffuseColor.rgb*=.84+.22*smoothstep(.05,.18,tl);');};return m;});
 
 // ---------- level geometry ----------
 const colliders=[], solids=[];
