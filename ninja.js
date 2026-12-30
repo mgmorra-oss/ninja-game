@@ -342,19 +342,19 @@ function animate(g, dt, env) {
   const moveW = clamp(spd / 0.9, 0, 1);
   const idleW = (crouchW < 0.22 && P.ground && !grap && !air && !u.act) ? (1 - smooth(clamp(spd / 0.78, 0, 1))) * (1 - crouchW) : 0;
 
-  const stride = lerp(0.72, 1.28, runW) * lerp(1, 0.5, crouchW);
+  const stride = lerp(0.72, 1.28, runW) * lerp(1, 0.78, crouchW);
   const gaitDist = P.ground && !grap ? Math.max(dist, spd * dt) : dist;
   if (P.ground && !grap && spd > 0.16) u.phase += gaitDist / stride * Math.PI;
   else if (!P.ground) u.phase += dt * 7;
   const ph = u.phase;
   const s = Math.sin(ph);
 
-  if (P.ground && !u.wasGround && u.airT > 0.1) { u.landT = 0.38; env.stepFx?.(P.pos.x, P.pos.y, P.pos.z, 18); }
+  if (P.ground && !u.wasGround && u.airT > 0.1) { u.landT = 0.46; env.stepFx?.(P.pos.x, P.pos.y, P.pos.z, 18); }
   if (!P.ground && u.wasGround) u.takeT = 0.14;
   if (u.takeT > 0) u.takeT -= dt;
   u.airT = P.ground ? 0 : u.airT + dt; u.wasGround = P.ground;
   if (u.landT > 0) u.landT -= dt;
-  const landK = u.landT > 0 ? Math.sin((1 - u.landT / 0.38) * Math.PI) : 0;
+  const landK = u.landT > 0 ? Math.sin((1 - u.landT / 0.46) * Math.PI) : 0;
   const takeK = u.takeT > 0 ? Math.sin((u.takeT / 0.14) * Math.PI) : 0;
   const stopK = u.stopT > 0 ? Math.sin((u.stopT / 0.38) * Math.PI) : 0;
   const startK = u.startT > 0 ? Math.sin((u.startT / 0.28) * Math.PI) : 0;
@@ -411,21 +411,21 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.08 * u.chestS, 1.02, 0.7 * (2 - u.chestS));
 
-  let hipY = lerp(lerp(0.755, 0.715, runW), 0.545, crouchW);
+  let hipY = lerp(lerp(0.755, 0.715, runW), 0.568, crouchW);
   hipY = lerp(hipY, 0.768, idleW);
   hipY += breath;
-  hipY -= landK * 0.2;
+  hipY -= landK * 0.26;
   if (crouchW > 0.2 && P.ground) hipY += Math.sin(t * 1.35) * 0.008 * crouchW * (1 - moveW);
   hipY -= stopK * 0.08;
   hipY -= startK * 0.07;
   hipY -= takeK * 0.08;
   const contact = Math.pow(Math.abs(Math.cos(ph)), 1.35);
-  hipY -= contact * lerp(0.016, 0.048, runW) * moveW * (1 - idleW) * lerp(1, 0.45, crouchW);
-  hipY += (1 - contact) * lerp(0.01, 0.034, runW) * moveW * (1 - idleW);
+  hipY -= contact * lerp(0.016, 0.048, runW) * moveW * (1 - idleW) * lerp(1, 0.62, crouchW);
+  hipY += (1 - contact) * lerp(0.01, 0.034, runW) * moveW * (1 - idleW) * lerp(1, 0.55, crouchW);
   if (idleW > 0.2 && P.ground) hipY += (Math.sin(t * 1.15) * 0.01 + Math.sin(t * 0.47) * 0.006) * idleW;
   if (airW > 0.001) hipY += (0.03 + Math.max(0, rise) * 0.05) * airW;
   if (flipping) hipY += 0.05;
-  const squash = 1 - landK * 0.22 + (air && P.vy > 1 ? 0.06 : 0) - stopK * 0.05 - startK * 0.05;
+  const squash = 1 - landK * 0.28 + (air && P.vy > 1 ? 0.06 : 0) - stopK * 0.05 - startK * 0.05;
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
@@ -433,7 +433,7 @@ function animate(g, dt, env) {
   torX = lerp(torX, 0.08, idleW);
   torX += stopK * 0.22;
   torX += startK * 0.2;
-  torX += landK * 0.16;
+  torX += landK * 0.22;
   torX += takeK * 0.14;
   torX += clamp(u.accel * 0.016, -0.12, 0.16);
   let torY = -s * lerp(lerp(0.18, 0.46, runW), 0.1, crouchW) * moveW;
@@ -619,7 +619,7 @@ function animate(g, dt, env) {
     const rest = hipW.clone().addScaledVector(right, side * lerp(0.15, 0.175, crouchW)).addScaledVector(fwd, lerp(0.02, 0.05, crouchW));
     rest.y = groundY + 0.05;
     if (idleW > 0.45 && P.ground) rest.addScaledVector(fwd, (side < 0 ? 0.09 : -0.07) * idleW);
-    if (crouchW > 0.4 && P.ground && spd < 0.18) rest.addScaledVector(fwd, (side < 0 ? 0.07 : -0.05) * crouchW);
+    if (crouchW > 0.4 && P.ground && spd < 0.18) rest.addScaledVector(fwd, (side < 0 ? 0.1 : -0.08) * crouchW);
     if (!P.ground || grap || idleW > 0.55 || flipping) {
       plant.lerp(rest, 1 - Math.exp(-dt * 12));
       if (flipping) {
@@ -644,7 +644,7 @@ function animate(g, dt, env) {
     }
     if (stance) {
       if ((side < 0 ? u.swingL : u.swingR) > 0.5) {
-        plant.copy(rest).addScaledVector(fwd, stride * lerp(0.46, 0.26, crouchW));
+        plant.copy(rest).addScaledVector(fwd, stride * lerp(0.46, 0.38, crouchW));
         plant.y = groundY + 0.05;
       }
       if (side < 0) u.swingL = 0; else u.swingR = 0;
@@ -655,11 +655,11 @@ function animate(g, dt, env) {
     if (side < 0) u.swingL = 1; else u.swingR = 1;
     const uSw = localPh - 1;
     const start = plant.clone();
-    const end = rest.clone().addScaledVector(fwd, stride * lerp(0.54, 0.3, crouchW));
+    const end = rest.clone().addScaledVector(fwd, stride * lerp(0.54, 0.42, crouchW));
     const p = start.lerp(end, smooth(uSw));
     const lift = Math.sin(uSw * Math.PI);
-    p.y = groundY + 0.05 + lift * lerp(lerp(0.09, 0.24, runW), 0.055, crouchW);
-    p.addScaledVector(fwd, lift * lerp(0.04, 0.1, runW) * (1 - crouchW * 0.45));
+    p.y = groundY + 0.05 + lift * lerp(lerp(0.09, 0.24, runW), 0.07, crouchW);
+    p.addScaledVector(fwd, lift * lerp(0.04, 0.1, runW) * (1 - crouchW * 0.25));
     return p;
   }
 
@@ -707,8 +707,10 @@ function animate(g, dt, env) {
     twoBoneIK(u.legR, u.knR, tR, u.L1, u.L2, poleR);
     const toeOffL = P.ground && spd > 0.2 ? Math.max(0, -s) * 0.28 * moveW : 0;
     const toeOffR = P.ground && spd > 0.2 ? Math.max(0, s) * 0.28 * moveW : 0;
-    u.ankL.rotation.x = spr(u.springs, 'ankL', lerp(0.04 + toeOffL - (u.swingL > 0.5 ? 0.18 : 0), -0.28, airW), dt, 13);
-    u.ankR.rotation.x = spr(u.springs, 'ankR', lerp(0.04 + toeOffR - (u.swingR > 0.5 ? 0.16 : 0), -0.24, airW), dt, 13);
+    const swingDropL = u.swingL > 0.5 ? lerp(0.18, 0.02, crouchW) : 0;
+    const swingDropR = u.swingR > 0.5 ? lerp(0.16, 0.02, crouchW) : 0;
+    u.ankL.rotation.x = spr(u.springs, 'ankL', lerp(0.04 + toeOffL - swingDropL, -0.28, airW), dt, 13);
+    u.ankR.rotation.x = spr(u.springs, 'ankR', lerp(0.04 + toeOffR - swingDropR, -0.24, airW), dt, 13);
     u.ankL.rotation.y = spr(u.springs, 'ankLy', lerp(-0.12, -0.06, crouchW), dt, 10);
     u.ankR.rotation.y = spr(u.springs, 'ankRy', lerp(0.12, 0.06, crouchW), dt, 10);
   }
