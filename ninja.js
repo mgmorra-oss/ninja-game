@@ -487,13 +487,13 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(lerp(0.42, 0.78, walkW), 1.78, runW) * moveW;
+    const swing = lerp(lerp(0.38, 0.64, walkW), 1.12, runW) * moveW;
     const sArm = Math.sin(ph - 0.38);
-    aLx = -0.08 - sArm * swing - runW * 0.1; aRx = -0.06 + sArm * swing - runW * 0.08;
-    eL = lerp(-0.62, -0.78, walkW) - Math.max(0, -sArm) * lerp(0.18, 0.78, runW) * moveW - runW * 0.22 + Math.max(0, sArm) * runW * 0.28;
-    eR = lerp(-0.62, -0.78, walkW) - Math.max(0, sArm) * lerp(0.18, 0.78, runW) * moveW - runW * 0.22 + Math.max(0, -sArm) * runW * 0.28;
-    azL = -0.12 - runW * 0.14; azR = 0.12 + runW * 0.14;
-    hyL = 0.12; hyR = -0.12; hLy = 0.08 - sArm * 0.26 * moveW; hRy = 0.06 + sArm * 0.26 * moveW;
+    aLx = -0.22 - sArm * swing - runW * 0.18; aRx = -0.2 + sArm * swing - runW * 0.16;
+    eL = lerp(-0.78, -0.96, walkW) - Math.max(0, -sArm) * lerp(0.12, 0.38, runW) * moveW - runW * 0.28 + Math.max(0, sArm) * runW * 0.16;
+    eR = lerp(-0.78, -0.96, walkW) - Math.max(0, sArm) * lerp(0.12, 0.38, runW) * moveW - runW * 0.28 + Math.max(0, -sArm) * runW * 0.16;
+    azL = -0.18 - runW * 0.06; azR = 0.18 + runW * 0.06;
+    hyL = 0.14; hyR = -0.14; hLy = 0.12 - sArm * 0.18 * moveW; hRy = 0.1 + sArm * 0.18 * moveW;
     if (idleW > 0.001) {
       let iLx = -0.52 + Math.sin(t * 1.15) * 0.045, iRx = -1.28 + Math.sin(t * 1.15 + 0.6) * 0.035;
       let ieL = -1.22, ieR = -1.96, iazL = 0.26, iazR = -0.52;
@@ -572,7 +572,7 @@ function animate(g, dt, env) {
   u.hip.rotation.y = spr(u.springs, 'hpY', s * lerp(0.28, 0.4, runW) * moveW * lerp(1, 0.55, crouchW), dt, 13, 0.8);
   u.hip.rotation.z = spr(u.springs, 'hpZ', -torZ * 0.5 + s * 0.07 * moveW * (1 - idleW) + (idleW > 0.35 && P.ground ? Math.sin(t * 0.55) * 0.045 * idleW : 0), dt, 9.5, 0.74);
 
-  const shDrive = s * lerp(0.05, 0.16, runW) * moveW * (1 - idleW) * (1 - crouchW * 0.6);
+  const shDrive = s * lerp(0.05, 0.2, runW) * moveW * (1 - idleW) * (1 - crouchW * 0.6);
   u.shL.rotation.x = spr(u.springs, 'shLx', aLx * 0.18 + torX * 0.1 - shDrive, dt, 9.2, 0.68);
   u.shR.rotation.x = spr(u.springs, 'shRx', aRx * 0.18 + torX * 0.1 + shDrive, dt, 9.2, 0.68);
   u.shL.rotation.z = spr(u.springs, 'shLz', azL * 0.32 - torZ * 0.2 - shDrive * 0.35, dt, 8.6, 0.7);
