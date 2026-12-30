@@ -127,9 +127,9 @@ export function createNinja(ctx) {
     const elbow = new THREE.Group(); elbow.position.y = -0.26; root.add(elbow);
     const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.18, 6, 12), cloth);
     lower.position.y = -0.12; elbow.add(lower);
-    for (let i = 0; i < 3; i++) {
-      const w = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.007, 5, 10), wrap);
-      w.rotation.x = Math.PI / 2; w.position.y = -0.05 - i * 0.055; elbow.add(w); w.userData.noHull = true;
+    for (let i = 0; i < 2; i++) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.06, 0.034, 10), wrap);
+      w.position.y = -0.07 - i * 0.07; elbow.add(w); w.userData.noHull = true;
     }
     const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.058, 0.042, 10), wrap2);
     cuff.position.y = -0.22; elbow.add(cuff);
@@ -179,9 +179,9 @@ export function createNinja(ctx) {
     const knee = new THREE.Group(); knee.position.y = -0.4; root.add(knee);
     const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.074, 0.28, 6, 12), dark);
     shin.position.y = -0.17; knee.add(shin);
-    for (let i = 0; i < 4; i++) {
-      const w = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 5, 12), wrap);
-      w.rotation.x = Math.PI / 2; w.position.y = -0.055 - i * 0.072; knee.add(w); w.userData.noHull = true;
+    for (let i = 0; i < 3; i++) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.076, 0.042, 12), wrap);
+      w.position.y = -0.07 - i * 0.09; knee.add(w); w.userData.noHull = true;
     }
     const ankle = new THREE.Group(); ankle.position.y = -0.38; knee.add(ankle);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.072, 0.25), tabi);
@@ -342,7 +342,7 @@ function animate(g, dt, env) {
   const moveW = clamp(spd / 0.9, 0, 1);
   const idleW = (crouchW < 0.22 && P.ground && !grap && !air && !u.act) ? (1 - smooth(clamp(spd / 0.78, 0, 1))) * (1 - crouchW) : 0;
 
-  const stride = lerp(0.72, 1.28, runW) * lerp(1, 0.78, crouchW);
+  const stride = lerp(0.86, 1.34, runW) * lerp(1, 0.82, crouchW);
   const gaitDist = P.ground && !grap ? Math.max(dist, spd * dt) : dist;
   if (P.ground && !grap && spd > 0.16) u.phase += gaitDist / stride * Math.PI;
   else if (!P.ground) u.phase += dt * 7;
@@ -423,7 +423,7 @@ function animate(g, dt, env) {
   hipY -= contact * lerp(0.016, 0.048, runW) * moveW * (1 - idleW) * lerp(1, 0.62, crouchW);
   hipY += (1 - contact) * lerp(0.01, 0.034, runW) * moveW * (1 - idleW) * lerp(1, 0.55, crouchW);
   if (idleW > 0.2 && P.ground) hipY += (Math.sin(t * 1.15) * 0.01 + Math.sin(t * 0.47) * 0.006) * idleW;
-  if (airW > 0.001) hipY += (0.03 + Math.max(0, rise) * 0.05) * airW;
+  if (airW > 0.001) hipY += (0.02 + Math.max(0, rise) * 0.06 - Math.max(0, -rise) * 0.04) * airW;
   if (flipping) hipY += 0.05;
   const squash = 1 - landK * 0.28 + (air && P.vy > 1 ? 0.06 : 0) - stopK * 0.05 - startK * 0.05;
   u.squash = damp(u.squash, squash, 14, dt);
@@ -443,9 +443,9 @@ function animate(g, dt, env) {
     torY += Math.sin(t * 0.41) * 0.1 * idleW;
   }
   if (airW > 0.001) {
-    torX = lerp(torX, rise > 0 ? 0.4 : 0.38, airW);
-    torY = lerp(torY, rise * 0.08, airW);
-    torZ = lerp(torZ, rise > 0 ? -0.1 : 0.06, airW);
+    torX = lerp(torX, rise > 0 ? 0.46 : 0.52, airW);
+    torY = lerp(torY, rise * 0.1, airW);
+    torZ = lerp(torZ, rise > 0 ? -0.12 : 0.08, airW);
   }
   if (grap) { torX = -0.18; torY = 0; }
   if (flipping) { torX = 0.42 + flipTuck * 0.38; torY = 0; }
@@ -485,7 +485,7 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(0.72, 1.58, runW) * moveW;
+    const swing = lerp(0.88, 1.62, runW) * moveW;
     const sArm = Math.sin(ph - 0.42);
     aLx = -0.1 - sArm * swing - runW * 0.06; aRx = -0.08 + sArm * swing - runW * 0.04;
     eL = -0.92 - Math.max(0, -sArm) * lerp(0.28, 0.62, runW) * moveW - runW * 0.38;
@@ -520,11 +520,11 @@ function animate(g, dt, env) {
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
-      aLx = lerp(aLx, lerp(-1.46, -1.74, up) - dn * 0.06, airW);
-      aRx = lerp(aRx, lerp(-0.82, -0.2, up) + dn * 0.08, airW);
-      eL = lerp(eL, lerp(-0.78, -0.44, up), airW); eR = lerp(eR, lerp(-1.32, -0.36, up), airW);
-      azL = lerp(azL, lerp(-0.18, -0.46, up), airW); azR = lerp(azR, lerp(0.2, 0.5, up), airW);
-      hLy = lerp(hLy, lerp(0.34, 0.3, up), airW); hRy = lerp(hRy, lerp(0.42, 0.12, up), airW);
+      aLx = lerp(aLx, lerp(-1.52, -1.82, up) - dn * 0.28, airW);
+      aRx = lerp(aRx, lerp(-0.78, -0.18, up) + dn * 0.22, airW);
+      eL = lerp(eL, lerp(-0.72, -0.38, up) - dn * 0.18, airW); eR = lerp(eR, lerp(-1.28, -0.32, up) - dn * 0.22, airW);
+      azL = lerp(azL, lerp(-0.2, -0.5, up), airW); azR = lerp(azR, lerp(0.22, 0.54, up), airW);
+      hLy = lerp(hLy, lerp(0.32, 0.26, up), airW); hRy = lerp(hRy, lerp(0.4, 0.1, up), airW);
     }
   }
   if (flipping) {
@@ -630,14 +630,15 @@ function animate(g, dt, env) {
       } else if (air) {
         const rise = clamp(P.vy / 6.2, -1, 1);
         const up = Math.max(0, rise), dn = Math.max(0, -rise);
+        const hang = 1 - Math.max(up, dn);
         rest.copy(hipW);
-        rest.addScaledVector(right, side * 0.12);
+        rest.addScaledVector(right, side * lerp(0.11, 0.135, dn));
         if (side < 0) {
-          rest.addScaledVector(fwd, lerp(-0.1, -0.26, up) + dn * 0.28);
-          rest.y -= lerp(0.64, 0.52, up) - dn * 0.05;
+          rest.addScaledVector(fwd, lerp(lerp(-0.2, -0.36, up), 0.04, dn) - hang * 0.06);
+          rest.y -= lerp(lerp(0.4, 0.32, up), 0.48, dn) - hang * 0.1;
         } else {
-          rest.addScaledVector(fwd, lerp(0.14, 0.34, up) - dn * 0.16);
-          rest.y -= lerp(0.54, 0.28, up) + dn * 0.08;
+          rest.addScaledVector(fwd, lerp(lerp(0.2, 0.4, up), 0.3, dn) + hang * 0.05);
+          rest.y -= lerp(lerp(0.36, 0.2, up), 0.34, dn) - hang * 0.12;
         }
       }
       return rest;
@@ -709,8 +710,8 @@ function animate(g, dt, env) {
     const toeOffR = P.ground && spd > 0.2 ? Math.max(0, s) * 0.28 * moveW : 0;
     const swingDropL = u.swingL > 0.5 ? lerp(0.18, 0.02, crouchW) : 0;
     const swingDropR = u.swingR > 0.5 ? lerp(0.16, 0.02, crouchW) : 0;
-    u.ankL.rotation.x = spr(u.springs, 'ankL', lerp(0.04 + toeOffL - swingDropL, -0.28, airW), dt, 13);
-    u.ankR.rotation.x = spr(u.springs, 'ankR', lerp(0.04 + toeOffR - swingDropR, -0.24, airW), dt, 13);
+    u.ankL.rotation.x = spr(u.springs, 'ankL', lerp(0.04 + toeOffL - swingDropL, rise > 0 ? -0.42 : -0.18, airW), dt, 13);
+    u.ankR.rotation.x = spr(u.springs, 'ankR', lerp(0.04 + toeOffR - swingDropR, rise > 0 ? -0.5 : -0.22, airW), dt, 13);
     u.ankL.rotation.y = spr(u.springs, 'ankLy', lerp(-0.12, -0.06, crouchW), dt, 10);
     u.ankR.rotation.y = spr(u.springs, 'ankRy', lerp(0.12, 0.06, crouchW), dt, 10);
   }
