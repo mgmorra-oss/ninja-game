@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=32';
+import { createNinja } from './ninja.js?v=33';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
@@ -40,7 +40,7 @@ const MOONDIR=new THREE.Vector3(-0.5,0.36,-0.79).normalize();
 scene.add(new THREE.HemisphereLight(0x243c6e,0x03050c,0.2));
 const moon=new THREE.DirectionalLight(0xd4e2ff,4.62); moon.castShadow=true;
 const moonFill=new THREE.DirectionalLight(0x3e5898,0.07); moonFill.position.set(40,28,50); scene.add(moonFill);
-const moonRim=new THREE.DirectionalLight(0xe4ecff,3.05); scene.add(moonRim);
+const moonRim=new THREE.DirectionalLight(0xe4ecff,3.28); scene.add(moonRim);
 moon.shadow.mapSize.set(QP[quality].shadow,QP[quality].shadow); Object.assign(moon.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});
 moon.shadow.bias=-0.0006; moon.shadow.normalBias=0.04; moon.shadow.camera.updateProjectionMatrix();
 moon.target.position.set(0,0,-50); moon.position.copy(moon.target.position).addScaledVector(MOONDIR,140); scene.add(moon,moon.target);
@@ -497,7 +497,7 @@ const inkPass=new ShaderPass({uniforms:{tScene:{value:null},tDepth:{value:null},
    col+=vec3(1.,.52,.22)*min(acc2*.0012,.22)*vol;float mf=pow(max(dot(rd,moonDir),0.),5.);col+=vec3(.26,.4,.84)*mist*mf*.48*vol;}
   if(shafts>0.){vec3 ax=normalize(cross(moonDir,vec3(0,1,0))),ay=cross(ax,moonDir);float Ls=min(L,70.),st=Ls/8.,acc=0.,j=hh(vUv*res);
    for(int i=0;i<8;i++){vec3 q=camPos+rd*(st*(float(i)+j));vec2 pq=vec2(dot(q,ax),dot(q,ay));float s=smoothstep(.58,.84,nn(pq*vec2(.11,.03)+vec2(time*.015,0.)));acc+=s*smoothstep(28.,2.,q.y)*smoothstep(-.5,1.5,q.y)*st;}
-   col+=vec3(.5,.62,1.)*acc*.02*shafts;}
+   col+=vec3(.5,.62,1.)*acc*.028*shafts;}
   return col;}
  float lz(vec2 uv){float d=texture2D(tDepth,uv).x;return -perspectiveDepthToViewZ(d,near,far);}
  // plane-aware screen-space AO: pairs of opposite taps, 1/z is linear on flat surfaces so only creases darken

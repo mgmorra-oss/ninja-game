@@ -66,10 +66,10 @@ export function createNinja(ctx) {
   const red = rimify(T(0xe0283a, { emissive: 0x5a0a14 }), new THREE.Color(1.05, 0.32, 0.3), 2.1);
   const gold = T(0xc9a24a);
   const steel = T(0x2a2c38);
-  const eyeW = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.92, 0.9, 0.82) });
-  const irisM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.12, 0.38, 0.86) });
-  const pupilM = new THREE.MeshBasicMaterial({ color: 0x04050a });
-  const glintM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 1.12, 1.02) });
+  const eyeW = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.86, 0.84, 0.76) });
+  const irisM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.08, 0.28, 0.72) });
+  const pupilM = new THREE.MeshBasicMaterial({ color: 0x03040a });
+  const glintM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.16, 1.04) });
   const socketM = new THREE.MeshBasicMaterial({ color: 0x1a1420 });
   const lidM = rimify(T(0x161a30), NRIM, 2.8);
   const lashM = new THREE.MeshBasicMaterial({ color: 0x0a0c16 });
@@ -224,20 +224,20 @@ export function createNinja(ctx) {
     const eg = new THREE.Group(); eg.position.set(s * 0.058, 0.006, 0.202);
     const socket = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), socketM);
     socket.scale.set(1.38, 0.7, 0.24); socket.position.z = -0.004; eg.add(socket); socket.userData.noHull = true;
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 10), eyeW);
-    white.scale.set(1.34, 0.3, 0.26); eg.add(white); white.userData.noHull = true;
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 8), irisM);
-    iris.position.z = 0.014; iris.scale.set(1.02, 1.12, 0.4); eg.add(iris); iris.userData.noHull = true;
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), pupilM);
-    pupil.position.z = 0.02; eg.add(pupil); pupil.userData.noHull = true;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 6, 5), glintM);
-    glint.position.set(0.006, 0.005, 0.024); eg.add(glint); glint.userData.noHull = true;
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8, 0, Math.PI * 2, 0, 1.18), lidM);
-    lid.scale.set(1.38, 0.52, 0.36); lid.position.y = 0.006; eg.add(lid);
-    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.007, 0.01), lashM);
-    lash.position.set(0, 0.016, 0.016); lash.rotation.z = s * -0.28; eg.add(lash); lash.userData.noHull = true;
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.011, 0.014), dark2);
-    brow.position.set(s * 0.002, 0.034, 0.014); brow.rotation.z = s * -0.52; eg.add(brow);
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), eyeW);
+    white.scale.set(1.42, 0.26, 0.24); eg.add(white); white.userData.noHull = true;
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 8), irisM);
+    iris.position.z = 0.013; iris.scale.set(1.0, 1.18, 0.38); eg.add(iris); iris.userData.noHull = true;
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0072, 8, 6), pupilM);
+    pupil.position.z = 0.019; eg.add(pupil); pupil.userData.noHull = true;
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 6, 5), glintM);
+    glint.position.set(0.005, 0.004, 0.023); eg.add(glint); glint.userData.noHull = true;
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8, 0, Math.PI * 2, 0, 1.18), lidM);
+    lid.scale.set(1.42, 0.48, 0.34); lid.position.y = 0.005; eg.add(lid);
+    const lash = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.006, 0.01), lashM);
+    lash.position.set(0, 0.014, 0.016); lash.rotation.z = s * -0.32; eg.add(lash); lash.userData.noHull = true;
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.014), dark2);
+    brow.position.set(s * 0.002, 0.032, 0.014); brow.rotation.z = s * -0.58; eg.add(brow);
     head.add(eg); eyes.push({ g: eg, iris, pupil, lid, brow, glint, lash });
   });
 
@@ -249,17 +249,20 @@ export function createNinja(ctx) {
   knot.position.set(0, 0.042, -0.214); head.add(knot);
   const bandTails = [];
   for (let i = 0; i < 2; i++) {
-    const root = new THREE.Group(); root.position.set(i ? 0.042 : -0.042, 0.038, -0.232);
-    head.add(root); bandTails.push(chain(root, red, 3, 0.046, 0.16, 0));
+    const root = new THREE.Group(); root.position.set(i ? 0.038 : -0.038, 0.036, -0.228);
+    head.add(root); bandTails.push(chain(root, red, 2, 0.04, 0.1, 0));
   }
 
   const sword = new THREE.Group();
-  const saya = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.94, 0.04), steel);
-  const wrapS = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.26, 8), red); wrapS.position.y = 0.58;
-  const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.025, 12), gold); tsuba.position.y = 0.44;
-  const sageo = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.01, 5, 10), red); sageo.position.y = 0.2; sageo.rotation.x = Math.PI / 2;
-  sword.add(saya, wrapS, tsuba, sageo); sword.position.set(0.06, 0.28, -0.27); sword.rotation.z = 0.62; torso.add(sword);
-  saya.userData.noHull = true;
+  const saya = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.9, 0.052), steel);
+  const kojiri = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.05, 0.058), gold); kojiri.position.y = -0.46;
+  const wrapS = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.036, 0.28, 10), red); wrapS.position.y = 0.56;
+  const tsukaCap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.034, 0.04, 10), gold); tsukaCap.position.y = 0.71;
+  const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.022, 14), gold); tsuba.position.y = 0.41;
+  const habaki = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.038), gold); habaki.position.y = 0.36;
+  const sageo = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.011, 5, 12), red); sageo.position.y = 0.18; sageo.rotation.x = Math.PI / 2;
+  sword.add(saya, kojiri, wrapS, tsukaCap, tsuba, habaki, sageo); sword.position.set(0.07, 0.26, -0.28); sword.rotation.z = 0.58; torso.add(sword);
+  saya.userData.noHull = true; kojiri.userData.noHull = true; tsuba.userData.noHull = true; habaki.userData.noHull = true;
 
   inkHull(g);
 
@@ -382,25 +385,25 @@ function animate(g, dt, env) {
   hipY -= landK * 0.38;
   hipY -= stopK * 0.16;
   hipY -= startK * 0.14;
-  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.04 : lerp(0.034, 0.092, runW)) * moveW;
-  if (spd < 0.18 && P.ground) hipY += Math.sin(t * 1.15) * 0.016 + Math.sin(t * 0.47) * 0.01;
+  hipY += Math.abs(Math.sin(ph)) * (crouch ? 0.038 : lerp(0.028, 0.11, runW)) * moveW;
+  if (spd < 0.18 && P.ground) hipY += Math.sin(t * 1.15) * 0.02 + Math.sin(t * 0.47) * 0.014;
   if (air) hipY += 0.03;
   if (flipping) hipY += 0.08;
-  const squash = 1 - landK * 0.28 + (air && P.vy > 1 ? 0.08 : 0) - stopK * 0.06 - startK * 0.06;
+  const squash = 1 - landK * 0.34 + (air && P.vy > 1 ? 0.1 : 0) - stopK * 0.07 - startK * 0.08;
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = crouch ? 0.58 : lerp(0.1, 0.22, walkW) + runW * 0.36;
+  let torX = crouch ? 0.62 : lerp(0.08, 0.2, walkW) + runW * 0.4;
   if (spd < 0.18 && P.ground) torX = 0.14;
   torX += stopK * 0.36;
   torX += startK * 0.34;
   torX += landK * 0.24;
   torX += clamp(u.accel * 0.02, -0.16, 0.22);
-  let torY = -s * (crouch ? 0.2 : lerp(0.22, 0.42, runW)) * moveW;
+  let torY = -s * (crouch ? 0.18 : lerp(0.2, 0.48, runW)) * moveW;
   let torZ = clamp(-u.turn * 0.96, -0.5, 0.5) * Math.max(moveW, 0.15);
   if (spd < 0.18 && P.ground) {
-    torZ += 0.1 + Math.sin(t * 0.55) * 0.05;
-    torY += Math.sin(t * 0.41) * 0.06;
+    torZ += 0.12 + Math.sin(t * 0.55) * 0.07;
+    torY += Math.sin(t * 0.41) * 0.08;
   }
   if (air) { torX = P.vy > 0 ? 0.32 : -0.16; torY = 0; }
   if (grap) { torX = -0.18; torY = 0; }
@@ -410,7 +413,7 @@ function animate(g, dt, env) {
   if (u.fidget === 6) torY += 0.18;
 
   let hdY = u.lookYaw, hdX = u.lookPitch + (crouch ? -0.22 : -torX * 0.78);
-  hdX += Math.abs(Math.sin(ph)) * 0.045 * runW * moveW;
+  hdX += Math.abs(Math.sin(ph)) * 0.028 * runW * moveW;
   hdX += startK * 0.12;
   hdX -= landK * 0.1;
   if (spd < 0.18 && P.ground) { hdX += 0.04; hdY += 0.06; }
@@ -440,22 +443,22 @@ function animate(g, dt, env) {
     hLy = 0.35; hRy = 0.28;
   } else if (air) {
     const up = P.vy > 0;
-    aLx = up ? -2.15 : -0.55; aRx = up ? -0.48 : -1.95;
-    eL = up ? -1.15 : -0.55; eR = up ? -1.22 : -0.62;
-    azL = up ? -0.28 : -0.72; azR = up ? 0.28 : 0.72;
-    hLy = up ? 0.2 : 0.08; hRy = up ? 0.18 : 0.1;
+    aLx = up ? -2.42 : -0.42; aRx = up ? -0.38 : -2.18;
+    eL = up ? -1.28 : -0.48; eR = up ? -1.34 : -0.56;
+    azL = up ? -0.34 : -0.78; azR = up ? 0.34 : 0.78;
+    hLy = up ? 0.24 : 0.1; hRy = up ? 0.22 : 0.12;
   } else if (crouch) {
-    aLx = -1.18 - s * 0.12 * moveW; aRx = -1.24 + s * 0.12 * moveW;
-    eL = -1.74; eR = -1.78; azL = 0.32; azR = -0.28;
-    hLy = 0.62; hRy = 0.58; hyL = 0.28; hyR = -0.26;
+    aLx = -1.28 - s * 0.1 * moveW; aRx = -1.34 + s * 0.1 * moveW;
+    eL = -1.82; eR = -1.86; azL = 0.36; azR = -0.32;
+    hLy = 0.66; hRy = 0.62; hyL = 0.3; hyR = -0.28;
   } else {
-    const swing = lerp(1.08, 1.86, runW) * moveW;
-    const sArm = Math.sin(ph - 0.38);
-    aLx = -sArm * swing - runW * 0.22; aRx = sArm * swing - runW * 0.22;
-    eL = -0.98 - Math.max(0, s) * 0.92 * moveW - runW * 0.48;
-    eR = -0.98 - Math.max(0, -s) * 0.92 * moveW - runW * 0.48;
-    azL = -0.1 - runW * 0.1; azR = 0.1 + runW * 0.1;
-    hyL = 0.28; hyR = -0.28; hLy = 0.18 - sArm * 0.16 * moveW; hRy = 0.16 + sArm * 0.16 * moveW;
+    const swing = lerp(0.92, 1.94, runW) * moveW;
+    const sArm = Math.sin(ph - 0.34);
+    aLx = -sArm * swing - runW * 0.26; aRx = sArm * swing - runW * 0.26;
+    eL = -0.86 - Math.max(0, s) * lerp(0.62, 1.08, runW) * moveW - runW * 0.52;
+    eR = -0.86 - Math.max(0, -s) * lerp(0.62, 1.08, runW) * moveW - runW * 0.52;
+    azL = -0.08 - runW * 0.14; azR = 0.08 + runW * 0.14;
+    hyL = 0.26; hyR = -0.26; hLy = 0.16 - sArm * 0.2 * moveW; hRy = 0.14 + sArm * 0.2 * moveW;
     if (spd < 0.18) {
       aLx = -0.7; aRx = -0.62; eL = -1.72; eR = -1.64; azL = 0.42; azR = -0.38;
       aLx += Math.sin(t * 1.15) * 0.04; aRx += Math.sin(t * 1.15 + 0.6) * 0.035;
@@ -562,10 +565,10 @@ function animate(g, dt, env) {
         rest.addScaledVector(right, side * 0.09);
         rest.y -= 0.16;
       } else if (air) {
-        const tuck = P.vy > 0 ? 0.32 : 0.08;
-        rest.addScaledVector(fwd, side < 0 ? -tuck : tuck * 0.7);
-        rest.addScaledVector(right, side * (P.vy > 0 ? 0.04 : 0.1));
-        rest.y += P.vy > 0 ? 0.26 : 0.06;
+        const tuck = P.vy > 0 ? 0.38 : 0.1;
+        rest.addScaledVector(fwd, side < 0 ? -tuck : tuck * 0.78);
+        rest.addScaledVector(right, side * (P.vy > 0 ? 0.05 : 0.12));
+        rest.y += P.vy > 0 ? 0.32 : 0.08;
       }
       return rest;
     }
@@ -583,7 +586,7 @@ function animate(g, dt, env) {
     const start = plant.clone();
     const end = rest.clone().addScaledVector(fwd, stride * 0.52);
     const p = start.lerp(end, smooth(uSw));
-    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.07 : lerp(0.15, 0.28, runW));
+    p.y = groundY + 0.04 + Math.sin(uSw * Math.PI) * (crouch ? 0.065 : lerp(0.12, 0.32, runW));
     return p;
   }
 
@@ -645,8 +648,8 @@ function animate(g, dt, env) {
   });
   u.bandTails.forEach((bones, i) => {
     bones.forEach((tail, j) => {
-      tail.rotation.x = spr(u.springs, 'btX' + i + j, 0.28 + wind * (0.18 + j * 0.12) + Math.sin(t * 7.1 + i + j) * 0.16, dt, 6.6 - j * 0.4, 0.48);
-      tail.rotation.z = spr(u.springs, 'btZ' + i + j, (i ? 0.16 : -0.16) + u.turn * (0.35 + j * 0.14) + Math.cos(t * 6.3 + i + j) * 0.14, dt, 6.6 - j * 0.4, 0.48);
+      tail.rotation.x = spr(u.springs, 'btX' + i + j, 0.22 + wind * (0.12 + j * 0.08) + Math.sin(t * 7.1 + i + j) * 0.1, dt, 8.2 - j * 0.4, 0.62);
+      tail.rotation.z = spr(u.springs, 'btZ' + i + j, (i ? 0.12 : -0.12) + u.turn * (0.22 + j * 0.1) + Math.cos(t * 6.3 + i + j) * 0.08, dt, 8.2 - j * 0.4, 0.62);
     });
   });
   u.hems.forEach((hem, i) => {
