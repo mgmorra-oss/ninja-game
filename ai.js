@@ -4,7 +4,8 @@ export const KINDS = {
   spear: { label: 'Guard', range: 15, fov: 33, hear: 1, walk: 1.6, chase: 5.4, rise: 1, color: 0x3a5d9a },
   archer: { label: 'Archer', range: 21, fov: 26, hear: 0.85, walk: 1.35, chase: 4.1, rise: 0.92, color: 0x3d6b4a },
   dog: { label: 'Hound', range: 9, fov: 52, hear: 1.85, walk: 2.5, chase: 6.8, rise: 1.2, color: 0x6a4a32 },
-  elite: { label: 'Elite', range: 17.5, fov: 38, hear: 1.1, walk: 1.7, chase: 5.9, rise: 1.28, color: 0x6a2430 }
+  elite: { label: 'Elite', range: 17.5, fov: 38, hear: 1.1, walk: 1.7, chase: 5.9, rise: 1.28, color: 0x6a2430 },
+  boss: { label: 'Rice Lord', range: 16, fov: 40, hear: 1.15, walk: 1.55, chase: 5.2, rise: 1.35, color: 0x4a2030 }
 };
 
 export function kindOf(name) {
