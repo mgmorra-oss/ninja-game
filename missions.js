@@ -84,14 +84,14 @@ export const MISSIONS = [
     mood: 'blossom',
     weather: 'mist',
     start: [0, 0, 4],
-    itemPos: [4.8, 1.05, -76],
-    brief: 'Move through the bamboo, recover the temple blade, and leave before the hounds circle back.',
+    itemPos: [10.4, 3.45, -76.4],
+    brief: 'Move through the bamboo, take the temple blade from the hall roof, and leave before the hounds circle back.',
     cards: [
       { jp: '竹林の寺', en: 'Bamboo Temple', line: 'White blossoms and wet bamboo. The path is quieter than the street.' },
-      { jp: '任務', en: 'The work', line: 'The blade rests on the temple eave. Hounds hunt by scent, not lantern light.' }
+      { jp: '任務', en: 'The work', line: 'The blade rests on the hall roof. Grapple up. Hounds hunt by scent, not lantern light.' }
     ],
     item: 'Temple blade',
-    objective: 'Recover the temple blade from the bamboo path',
+    objective: 'Take the temple blade from the hall roof',
     escape: 'Leave by the temple gate',
     outro: { jp: '竹の音', en: 'Bamboo after rain', line: 'The temple blade is wrapped. Somewhere behind you, a hound circles a path you already left.' },
     guards: [
