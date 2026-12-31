@@ -195,35 +195,54 @@ export function createNinja(ctx) {
   }
   const legL = makeLeg(-1), legR = makeLeg(1); hip.add(legL, legR);
   const hakama = [];
-  const hakamaM = rimify(T(0x2a3c5c), NRIM, 2.16);
-  const hakamaPleat = rimify(T(0x1a2740), NRIM, 2.28);
-  function taperCloth(wTop, wBot, h, dTop, dBot) {
-    const geo = new THREE.BoxGeometry(1, h, 1, 1, 5, 1);
+  const hakamaM = rimify(T(0x2a3c5c), NRIM, 2.16); hakamaM.side = THREE.DoubleSide;
+  const hakamaPleat = rimify(T(0x1a2740), NRIM, 2.28); hakamaPleat.side = THREE.DoubleSide;
+  const hakamaIn = rimify(T(0x121a2c), NRIM, 2.4); hakamaIn.side = THREE.BackSide;
+  function pleatedTube(rTop, rBot, h, pleats, amp, segs = 36, rings = 12) {
+    const geo = new THREE.CylinderGeometry(1, 1, h, segs, rings, true);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const t = clamp((h * 0.5 - pos.getY(i)) / h, 0, 1);
-      pos.setX(i, pos.getX(i) * lerp(wTop, wBot, t));
-      pos.setZ(i, pos.getZ(i) * lerp(dTop, dBot, t));
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const t = clamp((h * 0.5 - y) / h, 0, 1);
+      const ang = Math.atan2(x, z);
+      const r = lerp(rTop, rBot, smooth(t));
+      const fold = 1 + amp * Math.cos(ang * pleats) * (0.22 + 0.78 * t);
+      pos.setXYZ(i, Math.sin(ang) * r * fold * 1.1, y - Math.cos(ang * pleats) * 0.012 * t, Math.cos(ang) * r * fold * 0.92);
+    }
+    pos.needsUpdate = true; geo.computeVertexNormals();
+    return geo;
+  }
+  function curvedApron(rTop, rBot, h, arc, pleats, amp) {
+    const segs = Math.max(14, pleats * 4);
+    const geo = new THREE.CylinderGeometry(1, 1, h, segs, 8, true, -arc * 0.5, arc);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const t = clamp((h * 0.5 - y) / h, 0, 1);
+      const ang = Math.atan2(x, z);
+      const r = lerp(rTop, rBot, smooth(t));
+      const fold = 1 + amp * Math.cos(ang * pleats) * (0.28 + 0.72 * t);
+      pos.setXYZ(i, Math.sin(ang) * r * fold, y, Math.cos(ang) * r * fold * 0.94);
     }
     pos.needsUpdate = true; geo.computeVertexNormals();
     return geo;
   }
   [-1, 1].forEach(s => {
-    const h = new THREE.Group(); h.position.set(s * 0.092, 0.046, 0.012);
-    const clothH = new THREE.Mesh(taperCloth(0.128, 0.168, 0.4, 0.078, 0.108), hakamaM);
-    clothH.position.set(s * 0.012, -0.2, 0.01); h.add(clothH);
-    for (let p = 0; p < 3; p++) {
-      const fold = new THREE.Mesh(taperCloth(0.018, 0.024, 0.36, 0.07, 0.096), hakamaPleat);
-      fold.position.set(s * (0.028 + p * 0.028), -0.2, 0.012); h.add(fold);
-    }
+    const h = new THREE.Group(); h.position.set(s * 0.09, 0.05, 0.006);
+    const clothH = new THREE.Mesh(pleatedTube(0.09, 0.116, 0.54, 7, 0.14), hakamaM);
+    clothH.position.y = -0.25; h.add(clothH);
+    const inner = new THREE.Mesh(pleatedTube(0.074, 0.1, 0.52, 7, 0.08), hakamaIn);
+    inner.position.y = -0.25; inner.userData.noHull = true; h.add(inner);
     hip.add(h); hakama.push(h);
   });
-  const hakamaFront = new THREE.Mesh(taperCloth(0.2, 0.26, 0.3, 0.028, 0.04), hakamaM);
-  hakamaFront.position.set(0, -0.12, 0.158); hip.add(hakamaFront);
-  const hakamaBack = new THREE.Mesh(taperCloth(0.19, 0.24, 0.28, 0.026, 0.038), hakamaPleat);
-  hakamaBack.position.set(0, -0.11, -0.142); hip.add(hakamaBack);
-  const koshiita = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.028), hakamaPleat);
-  koshiita.position.set(0, 0.02, -0.168); hip.add(koshiita);
+  const hakamaFront = new THREE.Mesh(curvedApron(0.188, 0.236, 0.3, 1.42, 5, 0.07), hakamaM);
+  hakamaFront.position.set(0, -0.12, 0.012); hip.add(hakamaFront);
+  const hakamaBack = new THREE.Mesh(curvedApron(0.176, 0.22, 0.26, 1.28, 5, 0.06), hakamaPleat);
+  hakamaBack.position.set(0, -0.1, -0.008); hakamaBack.rotation.y = Math.PI; hip.add(hakamaBack);
+  const koshi = new THREE.Mesh(new THREE.CylinderGeometry(0.202, 0.218, 0.084, 24, 1, true), hakamaPleat);
+  koshi.position.y = 0.044; hip.add(koshi);
+  const koshiita = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.064, 0.024), hakamaPleat);
+  koshiita.position.set(0, 0.018, -0.168); hip.add(koshiita);
 
   const neck = new THREE.Group(); neck.position.y = 0.45; torso.add(neck);
   const head = new THREE.Group(); head.position.y = 0.16; neck.add(head);
@@ -437,8 +456,8 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.08 * u.chestS, 1.02, 0.7 * (2 - u.chestS));
 
-  let hipY = lerp(lerp(0.768, 0.718, runW), 0.528, crouchW);
-  hipY = lerp(hipY, 0.786, idleW);
+  let hipY = lerp(lerp(0.782, 0.758, runW), 0.528, crouchW);
+  hipY = lerp(hipY, 0.804, idleW);
   hipY += breath;
   hipY -= landK * 0.26;
   if (crouchW > 0.2 && P.ground) hipY += Math.sin(t * 1.35) * 0.008 * crouchW * (1 - moveW);
@@ -446,8 +465,8 @@ function animate(g, dt, env) {
   hipY -= startK * 0.07;
   hipY -= takeK * 0.08;
   const contact = Math.pow(Math.abs(Math.cos(ph)), 1.35);
-  hipY -= contact * lerp(lerp(0.012, 0.02, walkW), 0.058, runW) * moveW * (1 - idleW) * lerp(1, 0.55, crouchW);
-  hipY += (1 - contact) * lerp(lerp(0.006, 0.012, walkW), 0.046, runW) * moveW * (1 - idleW) * lerp(1, 0.45, crouchW);
+  hipY -= contact * lerp(lerp(0.012, 0.018, walkW), 0.032, runW) * moveW * (1 - idleW) * lerp(1, 0.55, crouchW);
+  hipY += (1 - contact) * lerp(lerp(0.006, 0.01, walkW), 0.028, runW) * moveW * (1 - idleW) * lerp(1, 0.45, crouchW);
   if (idleW > 0.2 && P.ground) hipY += (Math.sin(t * 1.15) * 0.01 + Math.sin(t * 0.47) * 0.006) * idleW;
   if (airW > 0.001) hipY += (0.02 + Math.max(0, rise) * 0.06 - Math.max(0, -rise) * 0.04) * airW;
   if (flipping) hipY += 0.05;
@@ -455,8 +474,8 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = lerp(lerp(0.05, 0.1, walkW) + runW * 0.28, 0.46, crouchW);
-  torX = lerp(torX, 0.02, idleW);
+  let torX = lerp(lerp(0.04, 0.08, walkW) + runW * 0.16, 0.46, crouchW);
+  torX = lerp(torX, 0.015, idleW);
   torX += stopK * 0.22;
   torX += startK * 0.2;
   torX += landK * 0.22;
@@ -686,7 +705,7 @@ function animate(g, dt, env) {
     const end = rest.clone().addScaledVector(fwd, stride * lerp(lerp(0.46, 0.6, runW), 0.3, crouchW));
     const p = start.lerp(end, smooth(uSw));
     const lift = Math.sin(uSw * Math.PI);
-    const liftH = lerp(lerp(0.045, 0.075, walkW), 0.28, runW);
+    const liftH = lerp(lerp(0.045, 0.07, walkW), 0.18, runW);
     p.y = groundY + 0.05 + lift * lerp(liftH, 0.026, crouchW);
     p.addScaledVector(fwd, lift * lerp(lerp(0.02, 0.04, walkW), 0.16, runW) * (1 - crouchW * 0.7));
     return p;
@@ -824,12 +843,14 @@ function animate(g, dt, env) {
   u.hakama.forEach((h, i) => {
     const leg = i ? u.legR : u.legL;
     const eul = new THREE.Euler().setFromQuaternion(leg.quaternion, 'XYZ');
-    const follow = flipping ? 0.72 : lerp(0.38, 0.58, airW);
-    h.rotation.x = spr(u.springs, 'hkX' + i, eul.x * follow + 0.06 + spd * 0.03 + Math.sin(t * 4.4 + i) * 0.04, dt, 9.2, 0.64);
-    h.rotation.z = spr(u.springs, 'hkZ' + i, eul.z * 0.35 + (i ? 0.06 : -0.06) + u.turn * 0.18, dt, 8.8, 0.66);
+    const follow = flipping ? 0.55 : lerp(0.16, 0.28, airW);
+    const wantX = clamp(eul.x * follow + 0.04 + spd * 0.01 + Math.sin(t * 4.4 + i) * 0.024, -0.22, 0.34);
+    const wantZ = clamp(eul.z * 0.24 + (i ? 0.03 : -0.03) + u.turn * 0.12, -0.18, 0.18);
+    h.rotation.x = spr(u.springs, 'hkX' + i, wantX, dt, 7.8, 0.7);
+    h.rotation.z = spr(u.springs, 'hkZ' + i, wantZ, dt, 7.6, 0.7);
   });
-  u.hakamaFront.rotation.x = spr(u.springs, 'hkF', 0.08 + spd * 0.04 + airW * 0.18 + crouchW * 0.12, dt, 8.2, 0.68);
-  u.hakamaBack.rotation.x = spr(u.springs, 'hkB', -0.06 - spd * 0.05 - airW * 0.12, dt, 8.2, 0.68);
+  u.hakamaFront.rotation.x = spr(u.springs, 'hkF', 0.05 + spd * 0.028 + airW * 0.12 + crouchW * 0.1, dt, 8.2, 0.7);
+  u.hakamaBack.rotation.x = spr(u.springs, 'hkB', -0.03 - spd * 0.028 - airW * 0.08, dt, 8.2, 0.7);
 
   const arr = u.scarf.geometry.attributes.position.array, b = u.scarf.userData.base;
   const sv = u.scarfVel, SL = u.scarf.userData.len || 0.74;
