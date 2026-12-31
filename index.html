@@ -6,14 +6,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Ship
 .panel{position:absolute;color:#1b1712;padding:9px 16px;border-radius:3px;
  background:radial-gradient(circle at 20% 30%,rgba(160,120,60,.18),transparent 40%),radial-gradient(circle at 80% 70%,rgba(140,100,50,.15),transparent 45%),linear-gradient(#f1e6cb,#e4d4b0);
  box-shadow:0 2px 10px rgba(0,0,0,.55),inset 0 0 18px rgba(120,80,30,.35);border-top:3px solid #2a1d14;border-bottom:3px solid #2a1d14;opacity:.93}
-#tl{top:14px;left:14px;font-size:15px;line-height:1.55;font-weight:500}
-#meterbox{top:14px;right:14px;width:230px;text-align:center;font-weight:800;letter-spacing:2px}
-#mlabel{font-size:15px;letter-spacing:1px}
-#lightchip{display:block;margin-top:4px;font-size:12px;letter-spacing:1px;font-weight:500;color:#4a3a2a}
-#meterbox::after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:5px;background:#b3261e;opacity:.85;transform:rotate(8deg);box-shadow:inset 0 0 0 3px #e9c9b0}
-#meter{height:11px;background:rgba(40,30,20,.15);border-radius:6px 2px 6px 2px;overflow:hidden;margin-top:5px}
+#tl{top:34px;left:16px;font-size:14px;line-height:1.45;font-weight:500;padding:7px 12px;opacity:.82}
+#meterbox{top:34px;right:16px;width:168px;text-align:center;font-weight:800;letter-spacing:1px;padding:7px 12px;opacity:.82}
+#mlabel{font-size:13px;letter-spacing:1px}
+#lightchip{display:block;margin-top:3px;font-size:11px;letter-spacing:1px;font-weight:500;color:#4a3a2a}
+#meterbox::after{content:'';position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:4px;background:#b3261e;opacity:.7;transform:rotate(8deg);box-shadow:inset 0 0 0 2px #e9c9b0}
+#meter{height:8px;background:rgba(40,30,20,.15);border-radius:6px 2px 6px 2px;overflow:hidden;margin-top:4px}
 #meterfill{height:100%;width:0;background:#4c8;border-radius:0 8px 8px 0;filter:saturate(.8)}
-#obj{bottom:16px;left:50%;transform:translateX(-50%);font-size:17px;font-weight:500;white-space:nowrap}
+#listenbar{height:4px;background:rgba(40,30,20,.12);border-radius:4px;overflow:hidden;margin-top:5px}
+#listenfill{height:100%;width:100%;background:#8aa0c8}
+#obj{display:none!important}
 #toast{position:absolute;top:22%;width:100%;text-align:center;font-size:24px;font-weight:800;color:#f6ecd6;text-shadow:0 0 3px #000,0 0 14px #000,0 0 26px #0a0d22;transition:opacity .4s}
 #cross{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px;border:2px solid rgba(240,230,210,.6);border-radius:50%;box-shadow:0 0 4px #000}
 #cross.ok{border-color:#ff5a4a;box-shadow:0 0 8px #ff5a4a}
@@ -41,6 +43,10 @@ button:hover{background:#d0352a}
 @keyframes pulse{to{transform:scale(1.18)}}
 #wp{position:absolute;transform:translate(-50%,-50%);font:800 15px 'Shippori Mincho',Georgia;color:#fff0c8;text-shadow:0 0 4px #000,0 0 10px #000;white-space:nowrap;padding:2px 8px;border-radius:10px;background:rgba(10,8,20,.35);border:1px solid rgba(255,220,150,.35)}
 #wind{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);font:500 15px 'Shippori Mincho',Georgia;color:#f6ecd6;text-shadow:0 0 6px #000;letter-spacing:1px;opacity:.95;padding:3px 12px;border-radius:10px;background:rgba(8,10,22,.55);border:1px solid rgba(255,220,150,.28)}
+#wp,#wind{display:none!important}
+#hud.listen{filter:saturate(.72)}
+#hud::before,#hud::after{content:'';position:absolute;left:0;right:0;height:28px;background:#05040a;pointer-events:none}
+#hud::before{top:0}#hud::after{bottom:0}
 #wp.off{opacity:.75}
 #prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);font:500 17px 'Shippori Mincho',Georgia;color:#1b1712;background:linear-gradient(#f1e6cb,#e4d4b0);padding:5px 16px;border-top:2px solid #2a1d14;border-bottom:2px solid #2a1d14;box-shadow:0 2px 10px rgba(0,0,0,.5);opacity:.92}
 #prompt.td{background:linear-gradient(#b3261e,#8e1c16);color:#fff4e0;border-color:#3a0d0a;animation:pulse .45s infinite alternate}
@@ -86,7 +92,7 @@ button:hover{background:#d0352a}
 </head><body>
 <div id="hud" class="hidden">
  <div id="tl" class="panel"></div>
- <div id="meterbox" class="panel"><span id="mlabel">CALM</span><div id="meter"><div id="meterfill"></div></div><span id="lightchip">LIGHT · DUSK</span></div>
+ <div id="meterbox" class="panel"><span id="mlabel">CALM</span><div id="meter"><div id="meterfill"></div></div><span id="lightchip">LIGHT · DUSK</span><div id="listenbar"><div id="listenfill"></div></div></div>
  <div id="obj" class="panel"></div>
  <div id="toast"></div><div id="cross"></div><div id="wp"></div><div id="wind"></div><div id="prompt" class="hidden"></div>
  <div id="killfx"><b></b><span></span></div>
@@ -100,7 +106,7 @@ button:hover{background:#d0352a}
  <div id="missions"></div>
  </div><button id="startBtn">Begin the Mission</button><button id="ctrlBtn" type="button">Controls</button>
 </div>
-<div id="loadout" class="screen hidden"><h1>LOADOUT</h1><h3>道具 · Choose three tools</h3><div class="card"><p>Pebble, caltrops, smoke, poisoned rice, shuriken, and a wind chime. Pick three.</p><div id="loadList"></div></div><button id="loadGo" type="button">Take the loadout</button><button id="loadBack" type="button">Back</button></div>
+<div id="loadout" class="screen hidden"><h1>LOADOUT</h1><h3>道具 · Choose three tools</h3><div class="card"><p>Pebble, caltrops, smoke, poisoned rice, shuriken, kunai, sticky bomb, and a wind chime. Pick three.</p><div id="loadList"></div></div><button id="loadGo" type="button">Take the loadout</button><button id="loadBack" type="button">Back</button></div>
 <div id="story" class="screen hidden"><h1 id="storyJp">月下の町</h1><h3 id="storyEn">Moonlit Village</h3><div class="card"><p id="cardline"></p></div><button id="storyGo" type="button">Continue</button></div>
 <div id="controls" class="screen hidden"><h1>CONTROLS</h1><h3>操作 · Keyboard and PlayStation</h3><div class="card"><div class="layouts">
  <div><h2>Keyboard &amp; mouse</h2><table>
@@ -116,7 +122,7 @@ button:hover{background:#d0352a}
   <tr><td>V</td><td>Dodge</td></tr>
   <tr><td>1 · 2 · 3 / G</td><td>Select tool · use selected tool</td></tr>
   <tr><td>Middle-click</td><td>Use selected tool</td></tr>
-  <tr><td>Tab</td><td>Listen · nearby guards show through walls</td></tr>
+  <tr><td>Tab</td><td>Hold to listen · nearby guards show through walls</td></tr>
   <tr><td>N</td><td>Map</td></tr>
   <tr><td>Wheel · M · Esc · Q</td><td>Zoom · Mute · Pause · Graphics</td></tr>
  </table></div>
@@ -131,7 +137,7 @@ button:hover{background:#d0352a}
   <tr><td><span class="psg">L2</span></td><td>Lock on · in a fight, hold to block</td></tr>
   <tr><td><span class="psg">R3</span></td><td>Dodge</td></tr>
   <tr><td><span class="psg">R2</span></td><td>Use selected tool</td></tr>
-  <tr><td><span class="psg">L3</span></td><td>Listen</td></tr>
+  <tr><td><span class="psg">L3</span></td><td>Hold to listen</td></tr>
   <tr><td>D-pad</td><td>Menus, quick items, and tool use</td></tr>
   <tr><td><span class="psg">Options</span></td><td>Pause</td></tr>
   <tr><td><span class="psg">Touchpad</span></td><td>Map · Controls from the title</td></tr>
@@ -141,10 +147,10 @@ button:hover{background:#d0352a}
 </div><button id="ctrlClose" type="button">Back</button></div>
 <div id="pause" class="screen hidden"><h1>PAUSED</h1><h3>The ninja is having a little snack.</h3><div class="card"><table>
  <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
- <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump · ○ crouch · □ attack · △ grapple/tool · L1/R1 tools · L2 lock/block · R3 dodge · R2 use tool · D-pad quick items · Options pause · Touchpad map</td></tr>
+ <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump · ○ crouch · □ attack · △ grapple/tool · L1/R1 tools · L2 lock/block · L3 listen · R3 dodge · R2 use tool · D-pad quick items · Options pause · Touchpad map</td></tr>
  <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
  </table>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Film mode · 白黒</label></div></div><button id="resumeBtn">Resume</button><button id="pauseCtrl" type="button">Controls</button></div>
 <div id="end" class="screen hidden"><h1 id="endTitle">MISSION COMPLETE</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
-<script type="module" src="game.js?v=82"></script>
+<script type="module" src="game.js?v=84"></script>
 </body></html>

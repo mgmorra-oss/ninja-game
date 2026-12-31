@@ -137,6 +137,7 @@ export class Sound {
     if(name==='dodge') this.noiseHit(t,0.1,0.12,1400,'bandpass');
     if(name==='smoke') this.noiseHit(t,0.28,0.45,700,'lowpass');
     if(name==='star'){ this.noiseHit(t,0.2,0.08,2600,'bandpass'); tone(700,240,0.1,'sawtooth',0.04); }
+    if(name==='kunai'){ this.noiseHit(t,0.08,0.05,1800,'bandpass'); }
     if(name==='chime'){ this.rin(N(17),t,0.12,B); this.rin(N(15),t+0.18,0.08,B); }
     if(name==='huh') this.koto(N(11),t,0.35,{bus:B,bend:0.05});
     if(name==='alert'){ this.taiko(t,1,45,B); this.ka(t+0.09,0.3); this.koto(N(10),t,0.4,{bus:B,bright:1}); this.koto(N(11),t+0.02,0.4,{bus:B,bright:1}); }
