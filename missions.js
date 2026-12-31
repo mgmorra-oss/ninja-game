@@ -34,7 +34,7 @@ export const MISSIONS = [
     brief: 'Steal back the pickled scroll from the far pagoda and leave by the town gate.',
     cards: [
       { jp: '月下の町', en: 'Moonlit Village', line: 'Lanterns burn along the machiya street. The scroll waits on the pagoda eave.' },
-      { jp: '任務', en: 'The work', line: 'Take the scroll. Leave by the red gate. Do not wake the street.' }
+      { jp: '任務', en: 'The work', line: 'Take the scroll. Leave by the torii gate. Do not wake the street.' }
     ],
     item: 'Scroll',
     objective: 'Grab the glowing scroll on the far pagoda',
@@ -115,7 +115,7 @@ export const MISSIONS = [
     brief: 'In the rain, take the cargo tally from the pier house and defeat the Rice Lord if he draws steel.',
     cards: [
       { jp: '雨の港', en: 'Rain Harbor', line: 'Rain drums on kawara tile. The harbor watch walks with lanterns hooded.' },
-      { jp: '任務', en: 'The work', line: 'Take the tally. If the Rice Lord meets you in the open, finish the duel.' }
+      { jp: '一騎討ち', en: 'Single combat', line: 'Take the tally. If the Rice Lord meets you in the open, finish the duel.' }
     ],
     item: 'Cargo tally',
     objective: 'Take the cargo tally from the pier house',
