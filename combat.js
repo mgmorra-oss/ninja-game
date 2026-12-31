@@ -2,11 +2,11 @@
 // No third-party names, assets, or borrowed move lists.
 
 export const KILLS = {
-  behind: { kanji: '影討', en: 'SHADOW STRIKE', dur: 0.72 },
-  above: { kanji: '落影', en: 'DROP STRIKE', dur: 0.84 },
-  corner: { kanji: '角討', en: 'CORNER STRIKE', dur: 0.78 },
-  water: { kanji: '水影', en: 'WATER STRIKE', dur: 0.8 },
-  chain: { kanji: '連影', en: 'CHAIN STRIKE', dur: 0.62 }
+  behind: { kanji: '背後討ち', en: 'Back strike', dur: 0.72 },
+  above: { kanji: '落下討ち', en: 'Drop strike', dur: 0.84 },
+  corner: { kanji: '角からの討ち', en: 'Corner strike', dur: 0.78 },
+  water: { kanji: '水際討ち', en: 'Water strike', dur: 0.8 },
+  chain: { kanji: '連続討ち', en: 'Chain strike', dur: 0.62 }
 };
 
 export function killInfo(kind) {
