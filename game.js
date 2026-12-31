@@ -7,9 +7,10 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js';
-import { createNinja } from './ninja.js?v=70';
+import { createNinja } from './ninja.js?v=71';
 import { createPad, PS } from './pad.js?v=70';
 import { lightAt, noiseOf, hearRange, inGrass, wallNear, cornerPeek, visMul, kiFrom, hideSpot } from './stealth.js?v=70';
+import { kindOf, searchRing, spreadRadius } from './ai.js?v=71';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
 const pad=createPad();
@@ -338,7 +339,14 @@ function sprite(txt,col){const c=document.createElement('canvas');c.width=c.heig
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1,1,1);s.position.y=2.75;s.visible=false;return s;}
 const RANGE=15,FOV=Math.cos(THREE.MathUtils.degToRad(33));
 const coneGeo=new THREE.ConeGeometry(RANGE*Math.tan(THREE.MathUtils.degToRad(33)),RANGE,24,1,true);coneGeo.translate(0,-RANGE/2,0);coneGeo.rotateX(-Math.PI/2);
-const guardDefs=[ [[-1.5,-14],[1.5,-40]], [[2,-30],[-2,-62],[2,-62]], [[0,-55],[0,-90]], [[-10,-97],[10,-97],[10,-118],[-10,-118]], [[12,-20],[12,-45]], [[-13,-72],[-13,-88],[-6,-80]] ];
+const guardDefs=[
+  {kind:'spear',wps:[[-1.5,-14],[1.5,-40]]},
+  {kind:'archer',wps:[[2,-30],[-2,-62],[2,-62]]},
+  {kind:'spear',wps:[[0,-55],[0,-90]]},
+  {kind:'elite',wps:[[-10,-97],[10,-97],[10,-118],[-10,-118]]},
+  {kind:'dog',wps:[[3.3,-18],[3.3,-42],[-3.3,-42],[-3.3,-18]]},
+  {kind:'spear',wps:[[-13,-72],[-13,-88],[-6,-80]]}
+];
 const SILLY_SEE=['Must have been a very large cat.','Hmm? ...probably my imagination again.','Was that a shadow or a raccoon in pajamas?','I should not have eaten that third rice ball.'];
 const SILLY_ALERT=['NINJA! Everyone act natural!','INTRUDER! Somebody grab my sandals!','A NINJA?! On a WEDNESDAY?!','HALT! Or... continue, but slower!'];
 const SILLY_KO=['zzz... five more minutes, mom...','*bonk* ...I see tiny cranes...','"Tell my goldfish... I loved him."','*falls over like a polite tree*'];
@@ -347,7 +355,7 @@ const fanMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygon
  vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform vec3 col;uniform float op,R,time;varying vec2 vP;void main(){float r=length(vP)/R;float a=abs(atan(vP.x,vP.y));float edge=smoothstep(.5,.574,a);float rim=smoothstep(.93,.99,r);float sweep=smoothstep(.06,0.,abs(fract(r*1.-time*.35)-.5)-.44);float body=(1.-r*.8)*.5;gl_FragColor=vec4(col,op*(body+rim*1.2+edge*.9*(1.-r*.5)+sweep*.25)*smoothstep(0.,.08,r));}'});
 const robeM=rimify(T(0x3a5d9a),GRIM),robeM2=rimify(T(0x24375e),GRIM),hatM=rimify(T(0xd9b56a),GRIM),pantsM=T(0x2a2a36);
-const guards=guardDefs.map((wps,i)=>{const g=new THREE.Group();const body=new THREE.Group();
+const guards=guardDefs.map((def,i)=>{const wps=def.wps,kind=def.kind,spec=kindOf(kind);const g=new THREE.Group();const body=new THREE.Group();
   const legL=limb(0.11,0.44,pantsM),legR=limb(0.11,0.44,pantsM);legL.position.set(-0.15,0.62,0);legR.position.set(0.15,0.62,0);
   const robe=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.52,0.75,14),robeM);robe.position.y=0.78;
   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.33,0.35,8,20),robeM2);torso.position.y=1.25;
@@ -364,8 +372,14 @@ const guards=guardDefs.map((wps,i)=>{const g=new THREE.Group();const body=new TH
   const cm=new THREE.MeshBasicMaterial({color:0xffee88,transparent:true,opacity:0.05,depthWrite:false,side:THREE.FrontSide,fog:false});cm.onBeforeCompile=s=>{s.vertexShader='varying float vD;varying float vT;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvD=-mvPosition.z;vT=position.z/'+RANGE.toFixed(1)+';');s.fragmentShader='varying float vD;varying float vT;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=smoothstep(2.5,8.,vD)*(1.-vT*vT)*1.6;');};const cone=new THREE.Mesh(coneGeo,cm);cone.position.y=1.5;cone.rotation.x=0.12;g.add(cone);
   const q=sprite('?','#ffdd33'),ex=sprite('!','#ff3322'),zz=sprite('z','#cfe2ff');zz.material.transparent=true;zz.scale.setScalar(0.6);g.add(q,ex,zz);const fan=new THREE.Mesh(fanGeo,fanMat.clone());fan.material.uniforms.time=uTime;fan.position.y=0.07;fan.renderOrder=2;g.add(fan);
   g.userData.dyn=1;const y=(wps[0][1]<-100)?1:0;g.position.set(wps[0][0],y,wps[0][1]);scene.add(g);
-  return {g,body,cone,q,ex,zz,fan,headG,lamp,wait:0,invT:0,baseDir:null,wps,wi:1,state:'patrol',susp:0,lost:0,wait:0,ko:false,dir:0,lastSeen:new THREE.Vector3(),y,hitCd:0,id:i,limbs:{legL,legR,armL,armR},ph:i,prev:new THREE.Vector3(wps[0][0],y,wps[0][1])};});
-function animateGuards(dt){for(const g of guards){const v=g.prev.distanceTo(g.g.position)/Math.max(dt,1e-3);g.prev.copy(g.g.position);if(g.ko)continue;
+  if(kind==='dog'){body.visible=false;const dog=new THREE.Group();const fur=rimify(T(0x7a5538),GRIM),dark=T(0x2a1c16);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.26,0.62,6,10),fur);torso.rotation.z=Math.PI/2;torso.position.y=0.48;const chest=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),fur);chest.position.set(0,0.5,0.28);const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),fur);head.position.set(0,0.62,0.5);const snout=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.24,6),dark);snout.rotation.x=Math.PI/2;snout.position.set(0,0.56,0.7);const earL=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,5),dark),earR=earL.clone();earL.position.set(-0.12,0.8,0.46);earR.position.set(0.12,0.8,0.46);const tail=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.38,5),fur);tail.position.set(0,0.62,-0.48);tail.rotation.x=-0.9;const collar=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,6,12),T(0xb3261e));collar.rotation.x=Math.PI/2;collar.position.set(0,0.58,0.38);dog.add(torso,chest,head,snout,earL,earR,tail,collar);for(const [x,z] of [[-0.14,0.26],[0.14,0.26],[-0.14,-0.22],[0.14,-0.22]]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.055,0.38,6),fur);leg.position.set(x,0.19,z);dog.add(leg);}dog.scale.setScalar(1.55);dog.traverse(o=>{if(o.isMesh)o.castShadow=true;});inkHull(dog);g.add(dog);g.userData.dog=dog;}
+  if(kind==='archer'){spear.visible=false;const bow=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.025,6,14,Math.PI),T(0x6a4424));bow.rotation.y=Math.PI/2;bow.position.set(0,-0.45,0.1);armL.add(bow);}
+  if(kind==='elite'){robe.material=rimify(T(0x6a2430),GRIM);torso.material=rimify(T(0x3a1820),GRIM);hat.scale.set(1.15,1.35,1.15);hat.material=rimify(T(0x2a2428),GRIM);}
+  if(kind==='archer'){robe.material=rimify(T(spec.color),GRIM);}
+  return {g,body,cone,q,ex,zz,fan,headG,lamp,wait:0,invT:0,baseDir:null,wps,wi:1,state:'patrol',susp:0,lost:0,ko:false,dir:0,lastSeen:new THREE.Vector3(),y,hitCd:0,id:i,kind,spec,search:null,shotCd:0,limbs:{legL,legR,armL,armR},ph:i,prev:new THREE.Vector3(wps[0][0],y,wps[0][1])};});
+function animateGuards(dt){for(const g of guards){const v=g.prev.distanceTo(g.g.position)/Math.max(dt,1e-3);g.prev.copy(g.g.position);
+  if(g.kind==='dog'&&g.g.userData.dog){const dog=g.g.userData.dog;if(g.ko){dog.rotation.z=Math.min((dog.rotation.z||0)+dt*6,Math.PI/2);dog.position.y=0.18;}else{dog.rotation.z=0;dog.position.y=Math.abs(Math.sin(performance.now()*0.012+g.id))*0.05*(v>0.3?1:0);}continue;}
+  if(g.ko)continue;
   const a=Math.min(1,v/2.5);g.ph+=dt*v*2.6;const s=Math.sin(g.ph);const L=g.limbs;
   const kb=1-Math.exp(-dt*10),t=performance.now()*0.001;g.sm=(g.sm||0)+(a-(g.sm||0))*kb;const b=g.sm;
   L.legL.rotation.x+=(s*0.6*b-L.legL.rotation.x)*kb;L.legR.rotation.x+=(-s*0.6*b-L.legR.rotation.x)*kb;
@@ -626,7 +640,7 @@ const keys={};let yaw=Math.PI,pitch=0.25;
 const P={pos:new THREE.Vector3(),vy:0,ground:true,crouch:false,grap:null,hp:3,inv:0,face:Math.PI,hug:null,peek:0,carry:null,noise:0,light:0.5,landT:0,wasGround:true};
 let mode='title',stats,hasScroll=false,toastT=0;
 function reset(){P.pos.set(0,0,6);P.vy=0;P.vx=0;P.vz=0;P.hp=3;P.grap=null;P.hug=null;P.peek=0;P.carry=null;P.noise=0;P.light=0.5;P.landT=0;P.wasGround=true;P.crouch=false;yaw=Math.PI;hasScroll=false;scroll.visible=true;scrollLight.visible=true;exitRing.visible=false;ninjaSys.reset();
-  stats={kills:0,spotted:0,time:0,pebbles:0};P.grace=2.5;pebLeft=5;pebbles.forEach(p=>scene.remove(p.m));pebbles.length=0;hitStop=0;shake=0;guards.forEach(g=>{g.ko=false;g.hidden=false;g.carried=false;g.state='patrol';g.susp=0;g.wi=1;g.body.rotation.set(0,0,0);g.body.position.y=0;g.cone.visible=true;g.fan.visible=true;g.zz.visible=false;g.wait=0;g.invT=0;g.baseDir=null;g.lost=0;g.g.visible=true;g.g.position.set(g.wps[0][0],g.y,g.wps[0][1]);g.dir=Math.atan2(g.wps[1][0]-g.wps[0][0],g.wps[1][1]-g.wps[0][1]);g.g.rotation.y=g.dir;g.prev.copy(g.g.position);});}
+  stats={kills:0,spotted:0,time:0,pebbles:0};P.grace=2.5;pebLeft=5;pebbles.forEach(p=>scene.remove(p.m));pebbles.length=0;hitStop=0;shake=0;guards.forEach(g=>{g.ko=false;g.hidden=false;g.carried=false;g.state='patrol';g.susp=0;g.wi=1;g.body.rotation.set(0,0,0);g.body.position.y=0;g.body.visible=g.kind!=='dog';g.cone.visible=true;g.fan.visible=true;g.zz.visible=false;g.wait=0;g.invT=0;g.baseDir=null;g.lost=0;g.search=null;g.shotCd=1.2;g.g.visible=true;g.g.traverse(o=>{if(o.isMesh)o.visible=true;});if(g.kind==='dog'){g.body.visible=false;if(g.g.userData.dog){g.g.userData.dog.rotation.z=0;g.g.userData.dog.position.y=0;}}g.g.position.set(g.wps[0][0],g.y,g.wps[0][1]);g.dir=Math.atan2(g.wps[1][0]-g.wps[0][0],g.wps[1][1]-g.wps[0][1]);g.g.rotation.y=g.dir;g.prev.copy(g.g.position);});}
 const scrV=new THREE.Vector3();
 function toScreen(p){scrV.copy(p).project(camera);const behind=scrV.z>1;let x=scrV.x,y=scrV.y;if(behind){x=-x;y=-y;if(Math.abs(y)<0.6)y=-0.8;}
   const off=behind||Math.abs(x)>0.92||Math.abs(y)>0.78;if(off){const m=Math.max(Math.abs(x)/0.92,Math.abs(y)/0.78,1e-3);x/=m;y/=m;}return {x:(x*0.5+0.5)*innerWidth,y:(-y*0.5+0.5)*innerHeight,off};}
@@ -739,13 +753,15 @@ function groundAt(x,z,y,r0=0.35){let gy=0;for(const c of colliders){const r=c.h?
 function collide(p,r,h){for(const c of colliders){if(p.y>=topAt(c,p.x,p.z)-0.45||p.y+h<=c.bot)continue;
   if(p.x>c.minX-r&&p.x<c.maxX+r&&p.z>c.minZ-r&&p.z<c.maxZ+r){const dx1=p.x-(c.minX-r),dx2=(c.maxX+r)-p.x,dz1=p.z-(c.minZ-r),dz2=(c.maxZ+r)-p.z,m=Math.min(dx1,dx2,dz1,dz2);
    if(m===dx1)p.x=c.minX-r;else if(m===dx2)p.x=c.maxX+r;else if(m===dz1)p.z=c.minZ-r;else p.z=c.maxZ+r;}}}
-function canSee(g){tmp.copy(g.g.position);tmp.y+=1.6;const to=tmp2.copy(P.pos);to.y+=P.crouch?0.6:1.2;to.sub(tmp);const dist=to.length();
+function canSee(g){tmp.copy(g.g.position);tmp.y+=g.kind==='dog'?0.7:1.6;const to=tmp2.copy(P.pos);to.y+=P.crouch?0.6:1.2;to.sub(tmp);const dist=to.length();
   const grass=inGrass(P.pos.x,P.pos.z),hug=!!P.hug;const vm=visMul(P.light,P.crouch,grass,hug,P.pos.y-g.g.position.y>2.5);
-  let range=RANGE*vm;if(P.pos.y-g.g.position.y>2.5)range*=0.6; // nobody looks up
-  if(dist>range)return 0;const hz=Math.hypot(to.x,to.z)||1;if((Math.sin(g.dir)*to.x+Math.cos(g.dir)*to.z)/hz<FOV&&dist>1.5)return 0;
+  const spec=g.spec||kindOf('spear');const fov=Math.cos(THREE.MathUtils.degToRad(spec.fov));
+  let range=spec.range*vm;if(P.pos.y-g.g.position.y>2.5)range*=g.kind==='dog'?0.85:0.6;
+  if(dist>range)return 0;const hz=Math.hypot(to.x,to.z)||1;if((Math.sin(g.dir)*to.x+Math.cos(g.dir)*to.z)/hz<fov&&dist>1.5)return 0;
   ray.set(tmp,to.clone().normalize());ray.far=dist;if(ray.intersectObjects(solids,false).length)return 0;return (1-dist/range*0.6)*vm;}
-function canSeeBody(g,body){if(!body.ko||body.hidden||body.carried||body===g)return 0;tmp.copy(g.g.position);tmp.y+=1.6;tmp2.copy(body.g.position);tmp2.y+=0.4;tmp2.sub(tmp);const dist=tmp2.length();
-  if(dist>RANGE*0.85)return 0;const hz=Math.hypot(tmp2.x,tmp2.z)||1;if((Math.sin(g.dir)*tmp2.x+Math.cos(g.dir)*tmp2.z)/hz<FOV&&dist>1.8)return 0;
+function canSeeBody(g,body){if(!body.ko||body.hidden||body.carried||body===g)return 0;tmp.copy(g.g.position);tmp.y+=g.kind==='dog'?0.7:1.6;tmp2.copy(body.g.position);tmp2.y+=0.4;tmp2.sub(tmp);const dist=tmp2.length();
+  const spec=g.spec||kindOf('spear');const fov=Math.cos(THREE.MathUtils.degToRad(spec.fov));
+  if(dist>spec.range*0.85)return 0;const hz=Math.hypot(tmp2.x,tmp2.z)||1;if((Math.sin(g.dir)*tmp2.x+Math.cos(g.dir)*tmp2.z)/hz<fov&&dist>1.8)return 0;
   ray.set(tmp,tmp2.clone().normalize());ray.far=dist;if(ray.intersectObjects(solids,false).length)return 0;return 0.7;}
 function hurt(g){if(P.inv>0)return;P.hp--;P.inv=2;shake=Math.max(shake,0.5);snd.sfx('hurt');tmp.subVectors(P.pos,g.g.position).setY(0).normalize().multiplyScalar(4);P.pos.add(tmp);collide(P.pos,0.4,1.6);P.vy=5;P.ground=false;
   toast(P.hp>0?'Ouch! Poked by a spear!':'Captured! (They make you wash the dishes.)');if(P.hp<=0)finish(false);}
@@ -758,32 +774,40 @@ function updateGuards(dt){let maxS=0,anyAlert=false;P.grace=Math.max(0,(P.grace|
   for(const g of guards){if(g.ko){if(g.hidden){g.g.visible=false;g.fan.visible=false;continue;}if(g.carried){g.g.visible=true;g.fan.visible=false;g.zz.visible=false;g.cone.visible=false;continue;}g.g.visible=true;g.body.rotation.x=Math.min(g.body.rotation.x+dt*5,Math.PI/2);g.body.position.y=Math.min(g.body.position.y+dt,0.2);g.fan.visible=false;
       g.zzT=(g.zzT||0)+dt;const zk=(g.zzT*0.5)%1;g.zz.visible=g.zzT>0.6&&!g.carried;g.zz.position.set(Math.sin(g.zzT*2)*0.25,0.7+zk*0.9,0);g.zz.material.opacity=1-zk;continue;}
     const v=P.grace>0?0:canSee(g);let noise=0;tmp.subVectors(P.pos,g.g.position);const d=tmp.length();
-    const hear=hearRange(P.noise);if(P.grace<=0&&d<hear)noise=P.noise*(1-d/hear);
+    const spec=g.spec||kindOf('spear');
+    const hear=hearRange(P.noise)*spec.hear;if(P.grace<=0&&d<hear)noise=P.noise*(1-d/hear);
     let bodySeen=0,body=null;for(const b of guards){const s=canSeeBody(g,b);if(s>bodySeen){bodySeen=s;body=b;}}
-    if(v||noise||bodySeen){g.susp+=dt*(v?(P.crouch?0.55:1.0)*(0.35+v):Math.max(noise,bodySeen*0.7));if(v||noise)g.lastSeen.copy(P.pos);else if(body)g.lastSeen.copy(body.g.position);g.lost=0;g.invT=bodySeen&&!v?4:0;}
+    if(v||noise||bodySeen){g.susp+=dt*spec.rise*(v?(P.crouch?0.55:1.0)*(0.35+v):Math.max(noise,bodySeen*0.55));if(v||noise)g.lastSeen.copy(P.pos);else if(body)g.lastSeen.copy(body.g.position);g.lost=0;g.invT=bodySeen&&!v?5:0;if(bodySeen)g.search=null;}
     else{g.lost+=dt;if(g.invT>0){g.invT-=dt;g.susp=Math.max(g.susp,0.36);}else if(g.state!=='alert'||g.lost>5)g.susp-=dt*(g.state==='alert'?0.15:0.22);}
+    if(body&&bodySeen&&g.g.position.distanceTo(body.g.position)<1.7&&g.state!=='alert'){g.susp=1.05;g.lastSeen.copy(body.g.position);toast(g.kind==='dog'?'The hound found a body!':'Guard: "A body! Someone is here!"',1.8);}
     g.susp=THREE.MathUtils.clamp(g.susp,0,1.2);const prev=g.state;
     if(g.susp>=1)g.state='alert';else if(g.state==='alert'&&g.susp<0.6)g.state='suspicious';else if(g.state!=='alert')g.state=g.susp>0.3?'suspicious':'patrol';
-    if(prev!==g.state){if(g.state==='alert'){stats.spotted++;snd.sfx('alert');toast('Guard: "'+SILLY_ALERT[(Math.random()*4)|0]+'"');shake=Math.max(shake,0.15);
-        guards.forEach(o=>{if(!o.ko&&o!==g&&o.g.position.distanceTo(g.g.position)<18){o.susp=Math.max(o.susp,0.7);o.lastSeen.copy(P.pos);}});}
-      else if(g.state==='suspicious'&&prev==='patrol'){snd.sfx('huh');}
-      else if(g.state==='patrol'&&prev==='suspicious')toast('Guard: "'+SILLY_SEE[(Math.random()*4)|0]+'"',2);}
-    let target=null,speed=1.6,scan=false;
+    if(prev!==g.state){if(g.state==='alert'){stats.spotted++;snd.sfx(g.kind==='dog'?'crow':'alert');toast(g.kind==='dog'?'The hound barks!':g.kind==='elite'?'Elite: "Show yourself."':'Guard: "'+SILLY_ALERT[(Math.random()*4)|0]+'"');shake=Math.max(shake,0.15);
+        const rad=spreadRadius(g.kind);guards.forEach(o=>{if(!o.ko&&o!==g&&o.g.position.distanceTo(g.g.position)<rad){o.susp=Math.max(o.susp,0.7);o.lastSeen.copy(P.pos);o.search=null;}});}
+      else if(g.state==='suspicious'&&prev==='patrol'){snd.sfx('huh');g.search=null;}
+      else if(g.state==='patrol'&&prev==='suspicious'){g.search=null;toast(g.kind==='dog'?'The hound loses the scent.':'Guard: "'+SILLY_SEE[(Math.random()*4)|0]+'"',2);}}
+    let target=null,speed=spec.walk,scan=false;
     if(g.state==='patrol'){const w=g.wps[g.wi];target=tmp.set(w[0],0,w[1]);
       if(g.wait>0){g.wait-=dt;speed=0;scan=true;}else if(Math.hypot(target.x-g.g.position.x,target.z-g.g.position.z)<0.4){g.wi=(g.wi+1)%g.wps.length;g.wait=1.2+Math.random()*1.3;speed=0;scan=true;}}
-    else if(g.state==='suspicious'){target=tmp.copy(g.lastSeen);speed=(g.invT>0||g.susp>0.6)?1.5:0;if(Math.hypot(target.x-g.g.position.x,target.z-g.g.position.z)<0.7){speed=0;scan=true;}}
-    else{target=tmp.copy(g.lost<5?P.pos:g.lastSeen);speed=5.4;anyAlert=true;g.wait=0;}
+    else if(g.state==='suspicious'){
+      const at=Math.hypot(g.lastSeen.x-g.g.position.x,g.lastSeen.z-g.g.position.z);
+      if(at>0.8&&!g.search){target=tmp.copy(g.lastSeen);speed=spec.walk+0.4;}
+      else{if(!g.search)g.search=searchRing(g.lastSeen.x,g.lastSeen.z,g.kind==='dog'?5:4,g.kind==='elite'?4.2:3.2);const p=g.search[0];target=tmp.set(p[0],0,p[1]);speed=spec.walk;
+        if(Math.hypot(target.x-g.g.position.x,target.z-g.g.position.z)<0.7){g.search.shift();speed=0;scan=true;if(!g.search.length)g.search=null;}}}
+    else{target=tmp.copy(g.lost<5?P.pos:g.lastSeen);speed=spec.chase;anyAlert=true;g.wait=0;
+      if(g.kind==='archer'&&g.lost<1.2){const dist=g.g.position.distanceTo(P.pos);if(dist>4.5&&dist<18){speed=0;if(g.shotCd<=0){g.shotCd=2.4;if(canSee(g)>0&&P.inv<=0){hurt(g);toast('An arrow finds you. Break the archer\'s line.',1.4);}else toast('The archer looses a shot into the dark.',1.1);}}else if(dist<=4.5)speed=spec.chase;}}
     const dx=target.x-g.g.position.x,dz=target.z-g.g.position.z,dl=Math.hypot(dx,dz);
     if(scan){if(g.baseDir==null){g.baseDir=g.dir;g.scanT=0;}g.scanT+=dt;g.dir=g.baseDir+Math.sin(g.scanT*1.4)*0.8;}
     else{g.baseDir=null;if(dl>0.05){const want=Math.atan2(dx,dz);let da=((want-g.dir+Math.PI*3)%(Math.PI*2))-Math.PI;g.dir+=THREE.MathUtils.clamp(da,-dt*(g.state==='alert'?8:2.5),dt*(g.state==='alert'?8:2.5));}}
     if(!scan&&dl>(g.state==='alert'?1.0:0.3)&&speed>0){const s=Math.min(speed*dt,dl);const np=g.g.position.clone();np.x+=Math.sin(g.dir)*s;np.z+=Math.cos(g.dir)*s;np.y=g.y;collide(np,0.4,1.8);g.g.position.copy(np);}
     g.g.rotation.y=g.dir;g.body.position.y=Math.abs(Math.sin(performance.now()*0.008))*0.06*(speed>0&&!scan?1:0);
-    if(g.state==='alert'&&d<1.4&&Math.abs(P.pos.y-g.g.position.y)<1.6)hurt(g);
+    if(g.kind==='archer')g.shotCd=Math.max(0,(g.shotCd||0)-dt);
+    if(g.state==='alert'&&d<(g.kind==='dog'?1.15:1.4)&&Math.abs(P.pos.y-g.g.position.y)<1.6)hurt(g);
     g.q.visible=g.state==='suspicious';g.ex.visible=g.state==='alert';
     const col=g.state==='alert'?0xff2a22:g.state==='suspicious'?0xffaa22:0xffe9a0;
     g.cone.material.color.set(col);g.cone.material.opacity=g.state==='patrol'?0.035:0.09;
     g.fan.visible=true;g.fan.material.uniforms.col.value.set(col);g.fan.material.uniforms.op.value=g.state==='patrol'?0.16:g.state==='suspicious'?0.28:0.36;
-    g.fan.scale.setScalar(fanS*(P.pos.y-g.g.position.y>2.5?0.6:1));
+    g.fan.scale.setScalar(fanS*(g.spec.range/RANGE)*(P.pos.y-g.g.position.y>2.5?0.6:1));
     maxS=Math.max(maxS,g.susp);}
   snd.alert=anyAlert?1:0;return maxS;}
 function rankFor(s){const t=s.time,sp=s.spotted,k=s.kills;
