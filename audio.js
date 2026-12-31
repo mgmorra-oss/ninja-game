@@ -14,10 +14,21 @@ const MOTIFS=[
  [[17,2],[16,1],[15,3],[13,1.5],[14,.5],[13,4],[null,3]],
 ];
 const MIX={ // flute, koto, taiko, bell, wind, drone
- explore:[1,.8,.25,.8,.45,.5], hidden:[.7,.5,0,1.2,1,1], tense:[.55,1,.8,.4,.5,.6], alert:[.75,1.1,1.25,.3,.35,.4], title:[1,.8,.2,.9,.5,.5], duel:[.22,.18,0,.15,1.25,.85]};
+ explore:[1.15,.95,.32,.85,.42,.55], hidden:[.95,.72,0,1.05,.7,.8], tense:[.55,1,.8,.4,.5,.6], alert:[.75,1.1,1.25,.3,.35,.4], title:[1.1,.9,.22,.9,.4,.5], duel:[.22,.18,0,.15,1.25,.85]};
 const BPM={explore:60,hidden:52,tense:84,alert:118,title:60,duel:46};
+function savedVol(key, fallback){
+  const n=parseFloat(localStorage.getItem(key));
+  return Number.isFinite(n)?Math.max(0,Math.min(1,n)):fallback;
+}
 export class Sound {
-  constructor(){ this.ctx=null; this.muted=false; this.alert=0; this.mood='explore'; this.vol=0.55; this.step=0; this._mood=null; this.ksCache=new Map(); this.rng=1234; }
+  constructor(){
+    this.ctx=null; this.alert=0; this.mood='title'; this.vol=1; this.step=0; this._mood=null; this.ksCache=new Map(); this.rng=1234;
+    // Only the exact stored flag '1' mutes. Anything else, including a missing or stale value, stays audible.
+    this.muted=localStorage.getItem('ms_mute')==='1';
+    this.musicVol=savedVol('ms_music',0.86);
+    this.sfxVol=savedVol('ms_sfx',0.9);
+    this.level=0;
+  }
   r(){ this.rng=(this.rng*16807)%2147483647; return (this.rng-1)/2147483646; }
   init(ctx){
     if(this.ctx) return;
@@ -25,6 +36,9 @@ export class Sound {
     this.offline=!!ctx;
     const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=3; comp.connect(c.destination);
     this.master=c.createGain(); this.master.gain.value=this.muted?0:this.vol; this.master.connect(comp);
+    this.musicGain=c.createGain(); this.musicGain.gain.value=this.musicVol; this.musicGain.connect(this.master);
+    this.sfxGain=c.createGain(); this.sfxGain.gain.value=this.sfxVol; this.sfxGain.connect(this.master);
+    this.meter=c.createAnalyser(); this.meter.fftSize=2048; this.master.connect(this.meter); this._meter=new Uint8Array(this.meter.fftSize);
     // temple-hall convolution reverb: generated impulse with early reflections + dark exponential tail
     const sr=c.sampleRate,len=Math.floor(sr*4.8),ir=c.createBuffer(2,len,sr);
     for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;
@@ -33,13 +47,40 @@ export class Sound {
     this.rev=c.createConvolver(); this.rev.buffer=ir; this.revG=c.createGain(); this.revG.gain.value=0.55; this.rev.connect(this.revG); this.revG.connect(this.master);
     this.noise=c.createBuffer(1,sr*2,sr); const nd=this.noise.getChannelData(0); for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     // layer buses
-    this.bus={}; ['flute','koto','taiko','bell','wind','drone','sfx'].forEach(k=>{const g=c.createGain();g.gain.value=k==='sfx'?1:0;this.bus[k]=g;g.connect(this.master);const w=c.createGain();w.gain.value=k==='taiko'?0.25:k==='sfx'?0.2:0.65;g.connect(w);w.connect(this.rev);});
+    this.bus={}; ['flute','koto','taiko','bell','wind','drone','sfx'].forEach(k=>{const g=c.createGain();g.gain.value=k==='sfx'?1:0;this.bus[k]=g;g.connect(k==='sfx'?this.sfxGain:this.musicGain);const w=c.createGain();w.gain.value=k==='taiko'?0.25:k==='sfx'?0.2:0.65;g.connect(w);w.connect(this.rev);});
     this.startWind(); this.startDrone(); this.startRain();
     this.next=c.currentTime+0.15; this.fluteT=c.currentTime+1.5; this.motif=0; this.note=0;
     this.applyMood(c.currentTime,true);
     if(!this.offline) this.timer=setInterval(()=>this.schedule(),40);
   }
-  setMuted(m){ this.muted=m; if(this.master) this.master.gain.setTargetAtTime(m?0:this.vol,this.ctx.currentTime,0.05); }
+  setMuted(m){ this.muted=!!m; localStorage.setItem('ms_mute', this.muted?'1':'0'); if(this.master) this.master.gain.setTargetAtTime(this.muted?0:this.vol,this.ctx.currentTime,0.05); }
+  setMusicVol(v){ this.musicVol=Math.max(0,Math.min(1,v)); localStorage.setItem('ms_music', String(this.musicVol)); if(this.musicGain) this.musicGain.gain.setTargetAtTime(this.musicVol,this.ctx.currentTime,0.04); }
+  setSfxVol(v){ this.sfxVol=Math.max(0,Math.min(1,v)); localStorage.setItem('ms_sfx', String(this.sfxVol)); if(this.sfxGain) this.sfxGain.gain.setTargetAtTime(this.sfxVol,this.ctx.currentTime,0.04); }
+  suspended(){ return !this.ctx || this.ctx.state!=='running'; }
+  unlock(){
+    this.init();
+    const c=this.ctx;
+    if(!c) return Promise.resolve('missing');
+    const kick=()=>{
+      if(c.state!=='running') return;
+      const now=c.currentTime;
+      if(this.next<now-0.05) this.next=now+0.04;
+      if(this.fluteT<now-0.05) this.fluteT=now+0.2;
+      this.applyMood(now,true);
+      if(this.master) this.master.gain.setTargetAtTime(this.muted?0:this.vol, now, 0.03);
+    };
+    // A one-sample buffer started inside the gesture helps Safari and Chrome leave the suspended state.
+    try{ const b=c.createBuffer(1,1,c.sampleRate); const s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){}
+    const done=c.state==='running'?Promise.resolve():c.resume();
+    return Promise.resolve(done).then(()=>{ kick(); return c.state; }).catch(()=>c.state);
+  }
+  readLevel(){
+    if(!this.meter||!this.ctx||this.ctx.state!=='running'){ this.level=0; return 0; }
+    this.meter.getByteTimeDomainData(this._meter);
+    let sum=0; for(let i=0;i<this._meter.length;i++){ const v=(this._meter[i]-128)/128; sum+=v*v; }
+    this.level=Math.sqrt(sum/this._meter.length);
+    return this.level;
+  }
   applyMood(t,now){ const m=MIX[this.mood]||MIX.explore; ['flute','koto','taiko','bell','wind','drone'].forEach((k,i)=>{const g=this.bus[k].gain; if(now) g.setValueAtTime(m[i],t); else g.setTargetAtTime(m[i],t,1.4);});
     if(this.droneG) this.droneG.gain.setTargetAtTime(this.mood==='hidden'?0.07:this.mood==='alert'?0.02:0.045,t,2); this._mood=this.mood; }
   // ---- instruments ----
@@ -93,7 +134,7 @@ export class Sound {
     const g=c.createGain(); g.gain.value=0.05; const lfo2=c.createOscillator(),l2=c.createGain(); lfo2.frequency.value=0.11; l2.gain.value=0.03; lfo2.connect(l2); l2.connect(g.gain);
     n.connect(bp); bp.connect(g); g.connect(this.bus.wind); n.start(); lfo.start(); lfo2.start(); }
   startRain(){ const c=this.ctx,n=c.createBufferSource(); n.buffer=this.noise; n.loop=true; const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800;
-    this.rainG=c.createGain(); this.rainG.gain.value=0; n.connect(hp); hp.connect(this.rainG); this.rainG.connect(this.master); n.start(); }
+    this.rainG=c.createGain(); this.rainG.gain.value=0; n.connect(hp); hp.connect(this.rainG); this.rainG.connect(this.musicGain); n.start(); }
   setWeather(kind){ if(!this.rainG||!this.ctx) return; const v=kind==='rain'?0.2:kind==='wind'?0.05:kind==='mist'?0.02:0; this.rainG.gain.setTargetAtTime(v,this.ctx.currentTime,0.7); }
   startDrone(){ const c=this.ctx; this.droneG=c.createGain(); this.droneG.gain.value=0.045; const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900;
     [N(5),N(8),N(10),N(13)*1.0].forEach((f,i)=>{const o=c.createOscillator();o.type=i<2?'sine':'triangle';o.frequency.value=f*(1+(i%2?0.002:-0.0015));const g=c.createGain();g.gain.value=i<2?0.5:0.18;
@@ -107,8 +148,9 @@ export class Sound {
         if(s===0) {this.koto(N(0),t,0.35);this.koto(N(3),t+0.04,0.22);}
         if(s===0&&bar%4===0) this.rin(N(15),t+0.5,0.1); if(s%32===16&&this.r()<0.4) this.rin(N(18),t,0.05);
         if(s%16===0) {this.taiko(t,0.35,55);this.taiko(t+spb*0.7,0.2,55);} }
-      else if(mood==='hidden'){ if(s%8===0&&this.r()<0.6) this.koto(N([5,7,8,10][Math.floor(this.r()*4)]),t,0.18,{bright:0.2});
-        if(s===0&&bar%2===0) this.rin(N(this.r()<0.5?15:17),t,0.09); }
+      else if(mood==='hidden'){ if(s%4===0&&this.r()<0.82) this.koto(N([5,7,8,10][Math.floor(this.r()*4)]),t,0.24,{bright:0.22});
+        if(s===0) this.koto(N(0),t,0.2,{bright:0.15});
+        if(s===0&&bar%2===0) this.rin(N(this.r()<0.5?15:17),t,0.1); }
       else if(mood==='duel'){ if(s===0&&this.r()<0.55) this.koto(N(this.r()<0.5?5:8),t,0.16,{bright:0.15});
         if(s===16&&this.r()<0.35) this.rin(N(15),t,0.04); }
       else if(mood==='tense'){ const pat=[5,6,5,3,5,6,7,6]; this.koto(N(pat[s%8]),t,s%2?0.17:0.26,{bright:0.7});
@@ -120,14 +162,14 @@ export class Sound {
       this.next+=spb; this.step++; }
     // flute line runs on its own clock so phrases breathe across mood changes
     while(this.fluteT<until){ const beat=60/BPM[mood]; const M=MOTIFS[this.motif%MOTIFS.length]; const [idx,b]=M[this.note]; let dur=b*beat*(mood==='alert'?0.8:1);
-      const sparse=mood==='duel'?0.12:mood==='hidden'?0.45:1;
+      const sparse=mood==='duel'?0.12:mood==='hidden'?0.78:1;
       if(idx!=null&&this.r()<sparse){ const shift=mood==='alert'?2:(mood==='hidden'?-5:0); const f=N(idx+shift);
         if(b>=1&&this.r()<0.35) this.grace(N(idx+shift+1),this.fluteT-0.08,0.13);
-        this.shakuhachi(f,this.fluteT,Math.max(0.25,dur-0.05),mood==='alert'?0.13:0.16,{fall:b>=3&&this.r()<0.4,meri:this.r()<0.3?0.89:0.95,slide:b>=2?0.35:0.15});
+        this.shakuhachi(f,this.fluteT,Math.max(0.25,dur-0.05),mood==='alert'?0.14:mood==='hidden'?0.18:0.2,{fall:b>=3&&this.r()<0.4,meri:this.r()<0.3?0.89:0.95,slide:b>=2?0.35:0.15});
       }
       this.fluteT+=dur; this.note++; if(this.note>=M.length){this.note=0;this.motif+=1+(this.r()<0.3?1:0);this.fluteT+=beat*(mood==='hidden'?4:1);} }
   }
-  sfx(name){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime,B=this.bus.sfx;
+  sfx(name){ if(!this.ctx||this.ctx.state!=='running') return; const c=this.ctx,t=c.currentTime,B=this.bus.sfx;
     const tone=(f1,f2,d,type='square',v=0.15)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(B);o.start(t);o.stop(t+d);};
     if(name==='jump') this.noiseHit(t,0.12,0.12,1800,'bandpass');
     if(name==='stepSoft') this.noiseHit(t,0.05,0.08,900,'bandpass');
