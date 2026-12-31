@@ -19,6 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Ship
 #toast{position:absolute;top:22%;width:100%;text-align:center;font-size:24px;font-weight:800;color:#f6ecd6;text-shadow:0 0 3px #000,0 0 14px #000,0 0 26px #0a0d22;transition:opacity .4s}
 #cross{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px;border:2px solid rgba(240,230,210,.6);border-radius:50%;box-shadow:0 0 4px #000}
 #cross.ok{border-color:#ff5a4a;box-shadow:0 0 8px #ff5a4a}
+#bowRet{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:1.5px solid rgba(246,230,198,.85);border-radius:50%;box-shadow:0 0 6px #000;pointer-events:none}
+#bowRet::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:#f6ecd6;border-radius:50%}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(18,16,14,.08),rgba(4,3,6,.78) 78%);text-align:center}
 .screen>*{max-width:640px}
 .card{position:relative;background:radial-gradient(circle at 12% 18%,rgba(30,22,16,.07),transparent 36%),radial-gradient(circle at 88% 80%,rgba(120,40,24,.08),transparent 40%),linear-gradient(rgba(244,234,212,.95),rgba(226,208,174,.95));color:#1b1712;padding:22px 34px;border:1px solid #2a1d14;border-top:6px solid #1a120c;border-bottom:6px solid #1a120c;box-shadow:0 10px 40px rgba(0,0,0,.6);max-width:620px}
@@ -97,7 +99,7 @@ button:hover{background:#d0352a}
  <div id="tl" class="panel"></div>
  <div id="meterbox" class="panel"><span id="mlabel">平静 · Calm</span><div id="meter"><div id="meterfill"></div></div><span id="lightchip">薄明 · Dusk</span><div id="listenbar"><div id="listenfill"></div></div></div>
  <div id="obj" class="panel"></div>
- <div id="toast"></div><div id="cross"></div><div id="wp"></div><div id="wind"></div><div id="prompt" class="hidden"></div>
+ <div id="toast"></div><div id="cross"></div><div id="bowRet" class="hidden"></div><div id="wp"></div><div id="wind"></div><div id="prompt" class="hidden"></div>
  <div id="killfx"><b></b><span></span></div>
  <div id="nmap" class="hidden"><canvas id="nmapc" width="220" height="260"></canvas></div>
 </div>
@@ -118,9 +120,11 @@ button:hover{background:#d0352a}
   <tr><td>Space</td><td>Jump · running jump flips</td></tr>
   <tr><td>Shift / C</td><td>Crouch-sneak</td></tr>
   <tr><td>Z / crouch at wall</td><td>Wall-hug and corner peek</td></tr>
-  <tr><td>Left-click / F</td><td>Takedown, slash, or lift a body</td></tr>
+  <tr><td>Left-click / F</td><td>Takedown, slash, or lift a body. While aiming, hold left-click to draw and release to fire.</td></tr>
   <tr><td>X</td><td>Carry / drop a body</td></tr>
-  <tr><td>Right-click / E</td><td>Grapple to a roof</td></tr>
+  <tr><td>Right-click</td><td>Hold to aim the hankyu</td></tr>
+  <tr><td>E</td><td>Grapple to a roof or rope arrow</td></tr>
+  <tr><td>4</td><td>Cycle arrow: silent, rope, fire, noise</td></tr>
   <tr><td>R</td><td>Block · tap as a blow lands to parry</td></tr>
   <tr><td>V</td><td>Dodge</td></tr>
   <tr><td>1 · 2 · 3 / G</td><td>Select tool · use selected tool</td></tr>
@@ -137,9 +141,9 @@ button:hover{background:#d0352a}
   <tr><td><span class="psg face square">□</span> Square</td><td>Attack, takedown, lift or drop a body</td></tr>
   <tr><td><span class="psg face triangle">△</span> Triangle</td><td>Grapple, or use the tool</td></tr>
   <tr><td><span class="psg">L1</span> / <span class="psg">R1</span></td><td>Cycle tools</td></tr>
-  <tr><td><span class="psg">L2</span></td><td>Lock on · in a fight, hold to block</td></tr>
+  <tr><td><span class="psg">L2</span></td><td>Hold to aim the bow. L1 / R1 then cycle arrows.</td></tr>
   <tr><td><span class="psg">R3</span></td><td>Dodge</td></tr>
-  <tr><td><span class="psg">R2</span></td><td>Use selected tool</td></tr>
+  <tr><td><span class="psg">R2</span></td><td>Use selected tool. While aiming, hold to draw and release to fire.</td></tr>
   <tr><td><span class="psg">L3</span></td><td>Hold to listen</td></tr>
   <tr><td>D-pad</td><td>Menus, quick items, and tool use</td></tr>
   <tr><td><span class="psg">Options</span></td><td>Pause</td></tr>
@@ -149,12 +153,12 @@ button:hover{background:#d0352a}
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label>Music <input class="musicv" type="range" min="0" max="1" step="0.05"> <span class="musicvv"></span></label><label>SFX <input class="sfxv" type="range" min="0" max="1" step="0.05"> <span class="sfxvv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div>
 </div><button id="ctrlClose" type="button">Back</button></div>
 <div id="pause" class="screen hidden"><h1>中断</h1><h3>Paused · The street waits.</h3><div class="card"><table>
- <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
- <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump · ○ crouch · □ attack · △ grapple/tool · L1/R1 tools · L2 lock/block · L3 listen · R3 dodge · R2 use tool · D-pad quick items · Options pause · Touchpad map</td></tr>
+ <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · Right-click aim · hold left-click draw · 4 cycle arrows · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
+ <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump · ○ crouch · □ attack · △ grapple/tool · L1/R1 tools or arrows · L2 aim · L3 listen · R3 dodge · R2 tool or bow draw · D-pad quick items · Options pause · Touchpad map</td></tr>
  <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
  </table>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label>Music <input class="musicv" type="range" min="0" max="1" step="0.05"> <span class="musicvv"></span></label><label>SFX <input class="sfxv" type="range" min="0" max="1" step="0.05"> <span class="sfxvv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Kurosawa mode · 白黒</label></div></div><button id="resumeBtn">再開 · Resume</button><button id="pauseCtrl" type="button">操作 · Controls</button></div>
 <div id="end" class="screen hidden"><h1 id="endTitle">任務完了</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
 <div id="soundHint" class="hidden">Click or press any key for sound</div>
-<script type="module" src="game.js?v=88"></script>
+<script type="module" src="game.js?v=89"></script>
 </body></html>

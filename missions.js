@@ -31,7 +31,7 @@ export const MISSIONS = [
     weather: 'clear',
     start: [0, 0, 6],
     itemPos: [0, null, -103.4],
-    brief: 'Steal back the pickled scroll from the far pagoda and leave by the town gate.',
+    brief: 'A roof archer watches the street. Drop him with the hankyu, or slip past in shadow. A rope arrow can open a high route to the pagoda.',
     cards: [
       { jp: '月下の町', en: 'Moonlit Village', line: 'Lanterns burn along the machiya street. The scroll waits on the pagoda eave.' },
       { jp: '任務', en: 'The work', line: 'Take the scroll. Leave by the torii gate. Do not wake the street.' }
@@ -42,7 +42,7 @@ export const MISSIONS = [
     outro: { jp: '夜はまだ暗い', en: 'The street stays dark', line: 'The scroll is back in your sleeve. The gate closes behind you, and the lanterns never learn your name.' },
     guards: [
       { kind: 'spear', wps: [[-1.5, -14], [1.5, -40]] },
-      { kind: 'archer', wps: [[2, -30], [-2, -62], [2, -62]] },
+      { kind: 'archer', wps: [[-8.2, -28], [-8.2, -36]], roof: true },
       { kind: 'spear', wps: [[0, -55], [0, -90]] },
       { kind: 'elite', wps: [[-10, -97], [10, -97], [10, -118], [-10, -118]] },
       { kind: 'dog', wps: [[3.3, -18], [3.3, -42], [-3.3, -42], [-3.3, -18]] },
