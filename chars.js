@@ -121,6 +121,28 @@ export function loadNinjaModel() {
 
 export function ninjaModelReady() { return !!ninjaPack; }
 
+export function playerRightHand(ninja, out) {
+  const hero = ninja && ninja.userData.hero;
+  if (!hero) return null;
+  const hand = bone(hero.root, 'RightHand');
+  if (!hand) return null;
+  hero.root.updateWorldMatrix(true, true);
+  return hand.getWorldPosition(out || new THREE.Vector3());
+}
+
+export function playerHip(ninja, out) {
+  const hero = ninja && ninja.userData.hero;
+  if (!hero) return null;
+  const hips = bone(hero.root, 'Hips');
+  if (!hips) return null;
+  hero.root.updateWorldMatrix(true, true);
+  const p = hips.getWorldPosition(out || new THREE.Vector3());
+  p.y += 0.04;
+  p.x -= Math.sin(ninja.rotation.y) * 0.08;
+  p.z -= Math.cos(ninja.rotation.y) * 0.08;
+  return p;
+}
+
 function paintBody(root, lift) {
   root.traverse((o) => {
     if (!o.isMesh) return;
@@ -215,6 +237,7 @@ export function updatePlayerNinja(ninja, dt, env) {
   let want = 'idle-a';
   if (ninja.userData.flipT != null && hero.actions.backflip) want = 'backflip';
   else if ((act === 'slash' || act === 'strike') && hero.actions['punch-cross']) want = 'punch-cross';
+  else if ((P.hook || P.ledge || P.mantle || P.roll > 0) && hero.actions['idle-a']) want = 'idle-a';
   else if (!P.ground && hero.actions['jump-2']) want = 'jump-2';
   else if (speed > 4.2) want = 'jog';
   else if (speed > 0.28) want = 'walk';
@@ -244,6 +267,7 @@ export function updatePlayerNinja(ninja, dt, env) {
   const lfore = bone(hero.root, 'LeftLowerArm');
   const rfore = bone(hero.root, 'RightLowerArm');
   const chest = bone(hero.root, 'Chest');
+  if (hero.coil) hero.coil.visible = !(P.hook || P.ledge || P.mantle);
   if (hips && crouch) hips.position.y -= 0.28 * crouch;
   if (lleg && crouch) lleg.rotation.x += 0.85 * crouch;
   if (rleg && crouch) rleg.rotation.x += 0.85 * crouch;
@@ -256,10 +280,72 @@ export function updatePlayerNinja(ninja, dt, env) {
     if (lfore) lfore.rotation.x -= 0.2 * bow.aim;
     if (rfore) rfore.rotation.x -= (0.4 + bow.draw * 0.5) * bow.aim;
   }
-  if (P.grap && rarm) {
+  const phase = P.hook && P.hook.phase;
+  if (phase === 'reach' && rarm) {
+    const u = Math.min(1, (P.hook.t || 0) / 0.34);
+    rarm.rotation.x += 1.15 - u * 0.35;
+    rarm.rotation.z -= 0.72;
+    if (rfore) rfore.rotation.x -= 1.45 - u * 0.25;
+    if (chest) chest.rotation.x += 0.28;
+    if (chest) chest.rotation.y -= 0.22;
+    if (hips) hips.rotation.y -= 0.12;
+  } else if (phase === 'twirl' && rarm) {
+    const spin = P.hook.spin || 0;
+    rarm.rotation.x -= 2.55;
+    rarm.rotation.z -= 0.35 + Math.sin(spin) * 0.42;
+    rarm.rotation.y += Math.cos(spin) * 0.38;
+    if (rfore) rfore.rotation.x -= 0.28 + Math.sin(spin) * 0.18;
+    if (chest) chest.rotation.y += Math.sin(spin) * 0.22;
+    if (hips) hips.rotation.y += Math.sin(spin) * 0.1;
+  } else if ((phase === 'throw' || phase === 'catch' || phase === 'pull') && rarm) {
+    rarm.rotation.x -= 2.45;
+    rarm.rotation.z -= 0.18;
+    if (rfore) rfore.rotation.x -= 0.22;
+    if (chest) chest.rotation.x -= 0.28;
+    if (larm) larm.rotation.x -= 0.55;
+  } else if ((phase === 'swing' || P.ledge) && larm && rarm) {
+    larm.rotation.x -= 2.95;
+    rarm.rotation.x -= 2.95;
+    if (lfore) lfore.rotation.x -= 0.55;
+    if (rfore) rfore.rotation.x -= 0.55;
+    if (chest) chest.rotation.x -= 0.28;
+    if (hips) hips.rotation.x += 0.18;
+    if (lleg) lleg.rotation.x += 0.85;
+    if (rleg) rleg.rotation.x += 0.7;
+    if (lknee) lknee.rotation.x -= 1.2;
+    if (rknee) rknee.rotation.x -= 1.05;
+  } else if ((phase === 'mantle' || P.mantle) && larm && rarm) {
+    const rise = P.mantle ? Math.min(1, P.mantle.t / (P.mantle.dur || 0.52)) : Math.min(1, (P.hook && P.hook.t || 0) / 0.52);
+    const pull = 1 - rise;
+    larm.rotation.x -= 2.35 + pull * 0.55;
+    rarm.rotation.x -= 2.45 + pull * 0.45;
+    larm.rotation.z += 0.18;
+    rarm.rotation.z -= 0.18;
+    if (lfore) lfore.rotation.x -= 0.95 * pull + 0.28;
+    if (rfore) rfore.rotation.x -= 1.0 * pull + 0.24;
+    if (chest) chest.rotation.x += 0.42 * pull - 0.04;
+    if (hips) hips.position.y -= 0.22 * pull;
+    if (lleg) lleg.rotation.x += 1.35 * pull + 0.2;
+    if (rleg) rleg.rotation.x += 0.55 + 0.7 * pull;
+    if (lknee) lknee.rotation.x -= 1.55 * pull + 0.25;
+    if (rknee) rknee.rotation.x -= 0.85 * pull + 0.15;
+  } else if (P.grap && rarm) {
     rarm.rotation.x -= 1.6;
     if (rfore) rfore.rotation.x -= 0.3;
   }
+  if (P.roll > 0 && hero.root) {
+    const k = 1 - P.roll / 0.56;
+    const tuck = Math.sin(Math.min(1, k) * Math.PI);
+    hero.root.rotation.x = tuck * 0.85;
+    if (hips) hips.position.y -= tuck * 0.38;
+    if (lleg) lleg.rotation.x += tuck * 1.05;
+    if (rleg) rleg.rotation.x += tuck * 0.85;
+    if (lknee) lknee.rotation.x -= tuck * 1.45;
+    if (rknee) rknee.rotation.x -= tuck * 1.35;
+    if (larm) larm.rotation.x -= tuck * 0.55;
+    if (rarm) rarm.rotation.x -= tuck * 0.7;
+    if (chest) chest.rotation.x += tuck * 0.28;
+  } else if (hero.root) hero.root.rotation.x = 0;
   return true;
 }
 

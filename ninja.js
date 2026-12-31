@@ -378,7 +378,7 @@ function animate(g, dt, env) {
   const dist = Math.hypot(dx, dz);
   const posSpd = dist / Math.max(dt, 1e-3);
   const velSpd = Math.hypot(P.vx || 0, P.vz || 0);
-  const inst = P.ground && !P.grap ? velSpd : Math.min(posSpd, 9);
+  const inst = P.ground && !P.grap && !P.hook && !P.ledge && !P.mantle ? velSpd : Math.min(posSpd, 9);
   u.prevPos.copy(P.pos);
   u.speed = damp(u.speed, Math.min(inst, 9), 14, dt);
   u.scarfSpd = damp(u.scarfSpd, u.speed, 5.4, dt);
@@ -389,7 +389,7 @@ function animate(g, dt, env) {
   u.prevSpd = spd;
   if (u.startT > 0) u.startT -= dt;
   if (u.stopT > 0) u.stopT -= dt;
-  const crouch = !!P.crouch, air = !P.ground && !P.grap, grap = !!P.grap;
+  const crouch = !!P.crouch, air = !P.ground && !P.grap && !P.hook && !P.ledge && !P.mantle, grap = !!(P.grap || P.hook || P.ledge || P.mantle);
   u.crouchW = damp(u.crouchW, crouch && P.ground && !grap ? 1 : 0, crouch ? 13.5 : 11.2, dt);
   const crouchW = u.crouchW;
   const runW = clamp((spd - 3.2) / 2.8, 0, 1);
@@ -504,7 +504,8 @@ function animate(g, dt, env) {
     torY = lerp(torY, rise * 0.1, airW);
     torZ = lerp(torZ, rise > 0 ? -0.12 : 0.08, airW);
   }
-  if (grap) { torX = -0.18; torY = 0; }
+  if (grap) { torX = P.ledge || (P.hook && (P.hook.phase === 'swing' || P.hook.phase === 'mantle')) ? 0.22 : -0.18; torY = 0; }
+  if (P.roll > 0) { const rk = 1 - P.roll / 0.56; torX = 0.35 + Math.sin(Math.min(1, rk) * Math.PI) * 0.55; }
   if (flipping) { torX = 0.42 + flipTuck * 0.38; torY = 0; }
   if (u.fidget === 1) torZ += Math.sin(u.fidgetAge * 2.6) * 0.14;
   if (u.fidget === 4) torY += 0.32 * Math.sin(clamp(u.fidgetAge / 0.85, 0, 1) * Math.PI);
@@ -539,8 +540,16 @@ function animate(g, dt, env) {
 
   let aLx, aRx, eL, eR, azL, azR, hLy = 0, hRy = 0, hLz = 0.08, hRz = -0.08, hyL = 0.18, hyR = -0.18;
   if (grap) {
-    aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
-    hLy = 0.35; hRy = 0.28;
+    const phs = P.hook && P.hook.phase;
+    if (phs === 'reach') { aLx = -0.35; aRx = 0.85; eL = -0.7; eR = -1.25; azL = -0.12; azR = 0.28; }
+    else if (phs === 'twirl') { aLx = -0.4; aRx = -2.85; eL = -0.8; eR = -0.35; azL = -0.16; azR = 0.55 + Math.sin((P.hook.spin || 0)) * 0.35; }
+    else if (phs === 'throw' || phs === 'catch' || phs === 'pull') { aLx = -0.55; aRx = -2.25; eL = -0.75; eR = -0.28; azL = -0.14; azR = 0.18; }
+    else if (phs === 'mantle' || P.mantle) { aLx = -1.85; aRx = -2.05; eL = -0.7; eR = -0.62; azL = -0.18; azR = 0.16; hLy = 0.95; hRy = 0.42; }
+    else { aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14; hLy = 0.55; hRy = 0.48; }
+  } else if (P.roll > 0) {
+    const tuck = Math.sin((1 - P.roll / 0.56) * Math.PI);
+    aLx = -1.35 - tuck * 0.7; aRx = -1.3 - tuck * 0.7; eL = -1.2 - tuck * 0.5; eR = -1.16 - tuck * 0.5;
+    azL = 0.2; azR = -0.2; hLy = 0.4 + tuck * 0.4; hRy = 0.38 + tuck * 0.4;
   } else {
     const swing = lerp(lerp(0.28, 0.48, walkW), 0.7, runW) * moveW;
     const sArm = Math.sin(ph - 0.38);

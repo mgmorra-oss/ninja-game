@@ -118,7 +118,8 @@ button:hover{background:#d0352a}
  <div><h2>Keyboard &amp; mouse</h2><table>
   <tr><td>WASD</td><td>Move</td></tr>
   <tr><td>Mouse</td><td>Look (click to capture)</td></tr>
-  <tr><td>Space</td><td>Jump · running jump flips</td></tr>
+  <tr><td>Space</td><td>Jump · running jump flips · mantle a ledge or low roof</td></tr>
+  <tr><td>S while hanging</td><td>Drop from a ledge</td></tr>
   <tr><td>Shift / C</td><td>Crouch-sneak</td></tr>
   <tr><td>Z / crouch at wall</td><td>Wall-hug and corner peek</td></tr>
   <tr><td>Left-click / F</td><td>Takedown, slash, or lift a body. While aiming, hold left-click to draw and release to fire.</td></tr>
@@ -137,8 +138,8 @@ button:hover{background:#d0352a}
  <div><h2>DualSense / DualShock</h2><table>
   <tr><td>L-stick</td><td>Move · light tilt sneaks</td></tr>
   <tr><td>R-stick</td><td>Camera</td></tr>
-  <tr><td><span class="psg face cross">✕</span> Cross</td><td>Jump · confirm in menus</td></tr>
-  <tr><td><span class="psg face circle">○</span> Circle</td><td>Crouch / sneak toggle · back in menus</td></tr>
+  <tr><td><span class="psg face cross">✕</span> Cross</td><td>Jump · mantle a ledge · confirm in menus</td></tr>
+  <tr><td><span class="psg face circle">○</span> Circle</td><td>Crouch / sneak toggle · drop from a ledge · back in menus</td></tr>
   <tr><td><span class="psg face square">□</span> Square</td><td>Attack, takedown, lift or drop a body</td></tr>
   <tr><td><span class="psg face triangle">△</span> Triangle</td><td>Grapple, or use the tool</td></tr>
   <tr><td><span class="psg">L1</span> / <span class="psg">R1</span></td><td>Cycle tools</td></tr>
@@ -154,12 +155,12 @@ button:hover{background:#d0352a}
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label>Music <input class="musicv" type="range" min="0" max="1" step="0.05"> <span class="musicvv"></span></label><label>SFX <input class="sfxv" type="range" min="0" max="1" step="0.05"> <span class="sfxvv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div>
 </div><button id="ctrlClose" type="button">Back</button></div>
 <div id="pause" class="screen hidden"><h1>中断</h1><h3>Paused · The street waits.</h3><div class="card"><table>
- <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · Right-click aim · hold left-click draw · 4 cycle arrows · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
- <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump · ○ crouch · □ attack · △ grapple/tool · L1/R1 tools or arrows · L2 aim · L3 listen · R3 dodge · R2 tool or bow draw · D-pad quick items · Options pause · Touchpad map</td></tr>
+ <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · Space mantle or climb · S drop from a ledge · Right-click aim · hold left-click draw · 4 cycle arrows · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
+ <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump, mantle, or climb · ○ crouch or drop from a ledge · □ attack · △ grapple/tool · L1/R1 tools or arrows · L2 aim · L3 listen · R3 dodge · R2 tool or bow draw · D-pad quick items · Options pause · Touchpad map</td></tr>
  <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
  </table>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label>Music <input class="musicv" type="range" min="0" max="1" step="0.05"> <span class="musicvv"></span></label><label>SFX <input class="sfxv" type="range" min="0" max="1" step="0.05"> <span class="sfxvv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Kurosawa mode · 白黒</label></div></div><button id="resumeBtn">再開 · Resume</button><button id="pauseCtrl" type="button">操作 · Controls</button></div>
 <div id="end" class="screen hidden"><h1 id="endTitle">任務完了</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
 <div id="soundHint" class="hidden">Click or press any key for sound</div>
-<script type="module" src="game.js?v=96"></script>
+<script type="module" src="game.js?v=114"></script>
 </body></html>
