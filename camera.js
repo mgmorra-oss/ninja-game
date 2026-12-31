@@ -77,6 +77,67 @@ export function stepArm(rig, dt, want, minArm = 0.7) {
   return rig.arm;
 }
 
+function horizontal(pos, focus) {
+  return Math.hypot(pos.x - focus.x, pos.z - focus.z);
+}
+
+export function clearView(focus, desired, colliders, missionId) {
+  const side = new THREE.Vector3().subVectors(desired, focus);
+  side.y = 0;
+  if (side.lengthSq() < 1e-4) side.set(0, 0, 1);
+  side.normalize();
+  const right = new THREE.Vector3(-side.z, 0, side.x);
+  const cands = [desired.clone()];
+  for (const s of [-1.15, 1.15, -1.9, 1.9, -2.7, 2.7]) {
+    const p = desired.clone().addScaledVector(right, s);
+    p.y += 0.45;
+    cands.push(p);
+  }
+  for (const yaw of [0.7, -0.7, 1.35, -1.35, 2.2, -2.2, Math.PI]) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const p = focus.clone();
+    p.x += (side.x * c + right.x * s) * 2.4;
+    p.z += (side.z * c + right.z * s) * 2.4;
+    p.y = focus.y + 1.15;
+    cands.push(p);
+  }
+  const lifted = desired.clone();
+  lifted.y += 1.15;
+  cands.push(lifted);
+  let best = null;
+  for (let i = 0; i < cands.length; i++) {
+    const cand = cands[i];
+    const sweep = sphereSweep(focus, cand, colliders, missionId, 0.36);
+    const dir = cand.clone().sub(focus);
+    const want = Math.max(0.2, dir.length());
+    dir.multiplyScalar(1 / want);
+    const pos = focus.clone().addScaledVector(dir, sweep.dist);
+    if (insideSolid(pos, colliders, missionId, 0.3)) continue;
+    const flat = horizontal(pos, focus);
+    if (flat < 0.95) continue;
+    const score = sweep.dist + flat * 0.35 - (i === 0 ? 0 : 0.2);
+    if (!best || score > best.score) best = { pos, dist: sweep.dist, want, score };
+  }
+  if (best) return best;
+  const back = focus.clone().addScaledVector(side, 1.45);
+  back.y = focus.y + 0.85;
+  return { pos: back, dist: focus.distanceTo(back), want: focus.distanceTo(back) };
+}
+
+export function keepFramed(pos, focus, yaw, colliders, missionId) {
+  if (horizontal(pos, focus) >= 1.15 && !insideSolid(pos, colliders, missionId, 0.28)) return pos;
+  const tries = [0, 0.8, -0.8, 1.6, -1.6, Math.PI];
+  for (const turn of tries) {
+    const a = yaw + turn;
+    const next = pos.clone();
+    next.x = focus.x - Math.sin(a) * 1.55;
+    next.z = focus.z - Math.cos(a) * 1.55;
+    next.y = Math.max(pos.y, focus.y + 0.55);
+    if (!insideSolid(next, colliders, missionId, 0.28) && sphereSweep(focus, next, colliders, missionId, 0.32).dist > 1.2) return next;
+  }
+  return pos;
+}
+
 export function fadeOccluders(rig, cameraPos, focus, solids, dt) {
   const dir = focus.clone().sub(cameraPos);
   const len = dir.length();
@@ -89,7 +150,8 @@ export function fadeOccluders(rig, cameraPos, focus, solids, dt) {
       const hit = rayBox(cameraPos.x, cameraPos.y, cameraPos.z, dir.x, dir.y, dir.z, {
         minX: box.min.x, maxX: box.max.x, minY: box.min.y, maxY: box.max.y, minZ: box.min.z, maxZ: box.max.z
       }, len - 0.35);
-      if (hit == null || hit < 0.05) continue;
+      const inside = cameraPos.x > box.min.x && cameraPos.x < box.max.x && cameraPos.y > box.min.y && cameraPos.y < box.max.y && cameraPos.z > box.min.z && cameraPos.z < box.max.z;
+      if (!inside && (hit == null || hit < 0.05)) continue;
       seen.add(mesh);
       let state = rig.fade.get(mesh);
       if (!state) {
