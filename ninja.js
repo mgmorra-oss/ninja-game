@@ -195,11 +195,35 @@ export function createNinja(ctx) {
   }
   const legL = makeLeg(-1), legR = makeLeg(1); hip.add(legL, legR);
   const hakama = [];
+  const hakamaM = rimify(T(0x2a3c5c), NRIM, 2.16);
+  const hakamaPleat = rimify(T(0x1a2740), NRIM, 2.28);
+  function taperCloth(wTop, wBot, h, dTop, dBot) {
+    const geo = new THREE.BoxGeometry(1, h, 1, 1, 5, 1);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = clamp((h * 0.5 - pos.getY(i)) / h, 0, 1);
+      pos.setX(i, pos.getX(i) * lerp(wTop, wBot, t));
+      pos.setZ(i, pos.getZ(i) * lerp(dTop, dBot, t));
+    }
+    pos.needsUpdate = true; geo.computeVertexNormals();
+    return geo;
+  }
   [-1, 1].forEach(s => {
-    const h = new THREE.Group(); h.position.set(s * 0.168, 0.02, 0.01);
-    const clothH = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.48, 4, 8), dark);
-    clothH.position.y = -0.27; clothH.scale.set(1.02, 1, 1.42); h.add(clothH); hip.add(h); hakama.push(h);
+    const h = new THREE.Group(); h.position.set(s * 0.092, 0.046, 0.012);
+    const clothH = new THREE.Mesh(taperCloth(0.128, 0.168, 0.4, 0.078, 0.108), hakamaM);
+    clothH.position.set(s * 0.012, -0.2, 0.01); h.add(clothH);
+    for (let p = 0; p < 3; p++) {
+      const fold = new THREE.Mesh(taperCloth(0.018, 0.024, 0.36, 0.07, 0.096), hakamaPleat);
+      fold.position.set(s * (0.028 + p * 0.028), -0.2, 0.012); h.add(fold);
+    }
+    hip.add(h); hakama.push(h);
   });
+  const hakamaFront = new THREE.Mesh(taperCloth(0.2, 0.26, 0.3, 0.028, 0.04), hakamaM);
+  hakamaFront.position.set(0, -0.12, 0.158); hip.add(hakamaFront);
+  const hakamaBack = new THREE.Mesh(taperCloth(0.19, 0.24, 0.28, 0.026, 0.038), hakamaPleat);
+  hakamaBack.position.set(0, -0.11, -0.142); hip.add(hakamaBack);
+  const koshiita = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.028), hakamaPleat);
+  koshiita.position.set(0, 0.02, -0.168); hip.add(koshiita);
 
   const neck = new THREE.Group(); neck.position.y = 0.45; torso.add(neck);
   const head = new THREE.Group(); head.position.y = 0.16; neck.add(head);
@@ -296,7 +320,7 @@ export function createNinja(ctx) {
     elL: armL.userData.j, elR: armR.userData.j, knL: legL.userData.j, knR: legR.userData.j,
     ankL: legL.userData.ankle, ankR: legR.userData.ankle, handL: armL.userData.hand, handR: armR.userData.hand,
     finL: armL.userData.fingers, finR: armR.userData.fingers, thL: armL.userData.thumb, thR: armR.userData.thumb,
-    sashTails, bandTails, hems, hakama, sword, eyes, L1, L2,
+    sashTails, bandTails, hems, hakama, hakamaFront, hakamaBack, sword, eyes, L1, L2,
     springs: {}, phase: 0, idleT: 0, fidget: 0, fidgetT: 1.6, lookYaw: 0, lookPitch: 0, takeT: 0,
     plantL: new THREE.Vector3(), plantR: new THREE.Vector3(), swingL: 0, swingR: 0,
     planted: false, landT: 0, wasGround: true, airT: 0, lastStep: -1, blink: 0, blinkT: 1.8,
@@ -413,8 +437,8 @@ function animate(g, dt, env) {
   u.chestS = damp(u.chestS, 1 + breath * 1.6, 8, dt);
   u.body.scale.set(1.08 * u.chestS, 1.02, 0.7 * (2 - u.chestS));
 
-  let hipY = lerp(lerp(0.762, 0.722, runW), 0.552, crouchW);
-  hipY = lerp(hipY, 0.778, idleW);
+  let hipY = lerp(lerp(0.768, 0.718, runW), 0.528, crouchW);
+  hipY = lerp(hipY, 0.786, idleW);
   hipY += breath;
   hipY -= landK * 0.26;
   if (crouchW > 0.2 && P.ground) hipY += Math.sin(t * 1.35) * 0.008 * crouchW * (1 - moveW);
@@ -431,8 +455,8 @@ function animate(g, dt, env) {
   u.squash = damp(u.squash, squash, 14, dt);
   g.scale.set(1 / Math.sqrt(u.squash), u.squash, 1 / Math.sqrt(u.squash));
 
-  let torX = lerp(lerp(0.05, 0.11, walkW) + runW * 0.36, 0.38, crouchW);
-  torX = lerp(torX, 0.04, idleW);
+  let torX = lerp(lerp(0.05, 0.1, walkW) + runW * 0.28, 0.46, crouchW);
+  torX = lerp(torX, 0.02, idleW);
   torX += stopK * 0.22;
   torX += startK * 0.2;
   torX += landK * 0.22;
@@ -487,11 +511,11 @@ function animate(g, dt, env) {
     aLx = -2.7; aRx = -3.05; eL = -0.18; eR = -0.06; azL = -0.2; azR = 0.14;
     hLy = 0.35; hRy = 0.28;
   } else {
-    const swing = lerp(lerp(0.28, 0.46, walkW), 0.62, runW) * moveW;
+    const swing = lerp(lerp(0.28, 0.48, walkW), 0.7, runW) * moveW;
     const sArm = Math.sin(ph - 0.38);
-    aLx = -0.14 - sArm * swing - runW * 0.06; aRx = -0.12 + sArm * swing - runW * 0.05;
-    eL = lerp(-0.92, -1.12, walkW) - Math.max(0, -sArm) * lerp(0.14, 0.32, runW) * moveW - runW * 0.28 + Math.max(0, sArm) * runW * 0.22;
-    eR = lerp(-0.92, -1.12, walkW) - Math.max(0, sArm) * lerp(0.14, 0.32, runW) * moveW - runW * 0.28 + Math.max(0, -sArm) * runW * 0.22;
+    aLx = -0.16 - sArm * swing - runW * 0.08; aRx = -0.14 + sArm * swing - runW * 0.06;
+    eL = lerp(-0.92, -1.12, walkW) - Math.max(0, -sArm) * lerp(0.14, 0.36, runW) * moveW - runW * 0.22 + Math.max(0, sArm) * runW * 0.26;
+    eR = lerp(-0.92, -1.12, walkW) - Math.max(0, sArm) * lerp(0.14, 0.36, runW) * moveW - runW * 0.22 + Math.max(0, -sArm) * runW * 0.26;
     azL = -0.12 - runW * 0.05; azR = 0.12 + runW * 0.05;
     hyL = 0.16; hyR = -0.16; hLy = 0.14 - sArm * 0.18 * moveW; hRy = 0.12 + sArm * 0.18 * moveW;
     if (idleW > 0.001) {
@@ -513,12 +537,12 @@ function animate(g, dt, env) {
       hLz = lerp(hLz, ihLz, idleW); hRz = lerp(hRz, ihRz, idleW);
     }
     if (crouchW > 0.001) {
-      const cLx = -0.28 - s * 0.06 * moveW, cRx = -0.34 + s * 0.05 * moveW;
+      const cLx = -0.42 - s * 0.05 * moveW, cRx = -0.5 + s * 0.04 * moveW;
       aLx = lerp(aLx, cLx, crouchW); aRx = lerp(aRx, cRx, crouchW);
-      eL = lerp(eL, -1.72, crouchW); eR = lerp(eR, -1.82, crouchW);
-      azL = lerp(azL, 0.18, crouchW); azR = lerp(azR, -0.22, crouchW);
-      hLy = lerp(hLy, 0.18, crouchW); hRy = lerp(hRy, 0.22, crouchW);
-      hyL = lerp(hyL, 0.08, crouchW); hyR = lerp(hyR, -0.12, crouchW);
+      eL = lerp(eL, -1.58, crouchW); eR = lerp(eR, -1.66, crouchW);
+      azL = lerp(azL, 0.22, crouchW); azR = lerp(azR, -0.26, crouchW);
+      hLy = lerp(hLy, 0.12, crouchW); hRy = lerp(hRy, 0.16, crouchW);
+      hyL = lerp(hyL, 0.1, crouchW); hyR = lerp(hyR, -0.14, crouchW);
     }
     if (airW > 0.001) {
       const up = Math.max(0, rise), dn = Math.max(0, -rise);
@@ -637,11 +661,11 @@ function animate(g, dt, env) {
         rest.copy(hipW);
         rest.addScaledVector(right, side * lerp(0.11, 0.135, dn));
         if (side < 0) {
-          rest.addScaledVector(fwd, lerp(lerp(-0.14, -0.24, up), 0.02, dn) - hang * 0.02);
-          rest.y -= lerp(lerp(0.52, 0.42, up), 0.7, dn) + hang * 0.02;
+          rest.addScaledVector(fwd, lerp(lerp(-0.02, -0.08, up), 0.06, dn) - hang * 0.01);
+          rest.y -= lerp(lerp(0.28, 0.16, up), 0.58, dn) + hang * 0.02;
         } else {
-          rest.addScaledVector(fwd, lerp(lerp(0.14, 0.22, up), 0.18, dn) + hang * 0.02);
-          rest.y -= lerp(lerp(0.36, 0.28, up), 0.68, dn) + hang * 0.04;
+          rest.addScaledVector(fwd, lerp(lerp(0.12, 0.16, up), 0.18, dn) + hang * 0.02);
+          rest.y -= lerp(lerp(0.24, 0.14, up), 0.54, dn) + hang * 0.03;
         }
       }
       return rest;
@@ -723,6 +747,10 @@ function animate(g, dt, env) {
     const poleFwd = lerp(lerp(0.7, 0.78, walkW), 0.92, runW);
     const poleL = hipW.clone().addScaledVector(fwd, lerp(poleFwd, 0.62, crouchW)).addScaledVector(right, lerp(-0.22, -0.28, crouchW)); poleL.y += lerp(lerp(0.02, 0.1, runW), -0.04, crouchW);
     const poleR = hipW.clone().addScaledVector(fwd, lerp(poleFwd, 0.62, crouchW)).addScaledVector(right, lerp(0.22, 0.28, crouchW)); poleR.y += lerp(lerp(0.02, 0.1, runW), -0.04, crouchW);
+    if (airW > 0.001) {
+      poleL.y += 0.28 * airW; poleR.y += 0.28 * airW;
+      poleL.addScaledVector(fwd, 0.2 * airW); poleR.addScaledVector(fwd, 0.2 * airW);
+    }
     twoBoneIK(u.legL, u.knL, tL, u.L1, u.L2, poleL);
     twoBoneIK(u.legR, u.knR, tR, u.L1, u.L2, poleR);
     const ankleWant = (side, phaseOff, swingFlag) => {
@@ -739,10 +767,24 @@ function animate(g, dt, env) {
       const swingToe = lerp(-0.16, 0.1, smooth(uSw)) * lerp(0.75, 1.15, runW);
       return swingFlag > 0.5 ? swingToe : 0.04;
     };
-    u.ankL.rotation.x = spr(u.springs, 'ankL', lerp(ankleWant(-1, 0, u.swingL), rise > 0 ? -0.42 : -0.18, airW), dt, 14);
-    u.ankR.rotation.x = spr(u.springs, 'ankR', lerp(ankleWant(1, 1, u.swingR), rise > 0 ? -0.5 : -0.22, airW), dt, 14);
-    u.ankL.rotation.y = spr(u.springs, 'ankLy', lerp(-0.12, -0.06, crouchW), dt, 10);
-    u.ankR.rotation.y = spr(u.springs, 'ankRy', lerp(0.12, 0.06, crouchW), dt, 10);
+    const plantAnkle = (ankle, pitch, yawOff) => {
+      ankle.parent.updateMatrixWorld(true);
+      const parentQ = new THREE.Quaternion();
+      ankle.parent.getWorldQuaternion(parentQ);
+      const worldQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, g.rotation.y + yawOff, 0, 'YXZ'));
+      ankle.quaternion.copy(parentQ.invert().multiply(worldQ));
+    };
+    const pitchL = lerp(ankleWant(-1, 0, u.swingL), rise > 0 ? -0.42 : -0.18, airW);
+    const pitchR = lerp(ankleWant(1, 1, u.swingR), rise > 0 ? -0.5 : -0.22, airW);
+    if (P.ground && airW < 0.35) {
+      plantAnkle(u.ankL, pitchL, lerp(-0.1, -0.05, crouchW));
+      plantAnkle(u.ankR, pitchR, lerp(0.1, 0.05, crouchW));
+    } else {
+      u.ankL.rotation.x = spr(u.springs, 'ankL', pitchL, dt, 14);
+      u.ankR.rotation.x = spr(u.springs, 'ankR', pitchR, dt, 14);
+      u.ankL.rotation.y = spr(u.springs, 'ankLy', lerp(-0.12, -0.06, crouchW), dt, 10);
+      u.ankR.rotation.y = spr(u.springs, 'ankRy', lerp(0.12, 0.06, crouchW), dt, 10);
+    }
   }
 
   const st = Math.floor(ph / Math.PI);
@@ -780,9 +822,14 @@ function animate(g, dt, env) {
     hem.rotation.z = spr(u.springs, 'hmZ' + i, (i ? 0.08 : -0.08) + u.turn * 0.2, dt, 9, 0.7);
   });
   u.hakama.forEach((h, i) => {
-    h.rotation.x = spr(u.springs, 'hkX' + i, 0.08 + spd * 0.05 + Math.sin(t * 4.4 + i) * 0.05 + s * 0.12 * moveW * (i ? -1 : 1), dt, 8.4, 0.62);
-    h.rotation.z = spr(u.springs, 'hkZ' + i, (i ? 0.1 : -0.1) + u.turn * 0.22, dt, 8.4, 0.62);
+    const leg = i ? u.legR : u.legL;
+    const eul = new THREE.Euler().setFromQuaternion(leg.quaternion, 'XYZ');
+    const follow = flipping ? 0.72 : lerp(0.38, 0.58, airW);
+    h.rotation.x = spr(u.springs, 'hkX' + i, eul.x * follow + 0.06 + spd * 0.03 + Math.sin(t * 4.4 + i) * 0.04, dt, 9.2, 0.64);
+    h.rotation.z = spr(u.springs, 'hkZ' + i, eul.z * 0.35 + (i ? 0.06 : -0.06) + u.turn * 0.18, dt, 8.8, 0.66);
   });
+  u.hakamaFront.rotation.x = spr(u.springs, 'hkF', 0.08 + spd * 0.04 + airW * 0.18 + crouchW * 0.12, dt, 8.2, 0.68);
+  u.hakamaBack.rotation.x = spr(u.springs, 'hkB', -0.06 - spd * 0.05 - airW * 0.12, dt, 8.2, 0.68);
 
   const arr = u.scarf.geometry.attributes.position.array, b = u.scarf.userData.base;
   const sv = u.scarfVel, SL = u.scarf.userData.len || 0.74;
