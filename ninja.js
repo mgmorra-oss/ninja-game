@@ -585,6 +585,13 @@ function animate(g, dt, env) {
   azL -= landK * 0.22; azR += landK * 0.22;
 
   let tw = torY;
+  const bow = env.bow;
+  if (bow && bow.aim > 0.05) {
+    const draw = bow.draw || 0;
+    aLx = -1.35 - draw * 0.15; eL = -0.15; azL = 0.55;
+    aRx = -1.55 - draw * 0.85; eR = -0.35 - draw * 0.4; azR = -0.25;
+    tw = -0.35 - draw * 0.2; torX = 0.08;
+  }
   if (u.act) {
     u.actT += dt; const k = u.actT / u.actDur;
     if (k >= 1) u.act = null;
