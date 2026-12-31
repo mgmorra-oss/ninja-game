@@ -7,7 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sound } from './audio.js?v=88';
-import { createNinja } from './ninja.js?v=72';
+import { createNinja } from './ninja.js?v=94';
 import { createPad, PS, glyph } from './pad.js?v=82';
 import { lightAt, noiseOf, hearRange, inGrass, wallNear, cornerPeek, visMul, kiFrom, hideSpot } from './stealth.js?v=83';
 import { kindOf, searchRing, spreadRadius } from './ai.js?v=72';
@@ -17,6 +17,8 @@ import { MISSIONS, missionById, rankForMission } from './missions.js?v=91';
 import { ARROWS, arrowById, drawPower } from './bow.js?v=1';
 import { createCameraRig, sphereSweep, insideSolid, stepArm, fadeOccluders, clearView, keepFramed } from './camera.js?v=3';
 import { diffOf, layoutOf, cutRoofGaps, restoreRoofs, routeRank } from './challenge.js?v=1';
+import { dressGuard, dressNinja, clothMaps } from './models.js?v=2';
+import { loadSamurai, mountSamurai, unmountSamurai, updateSamurai, samuraiReady, loadNinjaModel, mountPlayerNinja, updatePlayerNinja, ninjaModelReady } from './chars.js?v=5';
 import { loadProgress, saveProgress, recordClear } from './progress.js?v=74';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
@@ -358,9 +360,13 @@ function limb2(r1,l1,r2,l2,m1,m2){const root=new THREE.Group();const a=new THREE
   const j=new THREE.Group();j.position.y=-l1;root.add(j);const b=new THREE.Mesh(new THREE.CapsuleGeometry(r2,l2,6,16),m2||m1);b.position.y=-l2/2-r2*0.2;j.add(b);root.userData.j=j;root.userData.up=a;root.userData.lo=b;return root;}
 const ninjaSys=createNinja({T,rimify,inkHull,RAMP,RAMP2,skinM});
 const ninja=ninjaSys.group;scene.add(ninja);
+const clothTex=clothMaps();
+dressNinja(ninja,{rope:T(0xc9b48a),steel:T(0x8a9098),pouch:rimify(T(0x2a2430),NRIM),pouchDark:T(0x1a1620),wrap:rimify(T(0x5c6e92),NRIM),cloth:rimify(T(0x3d5278),NRIM)},inkHull);
+ninja.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshToonMaterial&&o.material.color&&o.material.color.getHex()!==0xf0c8a0){o.material.bumpMap=clothTex.weave;o.material.bumpScale=0.28;}});
 const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xddccaa}));rope.visible=false;scene.add(rope);
 let nSpeed=0,nTurn=0;
-function animateNinja(dt){ninjaSys.animate(dt,{P,yaw,pitch,turn:nTurn,t:performance.now()*0.001,stepFx,bow:{aim:bowAim,draw:bowDraw}});nSpeed=ninja.userData.speed;}
+function animateNinja(dt){ninjaSys.animate(dt,{P,yaw,pitch,turn:nTurn,t:performance.now()*0.001,stepFx,bow:{aim:bowAim,draw:bowDraw}});nSpeed=ninja.userData.speed;if(ninjaModelReady()){mountPlayerNinja(ninja);updatePlayerNinja(ninja,dt,{P,bow:{aim:bowAim,draw:bowDraw}});}}
+loadNinjaModel().then(()=>{if(ninjaModelReady())mountPlayerNinja(ninja);});
 
 // ---------- guards ----------
 function sprite(txt,col){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='bold 54px Arial';x.textAlign='center';x.fillStyle=col;x.strokeStyle='#000';x.lineWidth=5;x.strokeText(txt,32,52);x.fillText(txt,32,52);
@@ -413,13 +419,18 @@ const guards=guardDefs.map((def,i)=>{const wps=def.wps,kind=def.kind,spec=kindOf
   const hp=guardHp(kind);
   return {g,body,cone,q,ex,zz,fan,headG,lamp,robe,torso,hat,spear,bow:null,wait:0,invT:0,baseDir:null,wps,wi:1,state:'patrol',susp:0,lost:0,ko:false,dir:0,lastSeen:new THREE.Vector3(),y,hitCd:0,id:i,kind,spec,search:null,shotCd:0,hp,maxHp:hp,wind:0,atkCd:0.4,stun:0,limbs:{legL,legR,armL,armR},ph:i,prev:new THREE.Vector3(wps[0][0],y,wps[0][1])};});
 function ensureDog(g){if(g.g.userData.dog)return g.g.userData.dog;const dog=new THREE.Group();const fur=rimify(T(0x7a5538),GRIM),dark=T(0x2a1c16);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.26,0.62,6,10),fur);torso.rotation.z=Math.PI/2;torso.position.y=0.48;const chest=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),fur);chest.position.set(0,0.5,0.28);const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),fur);head.position.set(0,0.62,0.5);const snout=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.24,6),dark);snout.rotation.x=Math.PI/2;snout.position.set(0,0.56,0.7);const earL=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.2,5),dark),earR=earL.clone();earL.position.set(-0.12,0.8,0.46);earR.position.set(0.12,0.8,0.46);const tail=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.38,5),fur);tail.position.set(0,0.62,-0.48);tail.rotation.x=-0.9;const collar=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,6,12),T(0xb3261e));collar.rotation.x=Math.PI/2;collar.position.set(0,0.58,0.38);dog.add(torso,chest,head,snout,earL,earR,tail,collar);for(const [x,z] of [[-0.14,0.26],[0.14,0.26],[-0.14,-0.22],[0.14,-0.22]]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.055,0.38,6),fur);leg.position.set(x,0.19,z);dog.add(leg);}dog.scale.setScalar(1.55);dog.traverse(o=>{if(o.isMesh)o.castShadow=true;});inkHull(dog);g.g.add(dog);g.g.userData.dog=dog;return dog;}
+const guardMats={plate:rimify(T(0x3a342c),GRIM),dark:rimify(T(0x1c1a22),GRIM),skin:skinM,hair:T(0x1a1412),eye:new THREE.MeshBasicMaterial({color:0x111111}),lip:T(0x6a3030),white:new THREE.MeshBasicMaterial({color:0xe8e0d2}),glint:new THREE.MeshBasicMaterial({color:0xfff6e0}),wood:T(0x6a4424),sash:T(0xe8d8b0),gold:T(0xc9a24a),wrap:T(0xd8c8a0),collar:T(0xf0e6cc),robe:rimify(T(0x3a5d9a),GRIM),hakama:rimify(T(0x243044),GRIM),pleat:T(0x1a2434),elite:rimify(T(0x6a2430),GRIM),eliteDark:rimify(T(0x3a1820),GRIM),archer:rimify(T(0x3d5a3a),GRIM)};
 function restyleGuard(g,kind){g.kind=kind;g.spec=kindOf(kind);g.maxHp=guardHp(kind);g.hp=g.maxHp;const dog=kind==='dog';g.body.visible=!dog;if(dog)ensureDog(g).visible=true;else if(g.g.userData.dog)g.g.userData.dog.visible=false;
   if(!dog){const col=kind==='boss'?0x4a2030:kind==='elite'?0x6a2430:kind==='archer'?g.spec.color:0x3a5d9a;g.robe.material=rimify(T(col),GRIM);g.torso.material=rimify(T(kind==='elite'||kind==='boss'?0x3a1820:0x24375e),GRIM);g.hat.scale.set(kind==='boss'?1.28:kind==='elite'?1.15:1,kind==='boss'?1.5:kind==='elite'?1.35:1,kind==='boss'?1.28:kind==='elite'?1.15:1);g.hat.material=rimify(T(kind==='elite'||kind==='boss'?0x2a2428:0xd9b56a),GRIM);g.spear.visible=kind!=='archer';
     if(kind==='archer'&&!g.bow){g.bow=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.025,6,14,Math.PI),T(0x6a4424));g.bow.rotation.y=Math.PI/2;g.bow.position.set(0,-0.45,0.1);g.limbs.armL.add(g.bow);}
-    if(g.bow)g.bow.visible=kind==='archer';}}
+    if(g.bow)g.bow.visible=kind==='archer';
+    dressGuard(g,kind,guardMats,inkHull);if(g.robe&&g.robe.material){g.robe.material.bumpMap=clothTex.weave;g.robe.material.bumpScale=0.35;}
+    if(kind!=='dog'&&samuraiReady())mountSamurai(g,kind);else unmountSamurai(g);}}
+loadSamurai().then(()=>{if(samuraiReady())guards.forEach(g=>{if(g.kind!=='dog')mountSamurai(g,g.kind);});});
 guards.forEach(g=>restyleGuard(g,g.kind));
 function animateGuards(dt){for(const g of guards){const v=g.prev.distanceTo(g.g.position)/Math.max(dt,1e-3);g.prev.copy(g.g.position);
   if(g.kind==='dog'&&g.g.userData.dog){const dog=g.g.userData.dog;if(g.ko){dog.rotation.z=Math.min((dog.rotation.z||0)+dt*6,Math.PI/2);dog.position.y=0.18;}else{dog.rotation.z=0;dog.position.y=Math.abs(Math.sin(performance.now()*0.012+g.id))*0.05*(v>0.3?1:0);}continue;}
+  if(g.rig&&g.rig.root.visible){updateSamurai(g,dt,v);if(g.ko)continue;}
   if(g.ko)continue;
   const a=Math.min(1,v/2.5);g.ph+=dt*v*2.6;const s=Math.sin(g.ph);const L=g.limbs;
   const kb=1-Math.exp(-dt*10),t=performance.now()*0.001;g.sm=(g.sm||0)+(a-(g.sm||0))*kb;const b=g.sm;
@@ -747,7 +758,7 @@ function render(){uTime.value=performance.now()*0.001;camera.updateMatrixWorld()
 // ---------- state ----------
 const keys={};let yaw=Math.PI,pitch=0.25;
 const P={pos:new THREE.Vector3(),vy:0,ground:true,crouch:false,grap:null,hp:3,inv:0,face:Math.PI,hug:null,peek:0,carry:null,noise:0,light:0.5,landT:0,wasGround:true,block:false,blockAt:0,dodge:0,combo:0,comboT:0};
-let mode='title',stats,hasScroll=false,toastT=0,cine=null,chainT=0,chainN=0,listenT=0,listenLeft=3.4,killFxT=0,duelT=0,duelDone=false,mapOn=false,stickCrouch=false,standoffT=0;
+let mode='title',stats,hasScroll=false,toastT=0,cine=null,chainT=0,chainN=0,listenT=0,listenLeft=3.4,killFxT=0,duelT=0,duelDone=false,mapOn=false,stickCrouch=false,standoffT=0,photoCam=null;
 function reset(){const st=mission.start||[0,0,6];P.pos.set(st[0],st[1],st[2]);P.vy=0;P.vx=0;P.vz=0;P.hp=3;P.grap=null;P.hug=null;P.peek=0;P.carry=null;P.noise=0;P.light=0.5;P.landT=0;P.wasGround=true;P.crouch=false;yaw=Math.PI;hasScroll=false;scroll.visible=true;scrollLight.visible=true;exitRing.visible=false;ninjaSys.reset();
   stats={kills:0,spotted:0,time:0,pebbles:0};P.hp=difficulty.hp;P.grace=difficulty.grace;hasKey=false;yardOpen=false;alertHold=0;if(keyMesh)keyMesh.visible=true;colliders.forEach(c=>{if(c.door)c.top=c.bot+3.2;});P.block=false;P.blockAt=0;P.dodge=0;P.combo=0;P.comboT=0;cine=null;chainT=0;chainN=0;listenT=0;listenLeft=3.4;killFxT=0;duelT=0;duelDone=false;mapOn=false;stickCrouch=false;standoffT=0;$('hud')?.classList.remove('listen');$('killfx')?.classList.remove('on');$('nmap')?.classList.add('hidden');toolIx=0;ammo=ammoFor(loadPick);bowAmmo=8;arrowIx=0;aiming=false;drawing=false;mouseAim=false;mouseDraw=false;bowHeld=0;bowDraw=0;arrows.splice(0).forEach(a=>scene.remove(a.m));ropeHooks.length=0;drops.splice(0).forEach(d=>{if(d.m)scene.remove(d.m);});smokes.splice(0).forEach(s=>{if(s.m)scene.remove(s.m);});blades.splice(0).forEach(s=>scene.remove(s.m));pebLeft=ammo.pebble??5;pebbles.forEach(p=>scene.remove(p.m));pebbles.length=0;hitStop=0;shake=0;guards.forEach(g=>{g.ko=false;g.hidden=false;g.carried=false;g.state='patrol';g.susp=0;g.wi=1;g.hp=g.maxHp;g.wind=0;g.atkCd=0.4;g.stun=0;g.body.rotation.set(0,0,0);g.body.position.y=0;g.body.visible=g.kind!=='dog';g.cone.visible=true;g.fan.visible=true;g.zz.visible=false;g.wait=0;g.invT=0;g.baseDir=null;g.lost=0;g.search=null;g.shotCd=1.2;g.g.visible=true;g.g.traverse(o=>{if(o.isMesh)o.visible=true;});if(g.kind==='dog'){g.body.visible=false;if(g.g.userData.dog){g.g.userData.dog.rotation.z=0;g.g.userData.dog.position.y=0;}}g.g.position.set(g.wps[0][0],g.y,g.wps[0][1]);g.dir=Math.atan2(g.wps[1][0]-g.wps[0][0],g.wps[1][1]-g.wps[0][1]);g.g.rotation.y=g.dir;g.prev.copy(g.g.position);});}
 const scrV=new THREE.Vector3();
@@ -1211,8 +1222,9 @@ let lt=0;function frame(){requestAnimationFrame(frame);const rawDt=clock.getDelt
   if(mode==='title'||mode==='loadout'||mode==='story')snd.mood='title';
   syncSoundHint();
   if(mode==='play'){update(dt);updatePebbles(dt);updateTools(dt);updateBow(dt);}else if(mode==='title'||mode==='loadout'||mode==='story')titleCam(rawDt);else if(mode==='outro')updateOutro(Math.min(rawDt,0.1));
+  if(photoCam){camera.position.copy(photoCam.p);camera.lookAt(photoCam.l);}
   updateCrows(dt,performance.now()*0.001);
   updateKoi(performance.now()*0.001);updateDust(dt);adapt(rawDt);
   render();}
 reset();frame();
-window.__game={camera,ninja,get camFrac(){return camFrac},get ninjaA(){return ninjaA},setAuto,get look(){return lookPBR},crows,renderer,scene,grass,bloom,inkPass,moon,set lt(v){lt=v;titleSnap=true},get fps(){return fpsShow},get pr(){return dynPR.toFixed(2)+' lvl'+autoLvl},MERGE_STATS,get quality(){return quality},start,pause,P,guards,get stats(){return stats},get mode(){return mode},sim(sec){const n=Math.ceil(sec/0.05);for(let i=0;i<n;i++){pollPad(0.05);if(mode==='play'){update(0.05);updatePebbles(0.05);updateTools(0.05);}else if(mode==='outro')updateOutro(0.05);updateDust(0.05);}},tdTarget,throwPebble,attack,slash,toggleCarry,interact,doDodge,startBlock,incoming,useTool,openLoadout,openStory,applyMission,get pebLeft(){return pebLeft},get ammo(){return ammo},get loadPick(){return loadPick},set loadPick(v){loadPick=clampLoadout(v);},get toolIx(){return toolIx},set toolIx(v){toolIx=v;},get mission(){return mission},setMission(i){missionIx=i;mission=MISSIONS[i]||MISSIONS[0];applyMission();},get camDist(){return camDist},setQ(q){quality=q;applyQuality();},gradePass,set yaw(v){yaw=v},set pitch(v){pitch=v},finish,pad,get light(){return P.light},get noise(){return P.noise},get lockOn(){return lockOn},get chainT(){return chainT},get cine(){return cine},progress,snd,get hasKey(){return hasKey},get yardOpen(){return yardOpen},get difficulty(){return difficulty.id},setDifficulty,get routeTime(){return routeTime}};
+window.__game={setPhoto(p,l){photoCam=p?{p:new THREE.Vector3(...p),l:new THREE.Vector3(...l)}:null;},camera,ninja,get camFrac(){return camFrac},get ninjaA(){return ninjaA},setAuto,get look(){return lookPBR},crows,renderer,scene,grass,bloom,inkPass,moon,set lt(v){lt=v;titleSnap=true},get fps(){return fpsShow},get pr(){return dynPR.toFixed(2)+' lvl'+autoLvl},MERGE_STATS,get quality(){return quality},start,pause,P,guards,get stats(){return stats},get mode(){return mode},sim(sec){const n=Math.ceil(sec/0.05);for(let i=0;i<n;i++){pollPad(0.05);if(mode==='play'){update(0.05);updatePebbles(0.05);updateTools(0.05);}else if(mode==='outro')updateOutro(0.05);updateDust(0.05);}},tdTarget,throwPebble,attack,slash,toggleCarry,interact,doDodge,startBlock,incoming,useTool,openLoadout,openStory,applyMission,get pebLeft(){return pebLeft},get ammo(){return ammo},get loadPick(){return loadPick},set loadPick(v){loadPick=clampLoadout(v);},get toolIx(){return toolIx},set toolIx(v){toolIx=v;},get mission(){return mission},setMission(i){missionIx=i;mission=MISSIONS[i]||MISSIONS[0];applyMission();},get camDist(){return camDist},setQ(q){quality=q;applyQuality();},gradePass,set yaw(v){yaw=v},set pitch(v){pitch=v},finish,pad,get light(){return P.light},get noise(){return P.noise},get lockOn(){return lockOn},get chainT(){return chainT},get cine(){return cine},progress,snd,get hasKey(){return hasKey},get yardOpen(){return yardOpen},get difficulty(){return difficulty.id},setDifficulty,get routeTime(){return routeTime}};

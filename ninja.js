@@ -190,6 +190,10 @@ export function createNinja(ctx) {
     toe.position.set(side * 0.024, -0.016, 0.178); ankle.add(toe);
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.016, 0.258), dark2);
     sole.position.set(0, -0.046, 0.048); ankle.add(sole);
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.03), wrap);
+    strap.position.set(0, 0.012, 0.02); ankle.add(strap); strap.userData.noHull = true;
+    const tabiSplit = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.04, 0.08), dark2);
+    tabiSplit.position.set(side * 0.012, -0.01, 0.16); ankle.add(tabiSplit); tabiSplit.userData.noHull = true;
     root.userData = { j: knee, ankle, up: thigh, lo: shin, foot };
     return root;
   }
@@ -264,6 +268,14 @@ export function createNinja(ctx) {
   const maskFold = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.011, 5, 16, Math.PI * 0.78), dark2);
   maskFold.rotation.set(Math.PI / 2 + 0.22, 0, Math.PI * 0.11); maskFold.position.set(0, -0.062, 0.048); head.add(maskFold); maskFold.userData.noHull = true;
   const maskFold2 = maskFold.clone(); maskFold2.position.y = -0.098; maskFold2.scale.setScalar(0.9); head.add(maskFold2);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), skinM);
+  nose.scale.set(0.62, 0.8, 1.05); nose.position.set(0, -0.012, 0.2); head.add(nose); nose.userData.noHull = true;
+  [-1, 1].forEach(s => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), skinM);
+    ear.scale.set(0.42, 0.78, 0.5); ear.position.set(s * 0.19, -0.01, 0.01); head.add(ear); ear.userData.noHull = true;
+  });
+  const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 18, Math.PI * 1.15), dark);
+  hoodRim.rotation.set(1.15, 0, Math.PI * 0.42); hoodRim.position.set(0, 0.02, 0.02); head.add(hoodRim);
 
   const eyes = [];
   [-1, 1].forEach(s => {
