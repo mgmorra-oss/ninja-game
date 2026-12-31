@@ -8,6 +8,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Ship
  box-shadow:0 2px 10px rgba(0,0,0,.55),inset 0 0 18px rgba(120,80,30,.35);border-top:3px solid #2a1d14;border-bottom:3px solid #2a1d14;opacity:.93}
 #tl{top:14px;left:14px;font-size:15px;line-height:1.55;font-weight:500}
 #meterbox{top:14px;right:14px;width:230px;text-align:center;font-weight:800;letter-spacing:2px}
+#mlabel{font-size:15px;letter-spacing:1px}
+#lightchip{display:block;margin-top:4px;font-size:12px;letter-spacing:1px;font-weight:500;color:#4a3a2a}
 #meterbox::after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:5px;background:#b3261e;opacity:.85;transform:rotate(8deg);box-shadow:inset 0 0 0 3px #e9c9b0}
 #meter{height:11px;background:rgba(40,30,20,.15);border-radius:6px 2px 6px 2px;overflow:hidden;margin-top:5px}
 #meterfill{height:100%;width:0;background:#4c8;border-radius:0 8px 8px 0;filter:saturate(.8)}
@@ -38,6 +40,7 @@ button:hover{background:#d0352a}
 .ind.off{width:28px;height:28px;margin:-14px 0 0 -14px;font-size:16px;opacity:.9}
 @keyframes pulse{to{transform:scale(1.18)}}
 #wp{position:absolute;transform:translate(-50%,-50%);font:800 15px 'Shippori Mincho',Georgia;color:#fff0c8;text-shadow:0 0 4px #000,0 0 10px #000;white-space:nowrap;padding:2px 8px;border-radius:10px;background:rgba(10,8,20,.35);border:1px solid rgba(255,220,150,.35)}
+#wind{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);font:500 15px 'Shippori Mincho',Georgia;color:#f6ecd6;text-shadow:0 0 6px #000;letter-spacing:1px;opacity:.95;padding:3px 12px;border-radius:10px;background:rgba(8,10,22,.55);border:1px solid rgba(255,220,150,.28)}
 #wp.off{opacity:.75}
 #prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);font:500 17px 'Shippori Mincho',Georgia;color:#1b1712;background:linear-gradient(#f1e6cb,#e4d4b0);padding:5px 16px;border-top:2px solid #2a1d14;border-bottom:2px solid #2a1d14;box-shadow:0 2px 10px rgba(0,0,0,.5);opacity:.92}
 #prompt.td{background:linear-gradient(#b3261e,#8e1c16);color:#fff4e0;border-color:#3a0d0a;animation:pulse .45s infinite alternate}
@@ -68,14 +71,14 @@ button:hover{background:#d0352a}
 </head><body>
 <div id="hud" class="hidden">
  <div id="tl" class="panel"></div>
- <div id="meterbox" class="panel"><span id="mlabel">HIDDEN</span><div id="meter"><div id="meterfill"></div></div></div>
+ <div id="meterbox" class="panel"><span id="mlabel">CALM</span><div id="meter"><div id="meterfill"></div></div><span id="lightchip">LIGHT · DUSK</span></div>
  <div id="obj" class="panel"></div>
- <div id="toast"></div><div id="cross"></div><div id="wp"></div><div id="prompt" class="hidden"></div>
+ <div id="toast"></div><div id="cross"></div><div id="wp"></div><div id="wind"></div><div id="prompt" class="hidden"></div>
  <div id="killfx"><b></b><span></span></div>
 </div>
 <div id="title" class="screen">
  <h1>MOONLIT SHADOW</h1><h3>Level 1 — The Pickled Scroll of Grandmaster Umeboshi</h3>
- <div class="card"><p>The Grandmaster's sacred scroll (it is a pickle recipe) has been stolen by the Lord of Very Ordinary Rice. Sneak across the rooftops, grab it from the far pagoda, and escape back to the town gate.</p>
+ <div class="card"><p id="brief">The Grandmaster's sacred scroll (it is a pickle recipe) has been stolen by the Lord of Very Ordinary Rice. Sneak across the rooftops, grab it from the far pagoda, and escape back to the town gate.</p>
  <p>Keyboard, mouse, and DualSense / DualShock all work. Light left-stick tilt sneaks. Open Controls for both layouts.</p>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Film mode · 白黒</label></div>
  <div id="missions"></div>
@@ -106,12 +109,12 @@ button:hover{background:#d0352a}
   <tr><td>Cross</td><td>Jump · confirm in menus</td></tr>
   <tr><td>Circle</td><td>Crouch / sneak toggle</td></tr>
   <tr><td>Square</td><td>Attack, takedown, lift or drop a body</td></tr>
-  <tr><td>Triangle</td><td>Grapple · later, selected tool</td></tr>
+  <tr><td>Triangle</td><td>Grapple to a roof</td></tr>
   <tr><td>L1 / R1</td><td>Cycle tools</td></tr>
   <tr><td>L2</td><td>Lock on · in a fight, hold to block</td></tr>
   <tr><td>R3</td><td>Dodge</td></tr>
   <tr><td>R2</td><td>Use selected tool</td></tr>
-  <tr><td>D-pad</td><td>Menu move · later, quick items</td></tr>
+  <tr><td>D-pad</td><td>Menu move · in play, left/right cycle tools</td></tr>
   <tr><td>Options</td><td>Pause</td></tr>
   <tr><td>Touchpad</td><td>Listen · Controls from the title</td></tr>
  </table></div>
@@ -119,11 +122,11 @@ button:hover{background:#d0352a}
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div>
 </div><button id="ctrlClose" type="button">Back</button></div>
 <div id="pause" class="screen hidden"><h1>PAUSED</h1><h3>The ninja is having a little snack.</h3><div class="card"><table>
- <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · G pebble · Z wall-hug · Tab listen</td></tr>
- <tr><td>DualSense</td><td>L-stick move · R-stick look · Cross jump · Circle crouch · Square attack · Triangle grapple · L2 lock/block · R3 dodge · R2 pebble · Options pause</td></tr>
+ <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · 1/2/3 tools · G use tool · Z wall-hug · Tab listen</td></tr>
+ <tr><td>DualSense</td><td>L-stick move · R-stick look · Cross jump · Circle crouch · Square attack · Triangle grapple · L1/R1 tools · L2 lock/block · R3 dodge · R2 use tool · Options pause</td></tr>
  <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
  </table>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Film mode · 白黒</label></div></div><button id="resumeBtn">Resume</button><button id="pauseCtrl" type="button">Controls</button></div>
 <div id="end" class="screen hidden"><h1 id="endTitle">MISSION COMPLETE</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
-<script type="module" src="game.js?v=74"></script>
+<script type="module" src="game.js?v=78"></script>
 </body></html>

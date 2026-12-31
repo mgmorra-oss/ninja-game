@@ -30,6 +30,7 @@ export const MISSIONS = [
     mood: 'moon',
     weather: 'clear',
     start: [0, 0, 6],
+    itemPos: [0, null, -103.4],
     brief: 'Steal back the pickled scroll from the far pagoda and leave by the town gate.',
     cards: [
       { jp: '月下の町', en: 'Moonlit Village', line: 'Lanterns burn along the machiya street. The scroll waits on the pagoda eave.' },
@@ -38,6 +39,7 @@ export const MISSIONS = [
     item: 'Scroll',
     objective: 'Grab the glowing scroll on the far pagoda',
     escape: 'Escape through the red town gate',
+    outro: { jp: '夜はまだ暗い', en: 'The street stays dark', line: 'The scroll is back in your sleeve. The gate closes behind you, and the lanterns never learn your name.' },
     guards: [
       { kind: 'spear', wps: [[-1.5, -14], [1.5, -40]] },
       { kind: 'archer', wps: [[2, -30], [-2, -62], [2, -62]] },
@@ -54,7 +56,8 @@ export const MISSIONS = [
     unlock: 1,
     mood: 'maple',
     weather: 'wind',
-    start: [0, 0, 4],
+    start: [0, 0, 2],
+    itemPos: [0, 1.45, -112],
     brief: 'Cross the castle yard, take the clan seal from the keep, and slip back to the gate.',
     cards: [
       { jp: '城の影', en: 'Castle Shadow', line: 'Stone walls hold the keep. Maple leaves scrape the yard.' },
@@ -63,13 +66,14 @@ export const MISSIONS = [
     item: 'Clan seal',
     objective: 'Take the clan seal from the keep',
     escape: 'Return to the town gate with the seal',
+    outro: { jp: '城を出る', en: 'Out of the keep', line: 'The clan seal is cold in your hand. Maple leaves keep falling on an empty yard.' },
     guards: [
-      { kind: 'spear', wps: [[-2, -16], [2, -36]] },
-      { kind: 'archer', wps: [[3, -40], [-3, -78]] },
-      { kind: 'spear', wps: [[0, -50], [0, -82]] },
-      { kind: 'elite', wps: [[-10, -97], [10, -97], [10, -118], [-10, -118]] },
-      { kind: 'dog', wps: [[4, -22], [4, -50], [-4, -50], [-4, -22]] },
-      { kind: 'spear', wps: [[-12, -84], [-6, -96], [-12, -108]] }
+      { kind: 'spear', wps: [[-3, -14], [3, -28], [-3, -28]] },
+      { kind: 'archer', wps: [[-14, -36], [-14, -70], [-8, -70]] },
+      { kind: 'spear', wps: [[14, -42], [14, -78], [6, -78]] },
+      { kind: 'elite', wps: [[-8, -100], [8, -100], [8, -116], [-8, -116]] },
+      { kind: 'dog', wps: [[-16, -24], [-16, -58], [-10, -58], [-10, -24]] },
+      { kind: 'elite', wps: [[0, -88], [6, -94], [-6, -94]] }
     ]
   },
   {
@@ -79,22 +83,24 @@ export const MISSIONS = [
     unlock: 2,
     mood: 'blossom',
     weather: 'mist',
-    start: [0, 0, 6],
+    start: [-6.4, 0, 4],
+    itemPos: [4.8, 1.05, -76],
     brief: 'Move through the bamboo, recover the temple blade, and leave before the hounds circle back.',
     cards: [
       { jp: '竹林の寺', en: 'Bamboo Temple', line: 'White blossoms and wet bamboo. The path is quieter than the street.' },
       { jp: '任務', en: 'The work', line: 'The blade rests on the temple eave. Hounds hunt by scent, not lantern light.' }
     ],
     item: 'Temple blade',
-    objective: 'Recover the temple blade from the far eave',
+    objective: 'Recover the temple blade from the bamboo path',
     escape: 'Leave by the temple gate',
+    outro: { jp: '竹の音', en: 'Bamboo after rain', line: 'The temple blade is wrapped. Somewhere behind you, a hound circles a path you already left.' },
     guards: [
-      { kind: 'spear', wps: [[-2, -28], [2, -58]] },
-      { kind: 'archer', wps: [[-10, -50], [-10, -78], [-4, -64]] },
-      { kind: 'spear', wps: [[0, -60], [0, -92]] },
-      { kind: 'elite', wps: [[-8, -100], [8, -100], [8, -116], [-8, -116]] },
-      { kind: 'dog', wps: [[3.2, -16], [3.2, -44], [-3.2, -44], [-3.2, -16]] },
-      { kind: 'spear', wps: [[12, -70], [-12, -88], [8, -96]] }
+      { kind: 'dog', wps: [[-7.2, -12], [-7.2, -40], [-4.8, -40], [-4.8, -12]] },
+      { kind: 'archer', wps: [[-12, -48], [-12, -78], [-6, -66]] },
+      { kind: 'spear', wps: [[6.6, -36], [6.6, -70]] },
+      { kind: 'elite', wps: [[-6, -98], [6, -98], [6, -114], [-6, -114]] },
+      { kind: 'dog', wps: [[8.4, -20], [8.4, -52], [5.2, -52], [5.2, -20]] },
+      { kind: 'spear', wps: [[-8, -74], [8, -90], [-4, -96]] }
     ]
   },
   {
@@ -104,7 +110,8 @@ export const MISSIONS = [
     unlock: 3,
     mood: 'rain',
     weather: 'rain',
-    start: [0, 0, 6],
+    start: [0, 0, 5],
+    itemPos: [12.2, 1.05, -56],
     brief: 'In the rain, take the cargo tally from the pier house and defeat the Rice Lord if he draws steel.',
     cards: [
       { jp: '雨の港', en: 'Rain Harbor', line: 'Rain drums on kawara tile. The harbor watch walks with lanterns hooded.' },
@@ -113,14 +120,15 @@ export const MISSIONS = [
     item: 'Cargo tally',
     objective: 'Take the cargo tally from the pier house',
     escape: 'Escape the harbor gate',
+    outro: { jp: '雨のあと', en: 'After the rain', line: 'The tally is taken. If the Rice Lord drew steel, the harbor heard the end of it.' },
     boss: true,
     guards: [
-      { kind: 'spear', wps: [[-2, -18], [2, -40]] },
-      { kind: 'archer', wps: [[6, -34], [-6, -60]] },
-      { kind: 'spear', wps: [[0, -58], [0, -86]] },
-      { kind: 'boss', wps: [[0, -108], [4, -114], [-4, -114]] },
-      { kind: 'dog', wps: [[3.4, -20], [3.4, -48], [-3.4, -48]] },
-      { kind: 'spear', wps: [[-11, -88], [11, -100], [-8, -112]] }
+      { kind: 'spear', wps: [[-2, -16], [2, -34]] },
+      { kind: 'archer', wps: [[-8.2, -30], [-8.2, -64]] },
+      { kind: 'spear', wps: [[4.5, -48], [4.5, -78]] },
+      { kind: 'boss', wps: [[0, -90], [5, -96], [-5, -96]] },
+      { kind: 'dog', wps: [[-7.6, -18], [-7.6, -50], [-4.2, -50]] },
+      { kind: 'spear', wps: [[11.5, -54], [14.5, -70], [10, -70]] }
     ]
   }
 ];
