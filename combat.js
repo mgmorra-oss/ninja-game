@@ -33,7 +33,7 @@ export function killContext(P, g, opts = {}) {
   if (dy > 1.45 && d < 2.9) return 'above';
   if (P.hug && P.peek && d < 2.5 && (behind || unaware)) return 'corner';
   if (d < 2.35 && Math.abs(dy) < 1.35 && (behind || (unaware && d < 1.45))) return 'behind';
-  if (opts.chain && d < 4.2 && unaware && Math.abs(dy) < 1.5) return 'chain';
+  if (opts.chain && d < 5.4 && unaware && Math.abs(dy) < 1.6) return 'chain';
   return null;
 }
 
