@@ -83,7 +83,7 @@ export const MISSIONS = [
     unlock: 2,
     mood: 'blossom',
     weather: 'mist',
-    start: [-6.4, 0, 4],
+    start: [0, 0, 4],
     itemPos: [4.8, 1.05, -76],
     brief: 'Move through the bamboo, recover the temple blade, and leave before the hounds circle back.',
     cards: [
@@ -111,7 +111,7 @@ export const MISSIONS = [
     mood: 'rain',
     weather: 'rain',
     start: [0, 0, 5],
-    itemPos: [12.2, 1.05, -56],
+    itemPos: [12.8, 1.15, -61.4],
     brief: 'In the rain, take the cargo tally from the pier house and defeat the Rice Lord if he draws steel.',
     cards: [
       { jp: '雨の港', en: 'Rain Harbor', line: 'Rain drums on kawara tile. The harbor watch walks with lanterns hooded.' },
@@ -128,7 +128,7 @@ export const MISSIONS = [
       { kind: 'spear', wps: [[4.5, -48], [4.5, -78]] },
       { kind: 'boss', wps: [[0, -90], [5, -96], [-5, -96]] },
       { kind: 'dog', wps: [[-7.6, -18], [-7.6, -50], [-4.2, -50]] },
-      { kind: 'spear', wps: [[11.5, -54], [14.5, -70], [10, -70]] }
+      { kind: 'spear', wps: [[12.4, -55], [15.6, -68], [12.6, -68]] }
     ]
   }
 ];
