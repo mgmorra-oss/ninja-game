@@ -125,6 +125,9 @@ export class Sound {
   sfx(name){ if(!this.ctx) return; const c=this.ctx,t=c.currentTime,B=this.bus.sfx;
     const tone=(f1,f2,d,type='square',v=0.15)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(B);o.start(t);o.stop(t+d);};
     if(name==='jump') this.noiseHit(t,0.12,0.12,1800,'bandpass');
+    if(name==='stepSoft') this.noiseHit(t,0.05,0.08,900,'bandpass');
+    if(name==='land'){ this.noiseHit(t,0.28,0.14,500); this.taiko(t,0.22,70,B); }
+    if(name==='hug') this.noiseHit(t,0.06,0.1,700,'bandpass');
     if(name==='grapple'){ this.noiseHit(t,0.3,0.35,2500,'bandpass'); tone(900,300,0.3,'sawtooth',0.04); }
     if(name==='thunk') this.noiseHit(t,0.4,0.1,600);
     if(name==='takedown'){ this.noiseHit(t,0.5,0.15,1500); this.taiko(t,0.6,48,B); }
