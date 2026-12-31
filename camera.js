@@ -33,6 +33,29 @@ function rayBox(ox, oy, oz, dx, dy, dz, b, maxT) {
   return tmin;
 }
 
+function roofHeight(c, x) {
+  if (!c.h) return c.top || 0;
+  const px = Math.max(c.minX, Math.min(c.maxX, x));
+  return c.h(px);
+}
+
+function insideRoof(p, c, radius) {
+  if (p.x <= c.minX - radius || p.x >= c.maxX + radius || p.z <= c.minZ - radius || p.z >= c.maxZ + radius) return false;
+  if (p.y <= (c.bot || 0) - radius) return false;
+  return p.y < roofHeight(c, p.x) + Math.min(radius, 0.18);
+}
+
+function sweepRoof(from, dir, len, c, radius) {
+  const steps = Math.max(6, Math.ceil(len / 0.16));
+  for (let i = 1; i <= steps; i++) {
+    const t = (i / steps) * len;
+    if (insideRoof({ x: from.x + dir.x * t, y: from.y + dir.y * t, z: from.z + dir.z * t }, c, radius)) {
+      return Math.max(0.42, t - 0.1);
+    }
+  }
+  return null;
+}
+
 export function sphereSweep(from, to, colliders, missionId, radius = RADIUS) {
   const dir = to.clone().sub(from);
   const len = dir.length();
@@ -43,6 +66,11 @@ export function sphereSweep(from, to, colliders, missionId, radius = RADIUS) {
   for (const c of colliders) {
     if (c.mission && c.mission !== missionId) continue;
     if ((c.top || 0) < 0.45) continue;
+    if (c.h) {
+      const roofHit = sweepRoof(from, dir, len, c, radius);
+      if (roofHit != null && roofHit < best) { best = roofHit; hit = true; }
+      continue;
+    }
     const t = rayBox(from.x, from.y, from.z, dir.x, dir.y, dir.z, expand(c, radius), len);
     if (t == null) continue;
     const dist = Math.max(0.42, t - 0.04);
@@ -55,6 +83,10 @@ export function insideSolid(p, colliders, missionId, radius = RADIUS) {
   for (const c of colliders) {
     if (c.mission && c.mission !== missionId) continue;
     if ((c.top || 0) < 0.45) continue;
+    if (c.h) {
+      if (insideRoof(p, c, radius)) return c;
+      continue;
+    }
     if (p.x > c.minX - radius && p.x < c.maxX + radius && p.z > c.minZ - radius && p.z < c.maxZ + radius && p.y > (c.bot || 0) - radius && p.y < (c.top || 0) + radius) return c;
   }
   return null;

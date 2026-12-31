@@ -176,7 +176,9 @@ export class Sound {
     if(name==='land'){ this.noiseHit(t,0.28,0.14,500); this.taiko(t,0.22,70,B); }
     if(name==='hug') this.noiseHit(t,0.06,0.1,700,'bandpass');
     if(name==='grapple'){ this.noiseHit(t,0.3,0.35,2500,'bandpass'); tone(900,300,0.3,'sawtooth',0.04); }
+    if(name==='rope'){ this.noiseHit(t,0.16,0.22,1400,'bandpass'); tone(240,140,0.16,'triangle',0.03); }
     if(name==='thunk') this.noiseHit(t,0.4,0.1,600);
+    if(name==='roll'){ this.noiseHit(t,0.18,0.16,700,'bandpass'); this.noiseHit(t+0.08,0.12,0.12,500); }
     if(name==='takedown'){ this.noiseHit(t,0.5,0.15,1500); this.taiko(t,0.6,48,B); }
     if(name==='slash'){ this.noiseHit(t,0.28,0.1,2200,'bandpass'); tone(420,180,0.12,'sawtooth',0.05); }
     if(name==='block'){ this.noiseHit(t,0.22,0.08,900); tone(180,90,0.1,'square',0.04); }
