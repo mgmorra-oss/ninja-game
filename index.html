@@ -45,6 +45,17 @@ button:hover{background:#d0352a}
 #prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);font:500 17px 'Shippori Mincho',Georgia;color:#1b1712;background:linear-gradient(#f1e6cb,#e4d4b0);padding:5px 16px;border-top:2px solid #2a1d14;border-bottom:2px solid #2a1d14;box-shadow:0 2px 10px rgba(0,0,0,.5);opacity:.92}
 #prompt.td{background:linear-gradient(#b3261e,#8e1c16);color:#fff4e0;border-color:#3a0d0a;animation:pulse .45s infinite alternate}
 #prompt b{color:#8a1f18}#prompt.td b{color:#ffe7b8}
+.psg{display:inline-flex;align-items:center;justify-content:center;min-width:1.15em;height:1.15em;padding:0 5px;margin:0 1px;border-radius:999px;border:1.5px solid #2a1d14;background:#f7f1e4;color:#1b1712;font:800 13px Georgia,serif;line-height:1;vertical-align:-1px}
+.psg.face{width:1.25em;padding:0;border-radius:50%}
+.psg.face.square{border-radius:3px}
+.psg.face.triangle{border-radius:4px}
+.psg.cross{color:#2f6fdb;border-color:#2f6fdb}
+.psg.circle{color:#c43b3b;border-color:#c43b3b}
+.psg.square{color:#c45aa0;border-color:#c45aa0}
+.psg.triangle{color:#2f9a62;border-color:#2f9a62}
+#prompt.td .psg{background:#fff4e0}
+#nmap{position:absolute;right:18px;bottom:86px;width:220px;pointer-events:none}
+#nmap canvas{width:220px;height:260px;display:block;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #killfx{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .18s}
 #killfx.on{opacity:1}
 #killfx b{display:block;font-size:72px;letter-spacing:10px;color:#f6ecd6;text-shadow:0 0 8px #000,0 0 28px #8a1f18,0 2px 0 #000}
@@ -53,11 +64,15 @@ button:hover{background:#d0352a}
 .set input[type=range]{width:120px;accent-color:#b3261e;vertical-align:middle}.set input[type=checkbox]{accent-color:#b3261e;vertical-align:middle}
 #pause .card{margin-top:4px}#pause table{font-size:14px}
 .menu-focus{outline:3px solid #b3261e;outline-offset:3px}
-#controls .card{max-width:760px;text-align:left}
-#controls h2{margin:8px 0 4px;font-size:20px;color:#8a1f18}
-#controls table{width:100%;font-size:14px}
+#controls{overflow:auto;justify-content:flex-start;padding:10px 0 16px}
+#controls>*{max-width:980px}
+#controls h1{font-size:42px;margin-top:4px}
+#controls .card{max-width:940px;text-align:left;padding:14px 22px}
+#controls h2{margin:4px 0;font-size:18px;color:#8a1f18}
+#controls table{width:100%;font-size:13px;border-spacing:10px 1px}
+#controls td{vertical-align:middle}
 .layouts{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-.layouts>div{flex:1;min-width:260px}
+.layouts>div{flex:1;min-width:280px}
 #loadList{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
 .toolpick{font:700 15px 'Shippori Mincho',Georgia;padding:8px 12px;margin:0;background:#efe2c4;color:#1b1712;box-shadow:0 2px 0 #8a7048;min-width:140px}
 .toolpick.on{background:#b3261e;color:#fff4e0;box-shadow:0 2px 0 #5a120e}
@@ -75,6 +90,7 @@ button:hover{background:#d0352a}
  <div id="obj" class="panel"></div>
  <div id="toast"></div><div id="cross"></div><div id="wp"></div><div id="wind"></div><div id="prompt" class="hidden"></div>
  <div id="killfx"><b></b><span></span></div>
+ <div id="nmap" class="hidden"><canvas id="nmapc" width="220" height="260"></canvas></div>
 </div>
 <div id="title" class="screen">
  <h1>MOONLIT SHADOW</h1><h3>Level 1 — The Pickled Scroll of Grandmaster Umeboshi</h3>
@@ -101,32 +117,34 @@ button:hover{background:#d0352a}
   <tr><td>1 · 2 · 3 / G</td><td>Select tool · use selected tool</td></tr>
   <tr><td>Middle-click</td><td>Use selected tool</td></tr>
   <tr><td>Tab</td><td>Listen · nearby guards show through walls</td></tr>
+  <tr><td>N</td><td>Map</td></tr>
   <tr><td>Wheel · M · Esc · Q</td><td>Zoom · Mute · Pause · Graphics</td></tr>
  </table></div>
  <div><h2>DualSense / DualShock</h2><table>
   <tr><td>L-stick</td><td>Move · light tilt sneaks</td></tr>
   <tr><td>R-stick</td><td>Camera</td></tr>
-  <tr><td>Cross</td><td>Jump · confirm in menus</td></tr>
-  <tr><td>Circle</td><td>Crouch / sneak toggle</td></tr>
-  <tr><td>Square</td><td>Attack, takedown, lift or drop a body</td></tr>
-  <tr><td>Triangle</td><td>Grapple to a roof</td></tr>
-  <tr><td>L1 / R1</td><td>Cycle tools</td></tr>
-  <tr><td>L2</td><td>Lock on · in a fight, hold to block</td></tr>
-  <tr><td>R3</td><td>Dodge</td></tr>
-  <tr><td>R2</td><td>Use selected tool</td></tr>
-  <tr><td>D-pad</td><td>Menu move · in play, left/right cycle tools</td></tr>
-  <tr><td>Options</td><td>Pause</td></tr>
-  <tr><td>Touchpad</td><td>Listen · Controls from the title</td></tr>
+  <tr><td><span class="psg face cross">✕</span> Cross</td><td>Jump · confirm in menus</td></tr>
+  <tr><td><span class="psg face circle">○</span> Circle</td><td>Crouch / sneak toggle · back in menus</td></tr>
+  <tr><td><span class="psg face square">□</span> Square</td><td>Attack, takedown, lift or drop a body</td></tr>
+  <tr><td><span class="psg face triangle">△</span> Triangle</td><td>Grapple, or use the tool</td></tr>
+  <tr><td><span class="psg">L1</span> / <span class="psg">R1</span></td><td>Cycle tools</td></tr>
+  <tr><td><span class="psg">L2</span></td><td>Lock on · in a fight, hold to block</td></tr>
+  <tr><td><span class="psg">R3</span></td><td>Dodge</td></tr>
+  <tr><td><span class="psg">R2</span></td><td>Use selected tool</td></tr>
+  <tr><td><span class="psg">L3</span></td><td>Listen</td></tr>
+  <tr><td>D-pad</td><td>Menus, quick items, and tool use</td></tr>
+  <tr><td><span class="psg">Options</span></td><td>Pause</td></tr>
+  <tr><td><span class="psg">Touchpad</span></td><td>Map · Controls from the title</td></tr>
  </table></div>
 </div>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div>
 </div><button id="ctrlClose" type="button">Back</button></div>
 <div id="pause" class="screen hidden"><h1>PAUSED</h1><h3>The ninja is having a little snack.</h3><div class="card"><table>
- <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · 1/2/3 tools · G use tool · Z wall-hug · Tab listen</td></tr>
- <tr><td>DualSense</td><td>L-stick move · R-stick look · Cross jump · Circle crouch · Square attack · Triangle grapple · L1/R1 tools · L2 lock/block · R3 dodge · R2 use tool · Options pause</td></tr>
+ <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
+ <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump · ○ crouch · □ attack · △ grapple/tool · L1/R1 tools · L2 lock/block · R3 dodge · R2 use tool · D-pad quick items · Options pause · Touchpad map</td></tr>
  <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
  </table>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Film mode · 白黒</label></div></div><button id="resumeBtn">Resume</button><button id="pauseCtrl" type="button">Controls</button></div>
 <div id="end" class="screen hidden"><h1 id="endTitle">MISSION COMPLETE</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
-<script type="module" src="game.js?v=81"></script>
+<script type="module" src="game.js?v=82"></script>
 </body></html>
