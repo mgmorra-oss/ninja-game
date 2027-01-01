@@ -150,7 +150,7 @@ export function edgeFor(target, from, colliders, missionId) {
   return {
     point: new THREE.Vector3(pick.x, lip + 0.03, pick.z),
     stand: new THREE.Vector3(standX, standY, standZ),
-    hang: new THREE.Vector3(pick.x + pick.nx * 1.08, lip - 1.18, pick.z + pick.nz * 1.08),
+    hang: new THREE.Vector3(pick.x + pick.nx * 1.28, lip - 1.22, pick.z + pick.nz * 1.28),
     nx: pick.nx, nz: pick.nz, top: lip, collider: c,
   };
 }
@@ -238,29 +238,27 @@ function setTwirlRope(rig, hand, hook, spin) {
 
 function clearRise(edge) {
   return {
-    x: edge.point.x + edge.nx * 1.08,
-    z: edge.point.z + edge.nz * 1.08,
+    x: edge.point.x + edge.nx * 1.28,
+    z: edge.point.z + edge.nz * 1.28,
   };
 }
 
 function riseCurve(P, from, edge, u) {
   const clear = clearRise(edge);
-  const lipY = Math.max(edge.top, edge.stand.y) + 0.12;
-  if (u < 0.18) {
-    const k = u / 0.18;
-    const e = k * k * (3 - 2 * k);
+  const lipY = Math.max(edge.top, edge.stand.y) + 0.62;
+  const ease = (k) => k * k * (3 - 2 * k);
+  if (u < 0.16) {
+    const e = ease(u / 0.16);
     P.pos.x = from.x + (clear.x - from.x) * e;
     P.pos.z = from.z + (clear.z - from.z) * e;
-    P.pos.y = from.y + (Math.max(from.y, edge.hang.y) - from.y) * e * 0.15;
-  } else if (u < 0.64) {
-    const k = (u - 0.18) / 0.46;
-    const e = k * k * (3 - 2 * k);
+    P.pos.y = from.y + (Math.max(from.y, edge.hang.y) - from.y) * e;
+  } else if (u < 0.68) {
+    const e = ease((u - 0.16) / 0.52);
     P.pos.x = clear.x;
     P.pos.z = clear.z;
-    P.pos.y = from.y + (lipY - from.y) * e;
+    P.pos.y = Math.max(from.y, edge.hang.y) + (lipY - Math.max(from.y, edge.hang.y)) * e;
   } else {
-    const k = (u - 0.64) / 0.36;
-    const e = k * k * (3 - 2 * k);
+    const e = ease((u - 0.68) / 0.32);
     P.pos.x = clear.x + (edge.stand.x - clear.x) * e;
     P.pos.z = clear.z + (edge.stand.z - clear.z) * e;
     P.pos.y = lipY + (edge.stand.y - lipY) * e;

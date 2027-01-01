@@ -34,7 +34,7 @@ let loading = null;
 export function loadSamurai() {
   if (pack) return Promise.resolve(pack);
   if (loading) return loading;
-  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb').then((gltf) => {
+  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=20').then((gltf) => {
     pack = gltf;
     return pack;
   }).catch((err) => {
@@ -159,7 +159,7 @@ let ninjaLoading = null;
 export function loadNinjaModel() {
   if (ninjaPack) return Promise.resolve(ninjaPack);
   if (ninjaLoading) return ninjaLoading;
-  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb').then((gltf) => {
+  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=20').then((gltf) => {
     ninjaPack = gltf;
     return ninjaPack;
   }).catch((err) => {
@@ -315,7 +315,7 @@ export function updatePlayerNinja(ninja, dt, env) {
     if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.35)));
     else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.15);
     else if (hero.current === 'ledge-climb-up') {
-      const dur = (P.mantle && P.mantle.dur) || (P.hook && 0.72) || 0.72;
+      const dur = (P.mantle && P.mantle.dur) || (P.hook && 0.78) || 0.78;
       const clipDur = action.getClip().duration || 1;
       action.setEffectiveTimeScale(clipDur / Math.max(0.35, dur));
     } else if (hero.current === 'jump-land' || hero.current === 'ninjajump-land') {
@@ -332,7 +332,7 @@ export function updatePlayerNinja(ninja, dt, env) {
     if (hero.current === 'ledge-climb-up' && (P.mantle || (P.hook && P.hook.phase === 'mantle'))) {
       const u = P.mantle
         ? Math.min(1, P.mantle.t / (P.mantle.dur || 0.72))
-        : Math.min(1, (P.hook.t || 0) / 0.72);
+        : Math.min(1, (P.hook.t || 0) / 0.78);
       action.paused = true;
       action.time = u * (action.getClip().duration || 1);
     }
