@@ -16,10 +16,10 @@ const TINT = {
 const STRIDE = {
   walk: 0.66,
   jog: 3.69,
-  sprint: 2.90,
+  sprint: 4.05,
   'walk-stealth': 0.83,
-  'run-stealth': 4.20,
-  'crouch-walk': 0.59,
+  'run-stealth': 3.40,
+  'crouch-walk': 0.57,
   'walk-cautious': 0.84,
 };
 
@@ -35,7 +35,7 @@ let loading = null;
 export function loadSamurai() {
   if (pack) return Promise.resolve(pack);
   if (loading) return loading;
-  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=23').then((gltf) => {
+  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=24').then((gltf) => {
     pack = gltf;
     return pack;
   }).catch((err) => {
@@ -64,9 +64,10 @@ function makeActions(mixer, gltf, names) {
   return actions;
 }
 
-function fadeTo(rig, name, dur = 0.18) {
+function fadeTo(rig, name, dur = 0.18, restart = false) {
   if (!rig.actions[name]) name = rig.actions['idle-a'] ? 'idle-a' : Object.keys(rig.actions)[0];
-  if (!name || rig.current === name) return;
+  if (!name) return;
+  if (rig.current === name && !restart) return;
   const next = rig.actions[name];
   const prev = rig.actions[rig.current];
   next.enabled = true;
@@ -82,6 +83,13 @@ function fadeTo(rig, name, dur = 0.18) {
   if (prev && prev !== next) prev.crossFadeTo(next, dur, false);
   else next.fadeIn(dur);
   rig.current = name;
+}
+
+function clipDone(rig, name) {
+  const action = rig.actions[name];
+  if (!action) return true;
+  const dur = action.getClip().duration || 0.4;
+  return action.time >= dur - 0.04;
 }
 
 function strideRate(name, speed) {
@@ -145,7 +153,7 @@ export function updateSamurai(g, dt, speed) {
   let want = 'idle-a';
   if (speed > 3.6 && rig.actions.sprint) want = 'sprint';
   else if (speed > 2.2 && rig.actions.jog) want = 'jog';
-  else if (speed > 0.22) want = rig.actions['walk-cautious'] && speed < 1.5 ? 'walk-cautious' : 'walk';
+  else if (speed > 0.22) want = rig.actions['walk-cautious'] && speed < 2.05 ? 'walk-cautious' : 'walk';
   fadeTo(rig, want, 0.2);
   const action = rig.actions[rig.current];
   if (action && STRIDE[rig.current]) action.setEffectiveTimeScale(strideRate(rig.current, speed));
@@ -161,7 +169,7 @@ let ninjaLoading = null;
 export function loadNinjaModel() {
   if (ninjaPack) return Promise.resolve(ninjaPack);
   if (ninjaLoading) return ninjaLoading;
-  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=23').then((gltf) => {
+  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=24').then((gltf) => {
     ninjaPack = gltf;
     return ninjaPack;
   }).catch((err) => {
@@ -196,6 +204,15 @@ export function playerHip(ninja, out) {
   if (!hips) return null;
   hero.root.updateWorldMatrix(true, true);
   return hips.getWorldPosition(out || new THREE.Vector3());
+}
+
+export function playerLeftHand(ninja, out) {
+  const hero = ninja && ninja.userData.hero;
+  if (!hero) return null;
+  const hand = bone(hero.root, 'LeftHand');
+  if (!hand) return null;
+  hero.root.updateWorldMatrix(true, true);
+  return hand.getWorldPosition(out || new THREE.Vector3());
 }
 
 function paintBody(root, lift) {
@@ -272,16 +289,20 @@ function pickNinjaClip(ninja, env) {
   const phase = P.hook && P.hook.phase;
   const has = (name) => !!hero.actions[name];
 
+  if (hero.holdClip && !clipDone(hero, hero.holdClip)) return hero.holdClip;
+  hero.holdClip = null;
   if (P.mantle || phase === 'mantle') return has('climb-wall') ? 'climb-wall' : (has('ledge-hang') ? 'ledge-hang' : 'idle-a');
-  if (P.ledge || phase === 'swing') return has(phase === 'swing' ? 'rope-hang' : 'ledge-hang') ? (phase === 'swing' ? 'rope-hang' : 'ledge-hang') : 'idle-a';
+  if (P.ledge || phase === 'swing' || phase === 'catch' || phase === 'pull') {
+    return has('ledge-hang') ? 'ledge-hang' : 'idle-a';
+  }
   if (phase === 'throw' && has('punch-cross')) return 'punch-cross';
-  if (phase === 'reach' || phase === 'twirl' || phase === 'throw' || phase === 'catch' || phase === 'pull') {
+  if (phase === 'reach' || phase === 'twirl' || phase === 'throw') {
     return has('fight-idle') ? 'fight-idle' : 'idle-a';
   }
-  if (ninja.userData.flipT != null && has('backflip')) return 'backflip';
-  if ((act === 'slash' || act === 'strike') && has('slash')) return 'slash';
-  if ((act === 'slash' || act === 'strike') && has('punch-cross')) return 'punch-cross';
-  if (P.roll > 0 && has('ninjajump-land')) return 'ninjajump-land';
+  if (ninja.userData.flipT != null) return has('jump-air') ? 'jump-air' : 'idle-a';
+  if ((act === 'slash' || act === 'strike') && has('slash')) { hero.holdClip = 'slash'; return 'slash'; }
+  if ((act === 'slash' || act === 'strike') && has('punch-cross')) { hero.holdClip = 'punch-cross'; return 'punch-cross'; }
+  if (P.roll > 0 && has('ninjajump-land')) { hero.holdClip = 'ninjajump-land'; return 'ninjajump-land'; }
   if (bow.aim > 0.2) {
     if (bow.draw > 0.08 && has('bow-hold')) return 'bow-hold';
     if (has('bow-pull')) return 'bow-pull';
@@ -292,7 +313,7 @@ function pickNinjaClip(ninja, env) {
     if (has('freefall')) return 'freefall';
     return has('jump-2') ? 'jump-2' : 'idle-a';
   }
-  if ((P.landT || 0) > 0.04 && has('jump-land')) return 'jump-land';
+  if ((P.landT || 0) > 0.04 && has('jump-land')) { hero.holdClip = 'jump-land'; return 'jump-land'; }
   if (P.crouch) {
     if (speed > 0.28) return has('crouch-walk') ? 'crouch-walk' : 'walk';
     return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
@@ -310,17 +331,27 @@ export function updatePlayerNinja(ninja, dt, env) {
   const P = env.P;
   const speed = Math.hypot(P.vx || 0, P.vz || 0);
   const want = pickNinjaClip(ninja, env);
-  const blend = (want === 'slash' || want === 'punch-cross' || want === 'backflip' || want === 'jump-land') ? 0.08 : 0.16;
-  fadeTo(hero, want, blend);
+  const act = ninja.userData.act;
+  let restart = false;
+  if (act && hero.lastAct !== act && (want === 'slash' || want === 'punch-cross')) restart = true;
+  if ((P.landT || 0) > 0.18 && !hero.lastLand && want === 'jump-land') restart = true;
+  if (P.roll > 0 && !hero.lastRoll && want === 'ninjajump-land') restart = true;
+  hero.lastAct = act || null;
+  hero.lastLand = (P.landT || 0) > 0.18;
+  hero.lastRoll = P.roll > 0;
+  const blend = (want === 'slash' || want === 'punch-cross' || want === 'jump-land' || want === 'jump-start') ? 0.08 : 0.16;
+  fadeTo(hero, want, blend, restart);
 
   const action = hero.actions[hero.current];
   if (action) {
-    if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.35)));
-    else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.15);
+    if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.28)));
+    else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.35);
+    else if (hero.current === 'jump-start') action.setEffectiveTimeScale(2.4);
+    else if (hero.current === 'slash') action.setEffectiveTimeScale(1.15);
     else if (hero.current === 'climb-wall' && (P.mantle || (P.hook && P.hook.phase === 'mantle'))) {
-      action.setEffectiveTimeScale(1.35);
+      action.setEffectiveTimeScale(1.55);
     } else if (hero.current === 'jump-land' || hero.current === 'ninjajump-land') {
-      action.setEffectiveTimeScale(1.25);
+      action.setEffectiveTimeScale(1.45);
     } else action.setEffectiveTimeScale(1);
 
     if (hero.current === 'bow-hold' || hero.current === 'bow-pull') {

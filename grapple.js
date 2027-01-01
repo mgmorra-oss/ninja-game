@@ -24,7 +24,7 @@ export function createGrappleRig(scene) {
     color: 0xb08958, roughness: 0.9, metalness: 0.02,
     emissive: 0x2a1c0c, emissiveIntensity: 0.08,
   });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.072, 6, false), ropeMat);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.022, 6, false), ropeMat);
   tube.visible = false;
   tube.frustumCulled = false;
   tube.castShadow = true;
@@ -167,7 +167,7 @@ export function edgeFor(target, from, colliders, missionId) {
   return {
     point: new THREE.Vector3(pick.x, lip + 0.03, pick.z),
     stand: new THREE.Vector3(standX, standY, standZ),
-    hang: new THREE.Vector3(pick.x + pick.nx * 1.28, lip - 1.22, pick.z + pick.nz * 1.28),
+    hang: new THREE.Vector3(pick.x + pick.nx * 1.18, Math.max(0.12, lip - 1.62), pick.z + pick.nz * 1.18),
     nx: pick.nx, nz: pick.nz, top: lip, collider: c,
   };
 }
@@ -205,6 +205,10 @@ function handOf(P, hooks) {
   );
 }
 
+function liveHand(P, hooks) {
+  return handOf(P, hooks);
+}
+
 function paintTube(rig, pts) {
   rig.geo.setFromPoints(pts);
   rig.geo.attributes.position.needsUpdate = true;
@@ -219,7 +223,7 @@ function paintTube(rig, pts) {
     return;
   }
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
-  const next = new THREE.TubeGeometry(curve, 28, 0.072, 6, false);
+  const next = new THREE.TubeGeometry(curve, 28, 0.022, 6, false);
   rig.tube.geometry.dispose();
   rig.tube.geometry = next;
   rig.tube.visible = true;
@@ -255,8 +259,8 @@ function setTwirlRope(rig, hand, hook, spin) {
 
 function clearRise(edge) {
   return {
-    x: edge.point.x + edge.nx * 0.58,
-    z: edge.point.z + edge.nz * 0.58,
+    x: edge.point.x + edge.nx * 0.78,
+    z: edge.point.z + edge.nz * 0.78,
   };
 }
 
@@ -264,17 +268,24 @@ function riseCurve(P, from, edge, u) {
   const clear = clearRise(edge);
   const lipY = edge.top + 0.03;
   const ease = (k) => k * k * (3 - 2 * k);
-  if (u < 0.64) {
-    const e = ease(u / 0.64);
-    P.pos.x = from.x + (clear.x - from.x) * Math.min(1, e * 1.35);
-    P.pos.z = from.z + (clear.z - from.z) * Math.min(1, e * 1.35);
-    P.pos.y = from.y + (lipY - from.y) * e;
+  if (u < 0.58) {
+    const e = ease(u / 0.58);
+    P.pos.x = from.x + (clear.x - from.x) * e;
+    P.pos.z = from.z + (clear.z - from.z) * e;
+    P.pos.y = from.y + (lipY + 0.08 - from.y) * e;
+  } else if (u < 0.82) {
+    const e = ease((u - 0.58) / 0.24);
+    P.pos.x = clear.x + (edge.stand.x - clear.x) * e * 0.35;
+    P.pos.z = clear.z + (edge.stand.z - clear.z) * e * 0.35;
+    P.pos.y = lipY + 0.08 + 0.42 * e;
   } else {
-    const e = ease((u - 0.64) / 0.36);
-    P.pos.x = clear.x + (edge.stand.x - clear.x) * e;
-    P.pos.z = clear.z + (edge.stand.z - clear.z) * e;
+    const e = ease((u - 0.82) / 0.18);
+    const midX = clear.x + (edge.stand.x - clear.x) * 0.35;
+    const midZ = clear.z + (edge.stand.z - clear.z) * 0.35;
+    P.pos.x = midX + (edge.stand.x - midX) * e;
+    P.pos.z = midZ + (edge.stand.z - midZ) * e;
     const surface = edge.collider && edge.collider.h ? edge.collider.h(P.pos.x) : edge.stand.y;
-    P.pos.y = lipY + (surface - lipY) * e;
+    P.pos.y = (lipY + 0.50) + (surface - (lipY + 0.50)) * e;
   }
 }
 
@@ -302,7 +313,7 @@ export function updateGrapple(dt, P, rig, hooks) {
   const H = P.hook;
   if (!H) return null;
   H.t += dt;
-  const hand = handOf(P, hooks);
+  const hand = liveHand(P, hooks);
   const edge = H.edge;
   P.face = Math.atan2(edge.point.x - P.pos.x, edge.point.z - P.pos.z);
   if (rig.marker) {
@@ -379,7 +390,7 @@ export function updateGrapple(dt, P, rig, hooks) {
     P.pos.z = H.pullFrom.z + dir.z * tug * 0.18;
     P.pos.y = H.pullFrom.y + tug * 0.12;
     H.hookPos.copy(edge.point);
-    setRope(rig, handOf(P, hooks), H.hookPos, 0.02, 0);
+    setRope(rig, liveHand(P, hooks), H.hookPos, 0.02, 0);
     rig.hook.position.copy(H.hookPos);
     aimHook(rig.hook, new THREE.Vector3(-edge.nx, -0.85, -edge.nz));
     rig.hook.visible = true;
@@ -402,7 +413,7 @@ export function updateGrapple(dt, P, rig, hooks) {
     P.pos.lerpVectors(a, b, ease);
     P.ground = false;
     H.hookPos.copy(edge.point);
-    setRope(rig, handOf(P, hooks), H.hookPos, 0.05 * (1 - ease), 0);
+    setRope(rig, liveHand(P, hooks), H.hookPos, 0.04 * (1 - ease), 0);
     rig.hook.position.copy(H.hookPos);
     aimHook(rig.hook, new THREE.Vector3(-edge.nx, -0.85, -edge.nz));
     rig.hook.visible = true;
@@ -415,11 +426,11 @@ export function updateGrapple(dt, P, rig, hooks) {
     const u = Math.min(1, H.t / MANTLE);
     riseCurve(P, H.mantleFrom, edge, u);
     H.hookPos.copy(edge.point);
-    setRope(rig, handOf(P, hooks), H.hookPos, 0.03, 0);
+    setRope(rig, liveHand(P, hooks), H.hookPos, 0.03, 0);
     rig.hook.position.copy(H.hookPos);
     aimHook(rig.hook, new THREE.Vector3(-edge.nx, -0.85, -edge.nz));
-    rig.hook.visible = u < 0.55;
-    if (u >= 0.55) {
+    rig.hook.visible = u < 0.42;
+    if (u >= 0.42) {
       rig.line.visible = false;
       if (rig.tube) rig.tube.visible = false;
       rig.hook.visible = false;
@@ -453,7 +464,7 @@ export function findLedge(P, colliders, missionId) {
     best = {
       point: new THREE.Vector3(x, top, z),
       stand: new THREE.Vector3(x - nx * 0.62, top, z - nz * 0.62),
-      hang: new THREE.Vector3(x + nx * 0.92, top - 1.18, z + nz * 0.92),
+      hang: new THREE.Vector3(x + nx * 0.92, Math.max(0.12, top - 1.62), z + nz * 0.92),
       nx, nz, top,
     };
   }
@@ -527,31 +538,33 @@ export function parkourShot(P) {
   const face = P.face || 0;
   const fx = Math.sin(face), fz = Math.cos(face);
   const rx = Math.cos(face), rz = -Math.sin(face);
-  const climb = !!(P.ledge || P.mantle || phase === 'swing' || phase === 'mantle');
+  const climb = !!(P.ledge || P.mantle || phase === 'swing' || phase === 'mantle' || phase === 'catch' || phase === 'pull');
   if (climb && edge) {
     const tx = -edge.nz, tz = edge.nx;
     const mantle = !!(P.mantle || phase === 'mantle');
+    const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.22, P.pos.z);
+    look.lerp(edge.point, mantle ? 0.22 : 0.34);
     return {
       pos: new THREE.Vector3(
-        P.pos.x + edge.nx * 2.85 + tx * 2.7,
-        Math.max(P.pos.y + 2.2, edge.top + (mantle ? 2.15 : 1.95)),
-        P.pos.z + edge.nz * 2.85 + tz * 2.7,
+        P.pos.x + edge.nx * 3.35 + tx * 2.55,
+        Math.max(P.pos.y + 2.45, edge.top + (mantle ? 2.35 : 2.05)),
+        P.pos.z + edge.nz * 3.35 + tz * 2.55,
       ),
-      look: new THREE.Vector3(P.pos.x, P.pos.y + 1.18, P.pos.z),
+      look,
     };
   }
   const close = phase === 'reach' || phase === 'twirl';
-  const flying = phase === 'throw' || phase === 'catch' || phase === 'pull';
-  const dist = close ? 3.7 : flying ? 4.6 : 4.05;
+  const flying = phase === 'throw';
+  const dist = close ? 3.55 : flying ? 4.85 : 4.05;
   const hook = P.hook && P.hook.hookPos;
   const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.28, P.pos.z);
-  if (flying && edge) look.set(edge.point.x, edge.point.y - 0.15, edge.point.z).lerp(P.pos, 0.28);
-  else if (hook) look.lerp(hook, close ? 0.22 : 0.16);
+  if (flying && edge) look.set(edge.point.x, edge.point.y - 0.1, edge.point.z).lerp(P.pos, 0.32);
+  else if (hook) look.lerp(hook, close ? 0.28 : 0.16);
   return {
     pos: new THREE.Vector3(
-      P.pos.x - fx * dist + rx * (flying ? 2.35 : 1.85),
-      P.pos.y + (phase === 'twirl' ? 2.05 : flying ? 2.35 : 1.78),
-      P.pos.z - fz * dist + rz * (flying ? 2.35 : 1.85),
+      P.pos.x - fx * dist + rx * (flying ? 2.55 : 1.95),
+      P.pos.y + (phase === 'twirl' ? 2.15 : flying ? 2.45 : 1.82),
+      P.pos.z - fz * dist + rz * (flying ? 2.55 : 1.95),
     ),
     look,
   };

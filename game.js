@@ -18,8 +18,8 @@ import { ARROWS, arrowById, drawPower } from './bow.js?v=1';
 import { createCameraRig, sphereSweep, insideSolid, stepArm, fadeOccluders, clearView, keepFramed } from './camera.js?v=6';
 import { diffOf, layoutOf, cutRoofGaps, restoreRoofs, routeRank } from './challenge.js?v=1';
 import { dressGuard, dressNinja, clothMaps } from './models.js?v=2';
-import { loadSamurai, mountSamurai, unmountSamurai, updateSamurai, samuraiReady, loadNinjaModel, mountPlayerNinja, updatePlayerNinja, ninjaModelReady, playerRightHand, playerHip } from './chars.js?v=23';
-import { createGrappleRig, edgeFor, beginGrapple, updateGrapple, findLedge, beginMantle, updateMantle, climbableHug, dropLedge, parkourShot, liftParkourCam, hideRig, syncGrappleHand, setGrappleMarker } from './grapple.js?v=23';
+import { loadSamurai, mountSamurai, unmountSamurai, updateSamurai, samuraiReady, loadNinjaModel, mountPlayerNinja, updatePlayerNinja, ninjaModelReady, playerRightHand, playerLeftHand, playerHip } from './chars.js?v=24';
+import { createGrappleRig, edgeFor, beginGrapple, updateGrapple, findLedge, beginMantle, updateMantle, climbableHug, dropLedge, parkourShot, liftParkourCam, hideRig, syncGrappleHand, setGrappleMarker } from './grapple.js?v=24';
 import { loadProgress, saveProgress, recordClear } from './progress.js?v=74';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
@@ -905,7 +905,7 @@ function doTakedown(g,kind){kind=kind||g._kill||'behind';g.ko=true;g.state='ko';
   hitStop=0.22;shake=0.45;gradePass.uniforms.hit.value=1;chainN=kind==='chain'?chainN+1:1;const nxt=chainN<3?guards.find(o=>!o.ko&&o!==g&&killContext(P,o,{chain:true})):null;cine={t:0,dur:nxt?0.28:killInfo(kind).dur,g,a:P.face+1.15};camera.fov=36;camera.updateProjectionMatrix();chainT=chainN<3?2.15:0;if(nxt){const step=Math.min(1.35,Math.hypot(nxt.g.position.x-P.pos.x,nxt.g.position.z-P.pos.z)*0.42);P.pos.x+=(nxt.g.position.x-P.pos.x)/(Math.hypot(nxt.g.position.x-P.pos.x,nxt.g.position.z-P.pos.z)||1)*step;P.pos.z+=(nxt.g.position.z-P.pos.z)/(Math.hypot(nxt.g.position.x-P.pos.x,nxt.g.position.z-P.pos.z)||1)*step;collide(P.pos,0.4,1.6);P.face=Math.atan2(nxt.g.position.x-P.pos.x,nxt.g.position.z-P.pos.z);}
   const p=g.g.position;emit(p.x,p.y+1.3,p.z,28,INKC,4.2,2.2);emit(p.x,p.y+1.4,p.z,14,PETALC,3,2.6);}
 function takedown(){const g=tdTarget();if(g){doTakedown(g,g._kill);return true;}if(!inFight()&&guards.some(o=>!o.ko&&o.g.position.distanceTo(P.pos)<4))toast(chainT>0?'Chain: strike the next unaware guard.':'Get closer — and sneak up from BEHIND!',1.2);return false;}
-function slash(){const u=ninja.userData;if(u.act&&u.act!=='slash')return;u.act='slash';u.actT=0;u.actDur=0.32;P.combo=P.comboT>0?P.combo+1:1;P.comboT=0.72;snd.sfx('slash');
+function slash(){const u=ninja.userData;if(u.act&&u.act!=='slash')return;u.act='slash';u.actT=0;u.actDur=0.46;P.combo=P.comboT>0?P.combo+1:1;P.comboT=0.72;snd.sfx('slash');
   let hit=null,bd=2.15;for(const g of guards){if(g.ko)continue;const d=Math.hypot(g.g.position.x-P.pos.x,g.g.position.z-P.pos.z);if(d>bd||Math.abs(g.g.position.y-P.pos.y)>1.6)continue;const fx=Math.sin(P.face),fz=Math.cos(P.face);const dx=g.g.position.x-P.pos.x,dz=g.g.position.z-P.pos.z;if(d>0.2&&(fx*dx+fz*dz)/d<0.15)continue;hit=g;bd=d;}
   if(!hit)return;hit.hp-=slashDamage(P.combo,hit.kind);hit.stun=0.28;hit.susp=1.05;hit.state='alert';hit.lastSeen.copy(P.pos);shake=Math.max(shake,0.22);pad.rumble(0.35,0.2,90);
   if(hit.hp<=0)doTakedown(hit,'behind');else toast((P.combo>1?'Combo '+P.combo+' · ':'')+(hit.spec.label||'Guard')+' reels.',0.8);}
@@ -1114,7 +1114,7 @@ function updateBow(dt){
   if(wantAim&&(mouseDraw||pad.state.down.use)){drawing=true;bowHeld=Math.min(1.2,bowHeld+dt);bowDraw=drawPower(bowHeld);}
   else if(drawing&&!mouseDraw&&!pad.state.down.use)releaseArrow();
   if(!wantAim&&drawing){drawing=false;bowHeld=0;bowDraw=0;}
-  bowMesh.visible=bowAim>0.2;if(bowMesh.visible){bowMesh.position.set(P.pos.x,P.pos.y+1.15,P.pos.z);bowMesh.rotation.y=P.face;}
+  bowMesh.visible=bowAim>0.2;if(bowMesh.visible){const hand=playerLeftHand(ninja);if(hand)bowMesh.position.copy(hand);else bowMesh.position.set(P.pos.x,P.pos.y+1.15,P.pos.z);bowMesh.rotation.y=P.face;}
   if($('bowRet'))$('bowRet').classList.toggle('hidden',bowAim<0.35);
   for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];a.t+=dt;
     if(!a.stuck){a.vel.y-=14*dt;a.m.position.addScaledVector(a.vel,dt);a.m.lookAt(a.m.position.clone().add(a.vel));
@@ -1163,7 +1163,7 @@ function update(dt){stats.time+=dt;P.inv=Math.max(0,P.inv-dt);P.dodge=Math.max(0
     const wall=P.ground&&!P.grap?wallNear(P.pos,colliders):null;
     P.hug=wall&&(P.crouch||keys.KeyZ||gp.down.lock)?wall:null;
     const peek=P.hug?cornerPeek(P.hug,P.pos,colliders):null;P.peek=peek?peek.side:0;
-    let sp=(P.crouch?3:6.5)*(wade?0.45:1)*(P.carry?0.62:1)*(P.hug?0.55:1)*(P.block?0.42:1)*analog;
+    let sp=(P.crouch?1.65:6.5)*(wade?0.45:1)*(P.carry?0.62:1)*(P.hug?0.55:1)*(P.block?0.42:1)*analog;
     P.vx=P.vx||0;P.vz=P.vz||0;
     if(duelT>0){f=0;s=0;}
     if(f||s){const fx=Math.sin(yaw),fz=Math.cos(yaw);let mx=fx*f-fz*s,mz=fz*f+fx*s;const l=Math.hypot(mx,mz);mx/=l;mz/=l;
