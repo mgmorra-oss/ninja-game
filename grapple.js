@@ -104,21 +104,34 @@ function colliderFor(target, colliders, missionId) {
   for (const c of colliders) {
     if (c.mission && c.mission !== missionId) continue;
     if (c.gapCut) continue;
-    if (target.x < c.minX - 0.55 || target.x > c.maxX + 0.55 || target.z < c.minZ - 0.55 || target.z > c.maxZ + 0.55) continue;
+    if (target.x < c.minX - 0.7 || target.x > c.maxX + 0.7 || target.z < c.minZ - 0.7 || target.z > c.maxZ + 0.7) continue;
     const top = c.top || 0;
     if (top < 1.2) continue;
     if (c.h) {
       const lip = localTop(c, THREE.MathUtils.clamp(target.x, c.minX, c.maxX));
-      // The curved roof is the visible lip. A hit on the wall just under it still belongs to that roof.
-      if (target.y > lip + 1.4 || target.y < (c.bot || 0) - 3.4) continue;
-      const score = Math.abs(target.y - lip) - 0.4;
+      // A hit anywhere on the wall under this roof belongs to the overhanging eave, even low on the wall.
+      if (target.y > lip + 1.6 || target.y < -0.4) continue;
+      const score = Math.abs(Math.min(target.y, lip) - lip) - 0.4;
       if (score < roofScore) { roofScore = score; roof = c; }
       continue;
     }
     if (target.y > top + 0.85 || target.y < (c.bot || 0) - 0.5) continue;
     if (!best || top < best.top) best = c;
   }
-  return roof || best;
+  if (roof) return roof;
+  // Flat roofs sit on their own slab. A wall hit still belongs to the slab above that wall.
+  let slab = null;
+  let slabScore = Infinity;
+  for (const c of colliders) {
+    if (c.mission && c.mission !== missionId) continue;
+    if (c.gapCut || c.h) continue;
+    if ((c.top || 0) < 2.2) continue;
+    if (target.x < c.minX - 0.35 || target.x > c.maxX + 0.35 || target.z < c.minZ - 0.35 || target.z > c.maxZ + 0.35) continue;
+    if (target.y > c.top + 1.2 || target.y < c.top - 6.5) continue;
+    const score = Math.abs(target.x - (c.minX + c.maxX) / 2) + Math.abs(target.z - (c.minZ + c.maxZ) / 2);
+    if (score < slabScore) { slabScore = score; slab = c; }
+  }
+  return slab || best;
 }
 
 function localTop(c, x) {
@@ -157,17 +170,18 @@ export function edgeFor(target, from, colliders, missionId) {
   for (const e of edges) {
     const d = Math.hypot(e.x - aimX, e.z - aimZ);
     const facing = (from.x - e.x) * e.nx + (from.z - e.z) * e.nz;
-    const score = d - Math.max(0, facing) * 0.04;
+    // Prefer the lip on the face that was hit, and the face the thrower is standing outside of.
+    const score = d - Math.max(0, facing) * 0.35;
     if (score < bestD) { bestD = score; pick = e; }
   }
   const lip = roofLip(c, pick.x, pick.z);
-  const standX = THREE.MathUtils.clamp(pick.x - pick.nx * 0.72, c.minX + 0.38, c.maxX - 0.38);
-  const standZ = THREE.MathUtils.clamp(pick.z - pick.nz * 0.72, c.minZ + 0.38, c.maxZ - 0.38);
+  const standX = THREE.MathUtils.clamp(pick.x - pick.nx * 0.78, c.minX + 0.42, c.maxX - 0.42);
+  const standZ = THREE.MathUtils.clamp(pick.z - pick.nz * 0.78, c.minZ + 0.42, c.maxZ - 0.42);
   const standY = localTop(c, standX);
   return {
     point: new THREE.Vector3(pick.x, lip + 0.03, pick.z),
     stand: new THREE.Vector3(standX, standY, standZ),
-    hang: new THREE.Vector3(pick.x + pick.nx * 1.18, Math.max(0.12, lip - 1.62), pick.z + pick.nz * 1.18),
+    hang: new THREE.Vector3(pick.x + pick.nx * 1.22, Math.max(0.12, lip - 1.48), pick.z + pick.nz * 1.22),
     nx: pick.nx, nz: pick.nz, top: lip, collider: c,
   };
 }
@@ -257,35 +271,40 @@ function setTwirlRope(rig, hand, hook, spin) {
   paintTube(rig, pts);
 }
 
+function surfaceAt(edge, x) {
+  if (edge.collider && edge.collider.h) return edge.collider.h(x);
+  return edge.stand.y;
+}
+
 function clearRise(edge) {
   return {
-    x: edge.point.x + edge.nx * 0.78,
-    z: edge.point.z + edge.nz * 0.78,
+    x: edge.point.x + edge.nx * 1.18,
+    z: edge.point.z + edge.nz * 1.18,
   };
 }
 
 function riseCurve(P, from, edge, u) {
   const clear = clearRise(edge);
-  const lipY = edge.top + 0.03;
+  const standSurf = surfaceAt(edge, edge.stand.x);
+  const crest = Math.max(edge.top, standSurf) + 0.92;
   const ease = (k) => k * k * (3 - 2 * k);
-  if (u < 0.58) {
-    const e = ease(u / 0.58);
+  if (u < 0.52) {
+    // Stay outside the lip until the feet are above the roof.
+    const e = ease(u / 0.52);
     P.pos.x = from.x + (clear.x - from.x) * e;
     P.pos.z = from.z + (clear.z - from.z) * e;
-    P.pos.y = from.y + (lipY + 0.08 - from.y) * e;
-  } else if (u < 0.82) {
-    const e = ease((u - 0.58) / 0.24);
-    P.pos.x = clear.x + (edge.stand.x - clear.x) * e * 0.35;
-    P.pos.z = clear.z + (edge.stand.z - clear.z) * e * 0.35;
-    P.pos.y = lipY + 0.08 + 0.42 * e;
+    P.pos.y = from.y + (crest - from.y) * e;
+  } else if (u < 0.84) {
+    const e = ease((u - 0.52) / 0.32);
+    P.pos.x = clear.x + (edge.stand.x - clear.x) * e;
+    P.pos.z = clear.z + (edge.stand.z - clear.z) * e;
+    const floor = surfaceAt(edge, P.pos.x) + 0.1;
+    P.pos.y = Math.max(floor, crest + (standSurf + 0.1 - crest) * e);
   } else {
-    const e = ease((u - 0.82) / 0.18);
-    const midX = clear.x + (edge.stand.x - clear.x) * 0.35;
-    const midZ = clear.z + (edge.stand.z - clear.z) * 0.35;
-    P.pos.x = midX + (edge.stand.x - midX) * e;
-    P.pos.z = midZ + (edge.stand.z - midZ) * e;
-    const surface = edge.collider && edge.collider.h ? edge.collider.h(P.pos.x) : edge.stand.y;
-    P.pos.y = (lipY + 0.50) + (surface - (lipY + 0.50)) * e;
+    const e = ease((u - 0.84) / 0.16);
+    P.pos.x = edge.stand.x;
+    P.pos.z = edge.stand.z;
+    P.pos.y = (standSurf + 0.1) + (standSurf - (standSurf + 0.1)) * e;
   }
 }
 
