@@ -2,22 +2,25 @@
 // Japanese titles are ordinary place words, not borrowed franchise names.
 
 export const RANKS = [
-  { id: 'kage', jp: '影の師', en: 'Shadow Master', test: (s) => s.spotted === 0 && s.kills <= 1 },
-  { id: 'tsuki', jp: '月の達人', en: 'Moon Adept', test: (s) => s.spotted === 0 },
-  { id: 'yoru', jp: '夜歩き', en: 'Night Walker', test: (s) => s.spotted <= 2 },
-  { id: 'minarai', jp: '見習い', en: 'Apprentice', test: () => true }
+  { id: 'grand', jp: '忍者の極み', en: 'Grand Master', test: (s) => s.spotted === 0 && (s.bodiesFound || 0) === 0 && (s.alerts || 0) === 0 && s.kills <= 2 },
+  { id: 'master', jp: '師範', en: 'Master Ninja', test: (s) => s.spotted === 0 && (s.bodiesFound || 0) === 0 },
+  { id: 'expert', jp: '達者', en: 'Expert Ninja', test: (s) => s.spotted === 0 },
+  { id: 'ninja', jp: '忍び', en: 'Ninja', test: (s) => s.spotted <= 2 && (s.bodiesFound || 0) <= 1 },
+  { id: 'thief', jp: '盗賊', en: 'Thief', test: () => true }
 ];
 
 export function rankForMission(stats, won) {
-  if (!won) return { jp: '皿洗い', en: 'Dish-Washing Ninja', sub: 'Captured. The pots will not scrub themselves.' };
+  if (!won) return { id: 'caught', jp: '捕縛', en: 'Caught', sub: 'The watch has you. The night keeps the objective.' };
   const hit = RANKS.find((r) => r.test(stats)) || RANKS[RANKS.length - 1];
-  const sub = hit.id === 'kage'
-    ? 'Unseen, almost unused steel. The night kept your secret.'
-    : hit.id === 'tsuki'
-      ? 'No alarm. The moon is the only witness.'
-      : hit.id === 'yoru'
-        ? 'A few shouts. You still finished the work.'
-        : 'Loud, but the objective is done. Walk quieter next time.';
+  const sub = hit.id === 'grand'
+    ? 'Unseen, bodies hidden, steel used with care. The night kept your name.'
+    : hit.id === 'master'
+      ? 'No alarm and no body left for the watch. A clean night.'
+      : hit.id === 'expert'
+        ? 'No alarm. Hide the fallen next time and the higher rank is yours.'
+        : hit.id === 'ninja'
+          ? 'A few shouts. The work is done, but the street remembers.'
+          : 'Loud work. Plan the route, hide the bodies, and walk quieter.';
   return { ...hit, sub };
 }
 

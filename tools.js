@@ -9,10 +9,11 @@ export const TOOLS = {
   star: { id: 'star', jp: '手裏剣', en: 'Shuriken', max: 4, hint: 'A thrown blade for a loud, direct hit.' },
   kunai: { id: 'kunai', jp: '苦無', en: 'Kunai', max: 4, hint: 'A quieter throw. Nearby guards barely hear it.' },
   sticky: { id: 'sticky', jp: '粘着玉', en: 'Sticky bomb', max: 2, hint: 'Sticks, then bursts and stuns anyone close.' },
-  decoy: { id: 'decoy', jp: '風鈴', en: 'Wind chime', max: 2, hint: 'A ringing lure that draws a search.' }
+  decoy: { id: 'decoy', jp: '風鈴', en: 'Wind chime', max: 2, hint: 'A ringing lure that draws a search.' },
+  coin: { id: 'coin', jp: '銭', en: 'Coin', max: 4, hint: 'A small toss. Guards look toward the clink.' }
 };
 
-export const LOADOUT_IDS = ['pebble', 'caltrop', 'smoke', 'rice', 'star', 'kunai', 'sticky', 'decoy'];
+export const LOADOUT_IDS = ['pebble', 'caltrop', 'smoke', 'rice', 'star', 'kunai', 'sticky', 'decoy', 'coin'];
 
 export function defaultLoadout() {
   return ['pebble', 'smoke', 'star'];

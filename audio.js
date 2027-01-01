@@ -189,6 +189,10 @@ export class Sound {
     if(name==='kunai'){ this.noiseHit(t,0.08,0.05,1800,'bandpass'); }
     if(name==='chime'){ this.rin(N(17),t,0.12,B); this.rin(N(15),t+0.18,0.08,B); }
     if(name==='huh') this.koto(N(11),t,0.35,{bus:B,bend:0.05});
+    if(name==='whistle'){ this.shakuhachi(N(15),t,0.28,0.16,{slide:0.04,meri:1}); this.shakuhachi(N(17),t+0.16,0.22,0.12,{slide:0.03}); }
+    if(name==='coin'){ this.rin(N(18),t,0.08,B); this.noiseHit(t,0.08,0.06,2400,'bandpass'); }
+    if(name==='snuff') this.noiseHit(t,0.16,0.18,900,'lowpass');
+    if(name==='crawl') this.noiseHit(t,0.04,0.1,500,'bandpass');
     if(name==='alert'){ this.taiko(t,1,45,B); this.ka(t+0.09,0.3); this.koto(N(10),t,0.4,{bus:B,bright:1}); this.koto(N(11),t+0.02,0.4,{bus:B,bright:1}); }
     if(name==='hurt') { tone(300,100,0.3,'sawtooth',0.12); this.taiko(t,0.7,50,B); }
     if(name==='scroll'){ [10,12,13,15,17].forEach((k,i)=>this.koto(N(k),t+i*0.09,0.35,{bus:B})); this.rin(N(15),t+0.45,0.15,B); }
