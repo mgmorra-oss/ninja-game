@@ -11,6 +11,23 @@ const TINT = {
   archer: 0xb7d0b0,
 };
 
+// Natural ground speeds measured from the retargeted in-place cycles (two steps).
+const STRIDE = {
+  walk: 0.69,
+  jog: 1.76,
+  sprint: 2.5,
+  'walk-stealth': 0.88,
+  'run-stealth': 4.27,
+  'crouch-walk': 0.6,
+  'walk-cautious': 0.82,
+};
+
+const LOOPING = new Set([
+  'idle-a', 'walk', 'jog', 'sprint', 'walk-stealth', 'run-stealth',
+  'crouch-idle', 'crouch-walk', 'walk-cautious', 'fight-idle',
+  'jump-air', 'freefall', 'ledge-hang', 'rope-hang', 'bow-hold', 'climb-wall',
+]);
+
 let pack = null;
 let loading = null;
 
@@ -30,6 +47,45 @@ export function loadSamurai() {
 
 function clip(gltf, name) {
   return gltf.animations.find((a) => a.name === name) || gltf.animations[0];
+}
+
+function makeActions(mixer, gltf, names) {
+  const actions = {};
+  names.forEach((name) => {
+    const found = gltf.animations.find((a) => a.name === name);
+    if (!found) return;
+    const action = mixer.clipAction(found);
+    action.enabled = true;
+    action.setEffectiveWeight(0);
+    action.play();
+    actions[name] = action;
+  });
+  return actions;
+}
+
+function fadeTo(rig, name, dur = 0.18) {
+  if (!rig.actions[name]) name = rig.actions['idle-a'] ? 'idle-a' : Object.keys(rig.actions)[0];
+  if (!name || rig.current === name) return;
+  const next = rig.actions[name];
+  const prev = rig.actions[rig.current];
+  next.enabled = true;
+  next.setEffectiveTimeScale(1);
+  next.setEffectiveWeight(1);
+  if (LOOPING.has(name)) next.setLoop(THREE.LoopRepeat, Infinity);
+  else {
+    next.setLoop(THREE.LoopOnce, 1);
+    next.clampWhenFinished = true;
+  }
+  next.play();
+  if (prev && prev !== next) prev.crossFadeTo(next, dur, false);
+  else next.reset().fadeIn(dur).play();
+  rig.current = name;
+}
+
+function strideRate(name, speed) {
+  const nat = STRIDE[name];
+  if (!nat) return 1;
+  return THREE.MathUtils.clamp(speed / nat, 0.7, 4.2);
 }
 
 export function mountSamurai(g, kind) {
@@ -58,15 +114,10 @@ export function mountSamurai(g, kind) {
     }
   });
   const mixer = new THREE.AnimationMixer(root);
-  const actions = {
-    idle: mixer.clipAction(clip(pack, 'idle-a')),
-    walk: mixer.clipAction(clip(pack, 'walk')),
-    run: mixer.clipAction(clip(pack, 'jog')),
-  };
-  Object.values(actions).forEach((a) => { a.enabled = true; a.setEffectiveWeight(0); a.play(); });
-  actions.idle.setEffectiveWeight(1);
+  const actions = makeActions(mixer, pack, ['idle-a', 'walk', 'jog', 'sprint', 'walk-cautious', 'fight-idle']);
+  if (actions['idle-a']) actions['idle-a'].setEffectiveWeight(1);
   g.g.add(root);
-  g.rig = { root, mixer, actions, kind, current: 'idle' };
+  g.rig = { root, mixer, actions, kind, current: 'idle-a' };
   g.body.visible = false;
   dressSamuraiGear(g, kind);
   return true;
@@ -89,14 +140,14 @@ export function updateSamurai(g, dt, speed) {
   }
   rig.root.rotation.z = 0;
   rig.root.position.y = 0;
-  const want = speed > 2.4 ? 'run' : speed > 0.25 ? 'walk' : 'idle';
-  if (want !== rig.current) {
-    rig.actions[rig.current].fadeOut(0.18);
-    rig.actions[want].reset().fadeIn(0.18).play();
-    rig.current = want;
-  }
-  const rate = want === 'walk' ? THREE.MathUtils.clamp(speed / 1.4, 0.7, 1.5) : want === 'run' ? THREE.MathUtils.clamp(speed / 3.2, 0.8, 1.6) : 1;
-  rig.actions[want].setEffectiveTimeScale(rate);
+  let want = 'idle-a';
+  if (speed > 3.6 && rig.actions.sprint) want = 'sprint';
+  else if (speed > 2.2 && rig.actions.jog) want = 'jog';
+  else if (speed > 0.22) want = rig.actions['walk-cautious'] && speed < 1.5 ? 'walk-cautious' : 'walk';
+  fadeTo(rig, want, 0.2);
+  const action = rig.actions[rig.current];
+  if (action && STRIDE[rig.current]) action.setEffectiveTimeScale(strideRate(rig.current, speed));
+  else if (action) action.setEffectiveTimeScale(1);
   rig.mixer.update(dt);
 }
 
@@ -121,6 +172,12 @@ export function loadNinjaModel() {
 
 export function ninjaModelReady() { return !!ninjaPack; }
 
+function bone(root, name) {
+  let found = null;
+  root.traverse((o) => { if (!found && o.name === name) found = o; });
+  return found;
+}
+
 export function playerRightHand(ninja, out) {
   const hero = ninja && ninja.userData.hero;
   if (!hero) return null;
@@ -136,11 +193,7 @@ export function playerHip(ninja, out) {
   const hips = bone(hero.root, 'Hips');
   if (!hips) return null;
   hero.root.updateWorldMatrix(true, true);
-  const p = hips.getWorldPosition(out || new THREE.Vector3());
-  p.y += 0.04;
-  p.x -= Math.sin(ninja.rotation.y) * 0.08;
-  p.z -= Math.cos(ninja.rotation.y) * 0.08;
-  return p;
+  return hips.getWorldPosition(out || new THREE.Vector3());
 }
 
 function paintBody(root, lift) {
@@ -167,25 +220,13 @@ function paintBody(root, lift) {
   });
 }
 
-function bone(root, name) {
-  let found = null;
-  root.traverse((o) => { if (!found && o.name === name) found = o; });
-  return found;
-}
-
-function makeActions(mixer, gltf, names) {
-  const actions = {};
-  names.forEach((name) => {
-    const clip = gltf.animations.find((a) => a.name === name);
-    if (!clip) return;
-    const action = mixer.clipAction(clip);
-    action.enabled = true;
-    action.setEffectiveWeight(0);
-    action.play();
-    actions[name] = action;
-  });
-  return actions;
-}
+const NINJA_CLIPS = [
+  'idle-a', 'walk', 'jog', 'sprint', 'walk-stealth', 'run-stealth',
+  'crouch-idle', 'crouch-walk', 'jump-start', 'jump-air', 'jump-land',
+  'jump-running', 'ninjajump-land', 'jump-2', 'backflip', 'freefall',
+  'punch-cross', 'slash', 'fight-idle', 'bow-pull', 'bow-hold', 'bow-release',
+  'ledge-hang', 'ledge-climb-up', 'rope-hang', 'climb-wall',
+];
 
 export function mountPlayerNinja(ninja) {
   if (!ninjaPack || !ninja || ninja.userData.hero) return !!ninja.userData.hero;
@@ -193,7 +234,7 @@ export function mountPlayerNinja(ninja) {
   root.scale.setScalar(0.98);
   paintBody(root, 0x2c3448);
   const mixer = new THREE.AnimationMixer(root);
-  const actions = makeActions(mixer, ninjaPack, ['idle-a', 'walk', 'jog', 'jump-2', 'backflip', 'punch-cross']);
+  const actions = makeActions(mixer, ninjaPack, NINJA_CLIPS);
   if (actions['idle-a']) actions['idle-a'].setEffectiveWeight(1);
   const coil = new THREE.Group();
   const rope = new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 0.85 });
@@ -216,16 +257,48 @@ export function mountPlayerNinja(ninja) {
   ninja.traverse((o) => {
     if (o.isMesh && !o.userData.rigged) o.visible = false;
   });
-  ninja.userData.hero = { root, mixer, actions, current: 'idle-a', coil };
+  ninja.userData.hero = { root, mixer, actions, current: 'idle-a', coil, bowHeld: 0 };
   return true;
 }
 
-function fadeTo(hero, name, dur = 0.16) {
-  if (!hero.actions[name] || hero.current === name) return;
-  const prev = hero.actions[hero.current];
-  if (prev) prev.fadeOut(dur);
-  hero.actions[name].reset().fadeIn(dur).play();
-  hero.current = name;
+function pickNinjaClip(ninja, env) {
+  const hero = ninja.userData.hero;
+  const P = env.P;
+  const speed = Math.hypot(P.vx || 0, P.vz || 0);
+  const act = ninja.userData.act;
+  const bow = env.bow || { aim: 0, draw: 0 };
+  const phase = P.hook && P.hook.phase;
+  const has = (name) => !!hero.actions[name];
+
+  if (P.mantle || phase === 'mantle') return has('ledge-climb-up') ? 'ledge-climb-up' : 'idle-a';
+  if (P.ledge || phase === 'swing') return has(phase === 'swing' ? 'rope-hang' : 'ledge-hang') ? (phase === 'swing' ? 'rope-hang' : 'ledge-hang') : 'idle-a';
+  if (phase === 'reach' || phase === 'twirl' || phase === 'throw' || phase === 'catch' || phase === 'pull') {
+    return has('fight-idle') ? 'fight-idle' : 'idle-a';
+  }
+  if (ninja.userData.flipT != null && has('backflip')) return 'backflip';
+  if ((act === 'slash' || act === 'strike') && has('slash')) return 'slash';
+  if ((act === 'slash' || act === 'strike') && has('punch-cross')) return 'punch-cross';
+  if (P.roll > 0 && has('ninjajump-land')) return 'ninjajump-land';
+  if (bow.aim > 0.2) {
+    if (bow.draw > 0.08 && has('bow-hold')) return 'bow-hold';
+    if (has('bow-pull')) return 'bow-pull';
+  }
+  if (!P.ground) {
+    if ((P.vy || 0) > 1.2 && has('jump-start')) return 'jump-start';
+    if (has('jump-air')) return 'jump-air';
+    if (has('freefall')) return 'freefall';
+    return has('jump-2') ? 'jump-2' : 'idle-a';
+  }
+  if ((P.landT || 0) > 0.04 && has('jump-land')) return 'jump-land';
+  if (P.crouch) {
+    if (speed > 0.28) return has('crouch-walk') ? 'crouch-walk' : 'walk';
+    return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
+  }
+  if (P.hug && speed > 0.2 && has('walk-stealth')) return 'walk-stealth';
+  if (speed > 5.1 && has('sprint')) return 'sprint';
+  if (speed > 3.3 && has('jog')) return 'jog';
+  if (speed > 0.28) return has('walk-stealth') && speed < 2.2 ? 'walk-stealth' : 'walk';
+  return 'idle-a';
 }
 
 export function updatePlayerNinja(ninja, dt, env) {
@@ -233,119 +306,42 @@ export function updatePlayerNinja(ninja, dt, env) {
   if (!hero) return false;
   const P = env.P;
   const speed = Math.hypot(P.vx || 0, P.vz || 0);
-  const act = ninja.userData.act;
-  let want = 'idle-a';
-  if (ninja.userData.flipT != null && hero.actions.backflip) want = 'backflip';
-  else if ((act === 'slash' || act === 'strike') && hero.actions['punch-cross']) want = 'punch-cross';
-  else if ((P.hook || P.ledge || P.mantle || P.roll > 0) && hero.actions['idle-a']) want = 'idle-a';
-  else if (!P.ground && hero.actions['jump-2']) want = 'jump-2';
-  else if (speed > 4.2) want = 'jog';
-  else if (speed > 0.28) want = 'walk';
-  fadeTo(hero, want, want === 'punch-cross' || want === 'backflip' ? 0.08 : 0.16);
+  const want = pickNinjaClip(ninja, env);
+  const blend = (want === 'slash' || want === 'punch-cross' || want === 'backflip' || want === 'jump-land') ? 0.08 : 0.16;
+  fadeTo(hero, want, blend);
+
   const action = hero.actions[hero.current];
   if (action) {
-    const rate = hero.current === 'walk' ? THREE.MathUtils.clamp(speed / 1.5, 0.75, 1.55)
-      : hero.current === 'jog' ? THREE.MathUtils.clamp(speed / 5.2, 0.85, 1.45)
-      : hero.current === 'punch-cross' ? 1.35 : 1;
-    action.setEffectiveTimeScale(rate);
-    if (hero.current === 'punch-cross' || hero.current === 'backflip' || hero.current === 'jump-2') {
-      action.setLoop(THREE.LoopOnce, 1);
-      action.clampWhenFinished = hero.current !== 'jump-2';
-    } else action.setLoop(THREE.LoopRepeat, Infinity);
+    if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.35)));
+    else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.15);
+    else if (hero.current === 'ledge-climb-up') {
+      const dur = (P.mantle && P.mantle.dur) || (P.hook && 0.72) || 0.72;
+      const clipDur = action.getClip().duration || 1;
+      action.setEffectiveTimeScale(clipDur / Math.max(0.35, dur));
+    } else if (hero.current === 'jump-land' || hero.current === 'ninjajump-land') {
+      action.setEffectiveTimeScale(1.25);
+    } else action.setEffectiveTimeScale(1);
+
+    if (hero.current === 'bow-hold' || hero.current === 'bow-pull') {
+      const clipDur = action.getClip().duration || 1;
+      const draw = THREE.MathUtils.clamp((env.bow && env.bow.draw) || 0, 0, 1);
+      action.paused = hero.current === 'bow-hold';
+      if (hero.current === 'bow-hold') action.time = draw * clipDur * 0.85;
+    } else action.paused = false;
+
+    if (hero.current === 'ledge-climb-up' && (P.mantle || (P.hook && P.hook.phase === 'mantle'))) {
+      const u = P.mantle
+        ? Math.min(1, P.mantle.t / (P.mantle.dur || 0.72))
+        : Math.min(1, (P.hook.t || 0) / 0.72);
+      action.paused = true;
+      action.time = u * (action.getClip().duration || 1);
+    }
   }
+
   hero.mixer.update(dt);
 
-  const crouch = P.crouch ? 1 : 0;
-  const bow = env.bow || { aim: 0, draw: 0 };
-  const hips = bone(hero.root, 'Hips');
-  const lleg = bone(hero.root, 'LeftUpperLeg');
-  const rleg = bone(hero.root, 'RightUpperLeg');
-  const lknee = bone(hero.root, 'LeftLowerLeg');
-  const rknee = bone(hero.root, 'RightLowerLeg');
-  const larm = bone(hero.root, 'LeftUpperArm');
-  const rarm = bone(hero.root, 'RightUpperArm');
-  const lfore = bone(hero.root, 'LeftLowerArm');
-  const rfore = bone(hero.root, 'RightLowerArm');
-  const chest = bone(hero.root, 'Chest');
   if (hero.coil) hero.coil.visible = !(P.hook || P.ledge || P.mantle);
-  if (hips && crouch) hips.position.y -= 0.28 * crouch;
-  if (lleg && crouch) lleg.rotation.x += 0.85 * crouch;
-  if (rleg && crouch) rleg.rotation.x += 0.85 * crouch;
-  if (lknee && crouch) lknee.rotation.x -= 1.25 * crouch;
-  if (rknee && crouch) rknee.rotation.x -= 1.25 * crouch;
-  if (chest && P.hug) chest.rotation.y += 0.35;
-  if (bow.aim > 0.05 && larm && rarm) {
-    larm.rotation.x -= 1.15 * bow.aim;
-    rarm.rotation.x -= (0.7 + bow.draw * 0.7) * bow.aim;
-    if (lfore) lfore.rotation.x -= 0.2 * bow.aim;
-    if (rfore) rfore.rotation.x -= (0.4 + bow.draw * 0.5) * bow.aim;
-  }
-  const phase = P.hook && P.hook.phase;
-  if (phase === 'reach' && rarm) {
-    const u = Math.min(1, (P.hook.t || 0) / 0.34);
-    rarm.rotation.x += 1.15 - u * 0.35;
-    rarm.rotation.z -= 0.72;
-    if (rfore) rfore.rotation.x -= 1.45 - u * 0.25;
-    if (chest) chest.rotation.x += 0.28;
-    if (chest) chest.rotation.y -= 0.22;
-    if (hips) hips.rotation.y -= 0.12;
-  } else if (phase === 'twirl' && rarm) {
-    const spin = P.hook.spin || 0;
-    rarm.rotation.x -= 2.55;
-    rarm.rotation.z -= 0.35 + Math.sin(spin) * 0.42;
-    rarm.rotation.y += Math.cos(spin) * 0.38;
-    if (rfore) rfore.rotation.x -= 0.28 + Math.sin(spin) * 0.18;
-    if (chest) chest.rotation.y += Math.sin(spin) * 0.22;
-    if (hips) hips.rotation.y += Math.sin(spin) * 0.1;
-  } else if ((phase === 'throw' || phase === 'catch' || phase === 'pull') && rarm) {
-    rarm.rotation.x -= 2.45;
-    rarm.rotation.z -= 0.18;
-    if (rfore) rfore.rotation.x -= 0.22;
-    if (chest) chest.rotation.x -= 0.28;
-    if (larm) larm.rotation.x -= 0.55;
-  } else if ((phase === 'swing' || P.ledge) && larm && rarm) {
-    larm.rotation.x -= 2.95;
-    rarm.rotation.x -= 2.95;
-    if (lfore) lfore.rotation.x -= 0.55;
-    if (rfore) rfore.rotation.x -= 0.55;
-    if (chest) chest.rotation.x -= 0.28;
-    if (hips) hips.rotation.x += 0.18;
-    if (lleg) lleg.rotation.x += 0.85;
-    if (rleg) rleg.rotation.x += 0.7;
-    if (lknee) lknee.rotation.x -= 1.2;
-    if (rknee) rknee.rotation.x -= 1.05;
-  } else if ((phase === 'mantle' || P.mantle) && larm && rarm) {
-    const rise = P.mantle ? Math.min(1, P.mantle.t / (P.mantle.dur || 0.52)) : Math.min(1, (P.hook && P.hook.t || 0) / 0.52);
-    const pull = 1 - rise;
-    larm.rotation.x -= 2.35 + pull * 0.55;
-    rarm.rotation.x -= 2.45 + pull * 0.45;
-    larm.rotation.z += 0.18;
-    rarm.rotation.z -= 0.18;
-    if (lfore) lfore.rotation.x -= 0.95 * pull + 0.28;
-    if (rfore) rfore.rotation.x -= 1.0 * pull + 0.24;
-    if (chest) chest.rotation.x += 0.42 * pull - 0.04;
-    if (hips) hips.position.y -= 0.22 * pull;
-    if (lleg) lleg.rotation.x += 1.35 * pull + 0.2;
-    if (rleg) rleg.rotation.x += 0.55 + 0.7 * pull;
-    if (lknee) lknee.rotation.x -= 1.55 * pull + 0.25;
-    if (rknee) rknee.rotation.x -= 0.85 * pull + 0.15;
-  } else if (P.grap && rarm) {
-    rarm.rotation.x -= 1.6;
-    if (rfore) rfore.rotation.x -= 0.3;
-  }
-  if (P.roll > 0 && hero.root) {
-    const k = 1 - P.roll / 0.56;
-    const tuck = Math.sin(Math.min(1, k) * Math.PI);
-    hero.root.rotation.x = tuck * 0.85;
-    if (hips) hips.position.y -= tuck * 0.38;
-    if (lleg) lleg.rotation.x += tuck * 1.05;
-    if (rleg) rleg.rotation.x += tuck * 0.85;
-    if (lknee) lknee.rotation.x -= tuck * 1.45;
-    if (rknee) rknee.rotation.x -= tuck * 1.35;
-    if (larm) larm.rotation.x -= tuck * 0.55;
-    if (rarm) rarm.rotation.x -= tuck * 0.7;
-    if (chest) chest.rotation.x += tuck * 0.28;
-  } else if (hero.root) hero.root.rotation.x = 0;
+  if (hero.root) hero.root.rotation.x = 0;
   return true;
 }
 
