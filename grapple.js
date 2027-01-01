@@ -150,7 +150,7 @@ export function edgeFor(target, from, colliders, missionId) {
   return {
     point: new THREE.Vector3(pick.x, lip + 0.03, pick.z),
     stand: new THREE.Vector3(standX, standY, standZ),
-    hang: new THREE.Vector3(pick.x + pick.nx * 0.92, lip - 1.18, pick.z + pick.nz * 0.92),
+    hang: new THREE.Vector3(pick.x + pick.nx * 1.08, lip - 1.18, pick.z + pick.nz * 1.08),
     nx: pick.nx, nz: pick.nz, top: lip, collider: c,
   };
 }
@@ -175,6 +175,7 @@ export function beginGrapple(P, target, edge) {
   P.ground = true;
   P.hug = null;
   P.ledge = null;
+  P.mantle = null;
 }
 
 function handOf(P, hooks) {
@@ -193,6 +194,11 @@ function paintTube(rig, pts) {
   rig.line.visible = false;
   if (!rig.tube) {
     rig.line.visible = true;
+    return;
+  }
+  const span = pts[0].distanceTo(pts[pts.length - 1]);
+  if (span < 0.04) {
+    rig.tube.visible = false;
     return;
   }
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
@@ -232,8 +238,8 @@ function setTwirlRope(rig, hand, hook, spin) {
 
 function clearRise(edge) {
   return {
-    x: edge.point.x + edge.nx * 0.92,
-    z: edge.point.z + edge.nz * 0.92,
+    x: edge.point.x + edge.nx * 1.08,
+    z: edge.point.z + edge.nz * 1.08,
   };
 }
 
@@ -294,7 +300,9 @@ export function updateGrapple(dt, P, rig, hooks) {
   if (H.phase === 'reach') {
     const u = Math.min(1, H.t / REACH);
     H.hookPos.copy(hand);
-    H.hookPos.y += 0.02;
+    H.hookPos.y += 0.05;
+    H.hookPos.x += Math.sin(P.face || 0) * 0.06;
+    H.hookPos.z += Math.cos(P.face || 0) * 0.06;
     setRope(rig, hand, H.hookPos, 0.01, 0);
     rig.hook.visible = true;
     rig.hook.position.copy(H.hookPos);
@@ -537,6 +545,7 @@ export function syncGrappleHand(P, rig, hand, hip) {
   const phase = P.hook.phase;
   if (phase === 'reach') {
     P.hook.hookPos.copy(hand);
+    P.hook.hookPos.y += 0.05;
     setRope(rig, hand, P.hook.hookPos, 0.01, 0);
     rig.hook.position.copy(P.hook.hookPos);
     rig.hook.visible = true;
