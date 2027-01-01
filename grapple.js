@@ -24,7 +24,7 @@ export function createGrappleRig(scene) {
     color: 0xb08958, roughness: 0.9, metalness: 0.02,
     emissive: 0x2a1c0c, emissiveIntensity: 0.08,
   });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.055, 6, false), ropeMat);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.072, 6, false), ropeMat);
   tube.visible = false;
   tube.frustumCulled = false;
   tube.castShadow = true;
@@ -33,41 +33,44 @@ export function createGrappleRig(scene) {
   const hook = new THREE.Group();
   hook.userData.dyn = 1;
   const steel = new THREE.MeshStandardMaterial({
-    color: 0xe4eef4, roughness: 0.28, metalness: 0.72,
-    emissive: 0x8aa0b0, emissiveIntensity: 0.55,
+    color: 0xf2f7fb, roughness: 0.22, metalness: 0.78,
+    emissive: 0xb7c8d6, emissiveIntensity: 0.72,
   });
   const hemp = new THREE.MeshStandardMaterial({ color: 0xc4ae86, roughness: 0.9, metalness: 0.02 });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.36, 8), steel);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.42, 8), steel);
   hook.add(shaft);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.01, 7, 12), steel);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 7, 12), steel);
   ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.18;
+  ring.position.y = 0.22;
   hook.add(ring);
   for (let i = 0; i < 3; i++) {
-    const claw = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.014, 6, 12, Math.PI * 0.78), steel);
+    const claw = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 6, 12, Math.PI * 0.82), steel);
     claw.rotation.y = (i / 3) * Math.PI * 2;
     claw.rotation.x = 1.05;
-    claw.position.y = -0.14;
+    claw.position.y = -0.16;
     hook.add(claw);
   }
-  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.08, 7), hemp);
-  wrap.position.y = 0.22;
+  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 7), hemp);
+  wrap.position.y = 0.26;
   hook.add(wrap);
-  hook.scale.setScalar(1.7);
+  hook.scale.setScalar(1.35);
   hook.traverse((o) => { o.userData.dyn = 1; o.frustumCulled = false; });
   hook.visible = false;
   scene.add(hook);
 
   const marker = new THREE.Group();
   marker.userData.dyn = 1;
-  const markMat = new THREE.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: 0.92, depthTest: false });
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 8, 24), markMat);
+  const markMat = new THREE.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: 0.95, depthTest: false });
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 8, 28), markMat);
   halo.rotation.x = Math.PI / 2;
   marker.add(halo);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.15, 6), new THREE.MeshBasicMaterial({ color: 0xffb08a, transparent: true, opacity: 0.85, depthTest: false }));
-  beam.position.y = 0.55;
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: 0.95, depthTest: false }));
+  inner.rotation.x = Math.PI / 2;
+  marker.add(inner);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.45, 6), new THREE.MeshBasicMaterial({ color: 0xffb08a, transparent: true, opacity: 0.9, depthTest: false }));
+  beam.position.y = 0.72;
   marker.add(beam);
-  const pip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8, depthTest: false }));
+  const pip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8, depthTest: false }));
   marker.add(pip);
   marker.visible = false;
   marker.renderOrder = 8;
@@ -216,7 +219,7 @@ function paintTube(rig, pts) {
     return;
   }
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
-  const next = new THREE.TubeGeometry(curve, 28, 0.055, 6, false);
+  const next = new THREE.TubeGeometry(curve, 28, 0.072, 6, false);
   rig.tube.geometry.dispose();
   rig.tube.geometry = next;
   rig.tube.visible = true;
@@ -538,15 +541,17 @@ export function parkourShot(P) {
     };
   }
   const close = phase === 'reach' || phase === 'twirl';
-  const dist = close ? 3.7 : 4.05;
+  const flying = phase === 'throw' || phase === 'catch' || phase === 'pull';
+  const dist = close ? 3.7 : flying ? 4.6 : 4.05;
   const hook = P.hook && P.hook.hookPos;
   const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.28, P.pos.z);
-  if (hook) look.lerp(hook, close ? 0.22 : 0.16);
+  if (flying && edge) look.set(edge.point.x, edge.point.y - 0.15, edge.point.z).lerp(P.pos, 0.28);
+  else if (hook) look.lerp(hook, close ? 0.22 : 0.16);
   return {
     pos: new THREE.Vector3(
-      P.pos.x - fx * dist + rx * 1.85,
-      P.pos.y + (phase === 'twirl' ? 2.05 : 1.78),
-      P.pos.z - fz * dist + rz * 1.85,
+      P.pos.x - fx * dist + rx * (flying ? 2.35 : 1.85),
+      P.pos.y + (phase === 'twirl' ? 2.05 : flying ? 2.35 : 1.78),
+      P.pos.z - fz * dist + rz * (flying ? 2.35 : 1.85),
     ),
     look,
   };

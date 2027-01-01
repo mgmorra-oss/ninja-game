@@ -12,15 +12,15 @@ const TINT = {
 };
 
 // Natural ground speeds from planted-foot travel on the in-place cycles.
-// Jog and sprint were previously far too slow, so the feet cycled ahead of the ground.
+// Playback is scaled so a planted foot stays put while the body covers ground.
 const STRIDE = {
-  walk: 0.62,
-  jog: 3.70,
-  sprint: 4.35,
-  'walk-stealth': 0.70,
+  walk: 0.66,
+  jog: 3.69,
+  sprint: 2.90,
+  'walk-stealth': 0.83,
   'run-stealth': 4.20,
-  'crouch-walk': 0.42,
-  'walk-cautious': 0.32,
+  'crouch-walk': 0.59,
+  'walk-cautious': 0.84,
 };
 
 const LOOPING = new Set([
@@ -35,7 +35,7 @@ let loading = null;
 export function loadSamurai() {
   if (pack) return Promise.resolve(pack);
   if (loading) return loading;
-  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=22').then((gltf) => {
+  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=23').then((gltf) => {
     pack = gltf;
     return pack;
   }).catch((err) => {
@@ -77,9 +77,10 @@ function fadeTo(rig, name, dur = 0.18) {
     next.setLoop(THREE.LoopOnce, 1);
     next.clampWhenFinished = true;
   }
+  next.reset();
   next.play();
   if (prev && prev !== next) prev.crossFadeTo(next, dur, false);
-  else next.reset().fadeIn(dur).play();
+  else next.fadeIn(dur);
   rig.current = name;
 }
 
@@ -160,7 +161,7 @@ let ninjaLoading = null;
 export function loadNinjaModel() {
   if (ninjaPack) return Promise.resolve(ninjaPack);
   if (ninjaLoading) return ninjaLoading;
-  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=22').then((gltf) => {
+  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=23').then((gltf) => {
     ninjaPack = gltf;
     return ninjaPack;
   }).catch((err) => {
@@ -273,6 +274,7 @@ function pickNinjaClip(ninja, env) {
 
   if (P.mantle || phase === 'mantle') return has('climb-wall') ? 'climb-wall' : (has('ledge-hang') ? 'ledge-hang' : 'idle-a');
   if (P.ledge || phase === 'swing') return has(phase === 'swing' ? 'rope-hang' : 'ledge-hang') ? (phase === 'swing' ? 'rope-hang' : 'ledge-hang') : 'idle-a';
+  if (phase === 'throw' && has('punch-cross')) return 'punch-cross';
   if (phase === 'reach' || phase === 'twirl' || phase === 'throw' || phase === 'catch' || phase === 'pull') {
     return has('fight-idle') ? 'fight-idle' : 'idle-a';
   }
