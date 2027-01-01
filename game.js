@@ -18,8 +18,8 @@ import { ARROWS, arrowById, drawPower } from './bow.js?v=1';
 import { createCameraRig, sphereSweep, insideSolid, stepArm, fadeOccluders, clearView, keepFramed } from './camera.js?v=6';
 import { diffOf, layoutOf, cutRoofGaps, restoreRoofs, routeRank } from './challenge.js?v=1';
 import { dressGuard, dressNinja, clothMaps } from './models.js?v=2';
-import { loadSamurai, mountSamurai, unmountSamurai, updateSamurai, samuraiReady, loadNinjaModel, mountPlayerNinja, updatePlayerNinja, ninjaModelReady, playerRightHand, playerHip } from './chars.js?v=20';
-import { createGrappleRig, edgeFor, beginGrapple, updateGrapple, findLedge, beginMantle, updateMantle, climbableHug, dropLedge, parkourShot, liftParkourCam, hideRig, syncGrappleHand, setGrappleMarker } from './grapple.js?v=20';
+import { loadSamurai, mountSamurai, unmountSamurai, updateSamurai, samuraiReady, loadNinjaModel, mountPlayerNinja, updatePlayerNinja, ninjaModelReady, playerRightHand, playerHip } from './chars.js?v=21';
+import { createGrappleRig, edgeFor, beginGrapple, updateGrapple, findLedge, beginMantle, updateMantle, climbableHug, dropLedge, parkourShot, liftParkourCam, hideRig, syncGrappleHand, setGrappleMarker } from './grapple.js?v=21';
 import { loadProgress, saveProgress, recordClear } from './progress.js?v=74';
 const $=id=>document.getElementById(id);
 const snd=new Sound();
@@ -882,7 +882,7 @@ function grappleTarget(){ray.setFromCamera({x:0,y:0},camera);ray.far=60;const h=
   let rope=null,ropeD=9;for(const r of ropeHooks){const d=r.distanceTo(P.pos);if(d<ropeD&&d>1.2){rope=r;ropeD=d;}}
   if(rope&&(!h||ropeD<h.distance+1.5))return rope.clone();
   if(!h)return null;
-  const p=h.point;let best=null;for(const c of colliders){if(p.x>c.minX-0.45&&p.x<c.maxX+0.45&&p.z>c.minZ-0.45&&p.z<c.maxZ+0.45&&c.top>1.2&&p.y<=c.top+0.55&&p.y>=c.bot-0.45&&(!best||c.top<best.top))best=c;}
+  const p=h.point;let best=null;for(const c of colliders){if(c.mission&&c.mission!==mission.id)continue;if(p.x>c.minX-0.45&&p.x<c.maxX+0.45&&p.z>c.minZ-0.45&&p.z<c.maxZ+0.45&&c.top>1.2&&p.y<=c.top+0.55&&p.y>=(c.bot||0)-(c.h?3.2:0.45)&&(!best||(c.h&&!best.h)||((!!c.h)===(!!best.h)&&c.top<best.top)))best=c;}
   if(!best||best.top-P.pos.y>22||p.distanceTo(P.pos)>42)return null;
   return p.clone();}
 function grapple(){if(P.grap||P.mantle||P.ledge)return;const t=grappleTarget();if(!t){toast('No roof to hook onto there.',1);return;}const edge=edgeFor(t,P.pos,colliders,mission.id);beginGrapple(P,edge.point,edge);snd.sfx('rope');}

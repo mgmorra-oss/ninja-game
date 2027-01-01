@@ -24,7 +24,7 @@ export function createGrappleRig(scene) {
     color: 0xb08958, roughness: 0.9, metalness: 0.02,
     emissive: 0x2a1c0c, emissiveIntensity: 0.08,
   });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.028, 6, false), ropeMat);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.042, 6, false), ropeMat);
   tube.visible = false;
   tube.frustumCulled = false;
   tube.castShadow = true;
@@ -53,7 +53,7 @@ export function createGrappleRig(scene) {
   const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.08, 7), hemp);
   wrap.position.y = 0.22;
   hook.add(wrap);
-  hook.scale.setScalar(1.35);
+  hook.scale.setScalar(1.7);
   hook.traverse((o) => { o.userData.dyn = 1; o.frustumCulled = false; });
   hook.visible = false;
   scene.add(hook);
@@ -61,7 +61,7 @@ export function createGrappleRig(scene) {
   const marker = new THREE.Group();
   marker.userData.dyn = 1;
   const markMat = new THREE.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: 0.92, depthTest: false });
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.028, 8, 22), markMat);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.04, 8, 22), markMat);
   halo.rotation.x = Math.PI / 2;
   marker.add(halo);
   const pip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8, depthTest: false }));
@@ -92,6 +92,8 @@ export function setGrappleMarker(rig, edge) {
 }
 
 function colliderFor(target, colliders, missionId) {
+  let roof = null;
+  let roofScore = Infinity;
   let best = null;
   for (const c of colliders) {
     if (c.mission && c.mission !== missionId) continue;
@@ -99,10 +101,18 @@ function colliderFor(target, colliders, missionId) {
     if (target.x < c.minX - 0.55 || target.x > c.maxX + 0.55 || target.z < c.minZ - 0.55 || target.z > c.maxZ + 0.55) continue;
     const top = c.top || 0;
     if (top < 1.2) continue;
+    if (c.h) {
+      const lip = localTop(c, THREE.MathUtils.clamp(target.x, c.minX, c.maxX));
+      // The curved roof is the visible lip. A hit on the wall just under it still belongs to that roof.
+      if (target.y > lip + 1.4 || target.y < (c.bot || 0) - 3.4) continue;
+      const score = Math.abs(target.y - lip) - 0.4;
+      if (score < roofScore) { roofScore = score; roof = c; }
+      continue;
+    }
     if (target.y > top + 0.85 || target.y < (c.bot || 0) - 0.5) continue;
     if (!best || top < best.top) best = c;
   }
-  return best;
+  return roof || best;
 }
 
 function localTop(c, x) {
@@ -112,6 +122,7 @@ function localTop(c, x) {
 
 function roofLip(c, x, z) {
   const px = THREE.MathUtils.clamp(x, c.minX, c.maxX);
+  if (c.h) return localTop(c, px);
   return Math.max(localTop(c, px), (c.top || 0) - 0.02);
 }
 
@@ -202,7 +213,7 @@ function paintTube(rig, pts) {
     return;
   }
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
-  const next = new THREE.TubeGeometry(curve, 28, 0.028, 6, false);
+  const next = new THREE.TubeGeometry(curve, 28, 0.042, 6, false);
   rig.tube.geometry.dispose();
   rig.tube.geometry = next;
   rig.tube.visible = true;
@@ -245,7 +256,7 @@ function clearRise(edge) {
 
 function riseCurve(P, from, edge, u) {
   const clear = clearRise(edge);
-  const lipY = Math.max(edge.top, edge.stand.y) + 0.62;
+  const lipY = Math.max(edge.top, edge.stand.y) + 0.72;
   const ease = (k) => k * k * (3 - 2 * k);
   if (u < 0.16) {
     const e = ease(u / 0.16);
@@ -261,7 +272,8 @@ function riseCurve(P, from, edge, u) {
     const e = ease((u - 0.68) / 0.32);
     P.pos.x = clear.x + (edge.stand.x - clear.x) * e;
     P.pos.z = clear.z + (edge.stand.z - clear.z) * e;
-    P.pos.y = lipY + (edge.stand.y - lipY) * e;
+    const surface = edge.collider && edge.collider.h ? edge.collider.h(P.pos.x) : edge.stand.y;
+    P.pos.y = Math.max(lipY + (edge.stand.y - lipY) * e, surface + 0.04);
   }
 }
 
@@ -275,6 +287,8 @@ function finish(P, rig) {
   P.pos.copy(stand);
   P.vy = 0; P.vx = 0; P.vz = 0;
   P.ground = true;
+  P.wasGround = true;
+  P.ledgeCool = 0.55;
   P.grap = null;
   P.hook = null;
   P.landT = 0.22;
@@ -466,6 +480,8 @@ export function updateMantle(dt, P) {
     P.mantle = null;
     P.grap = null;
     P.ground = true;
+    P.wasGround = true;
+    P.ledgeCool = 0.45;
     P.vy = 0;
     P.landT = 0.18;
     P.camSettle = 0.45;

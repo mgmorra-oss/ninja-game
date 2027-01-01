@@ -13,13 +13,13 @@ const TINT = {
 
 // Natural ground speeds measured from the retargeted in-place cycles (two steps).
 const STRIDE = {
-  walk: 0.69,
-  jog: 1.76,
-  sprint: 2.5,
-  'walk-stealth': 0.88,
-  'run-stealth': 4.27,
-  'crouch-walk': 0.6,
-  'walk-cautious': 0.82,
+  walk: 0.66,
+  jog: 1.39,
+  sprint: 1.53,
+  'walk-stealth': 0.72,
+  'run-stealth': 4.18,
+  'crouch-walk': 0.48,
+  'walk-cautious': 0.36,
 };
 
 const LOOPING = new Set([
@@ -34,7 +34,7 @@ let loading = null;
 export function loadSamurai() {
   if (pack) return Promise.resolve(pack);
   if (loading) return loading;
-  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=20').then((gltf) => {
+  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=21').then((gltf) => {
     pack = gltf;
     return pack;
   }).catch((err) => {
@@ -85,7 +85,7 @@ function fadeTo(rig, name, dur = 0.18) {
 function strideRate(name, speed) {
   const nat = STRIDE[name];
   if (!nat) return 1;
-  return THREE.MathUtils.clamp(speed / nat, 0.7, 4.2);
+  return THREE.MathUtils.clamp(speed / nat, 0.65, 7);
 }
 
 export function mountSamurai(g, kind) {
@@ -159,7 +159,7 @@ let ninjaLoading = null;
 export function loadNinjaModel() {
   if (ninjaPack) return Promise.resolve(ninjaPack);
   if (ninjaLoading) return ninjaLoading;
-  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=20').then((gltf) => {
+  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=21').then((gltf) => {
     ninjaPack = gltf;
     return ninjaPack;
   }).catch((err) => {
