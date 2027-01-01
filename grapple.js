@@ -1,5 +1,6 @@
 // Moonlit Shadow — kaginawa sequence, ledge hangs, and roof mantles.
 import * as THREE from 'three';
+import { insideSolid, sphereSweep } from './camera.js?v=6';
 
 const REACH = 0.28;
 const TWIRL = 0.62;
@@ -24,7 +25,7 @@ export function createGrappleRig(scene) {
     color: 0xb08958, roughness: 0.9, metalness: 0.02,
     emissive: 0x2a1c0c, emissiveIntensity: 0.08,
   });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.022, 6, false), ropeMat);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.032, 6, false), ropeMat);
   tube.visible = false;
   tube.frustumCulled = false;
   tube.castShadow = true;
@@ -237,7 +238,7 @@ function paintTube(rig, pts) {
     return;
   }
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
-  const next = new THREE.TubeGeometry(curve, 28, 0.022, 6, false);
+  const next = new THREE.TubeGeometry(curve, 28, 0.032, 6, false);
   rig.tube.geometry.dispose();
   rig.tube.geometry = next;
   rig.tube.visible = true;
@@ -537,17 +538,53 @@ export function dropLedge(P) {
   return true;
 }
 
-export function liftParkourCam(pos, colliders, missionId) {
+function roofAt(pos, colliders, missionId) {
   let roof = 0;
   for (const c of colliders) {
     if (c.mission && c.mission !== missionId) continue;
     if (c.gapCut) continue;
-    if (pos.x < c.minX - 0.35 || pos.x > c.maxX + 0.35 || pos.z < c.minZ - 0.35 || pos.z > c.maxZ + 0.35) continue;
+    if (pos.x < c.minX - 0.2 || pos.x > c.maxX + 0.2 || pos.z < c.minZ - 0.2 || pos.z > c.maxZ + 0.2) continue;
     const local = c.h ? c.h(THREE.MathUtils.clamp(pos.x, c.minX, c.maxX)) : (c.top || 0);
     if (local < 1.2) continue;
-    if (pos.y < local + 0.9) roof = Math.max(roof, local);
+    if (pos.y < local + 0.55) roof = Math.max(roof, local);
   }
-  if (roof > 1.2 && pos.y < roof + 0.9) pos.y = roof + 1.18;
+  return roof;
+}
+
+function pushOffRoof(pos, colliders, missionId, toward) {
+  for (const c of colliders) {
+    if (c.mission && c.mission !== missionId) continue;
+    if (c.gapCut) continue;
+    if (pos.x < c.minX - 0.15 || pos.x > c.maxX + 0.15 || pos.z < c.minZ - 0.15 || pos.z > c.maxZ + 0.15) continue;
+    const local = c.h ? c.h(THREE.MathUtils.clamp(pos.x, c.minX, c.maxX)) : (c.top || 0);
+    if (local < 1.2 || pos.y > local + 0.35) continue;
+    const dx1 = pos.x - (c.minX - 0.55), dx2 = (c.maxX + 0.55) - pos.x;
+    const dz1 = pos.z - (c.minZ - 0.55), dz2 = (c.maxZ + 0.55) - pos.z;
+    const m = Math.min(dx1, dx2, dz1, dz2);
+    if (toward) {
+      pos.x += (toward.x - pos.x) * 0.35;
+      pos.z += (toward.z - pos.z) * 0.35;
+    }
+    if (m === dx1) pos.x = c.minX - 0.62;
+    else if (m === dx2) pos.x = c.maxX + 0.62;
+    else if (m === dz1) pos.z = c.minZ - 0.62;
+    else pos.z = c.maxZ + 0.62;
+  }
+  return pos;
+}
+
+export function liftParkourCam(pos, colliders, missionId, player) {
+  const py = player ? player.y : pos.y;
+  const roof = roofAt(pos, colliders, missionId);
+  if (roof < 1.2) return pos;
+  // Keep the shot with the ninja while they are still on the ground.
+  // Lifting onto the roof here puts the camera over the tiles and loses the body.
+  if (py < roof - 1.35) {
+    pushOffRoof(pos, colliders, missionId, player);
+    pos.y = Math.max(pos.y, py + 1.55);
+    return pos;
+  }
+  if (pos.y < roof + 1.05) pos.y = roof + 1.22;
   return pos;
 }
 
@@ -557,36 +594,92 @@ export function parkourShot(P) {
   const face = P.face || 0;
   const fx = Math.sin(face), fz = Math.cos(face);
   const rx = Math.cos(face), rz = -Math.sin(face);
-  const climb = !!(P.ledge || P.mantle || phase === 'swing' || phase === 'mantle' || phase === 'catch' || phase === 'pull');
-  if (climb && edge) {
+  const climbing = !!(P.ledge || P.mantle || phase === 'swing' || phase === 'mantle');
+  if (climbing && edge) {
     const tx = -edge.nz, tz = edge.nx;
     const mantle = !!(P.mantle || phase === 'mantle');
-    const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.22, P.pos.z);
-    look.lerp(edge.point, mantle ? 0.22 : 0.34);
+    const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.18, P.pos.z);
+    look.lerp(edge.point, mantle ? 0.18 : 0.28);
     return {
       pos: new THREE.Vector3(
-        P.pos.x + edge.nx * 3.35 + tx * 2.55,
-        Math.max(P.pos.y + 2.45, edge.top + (mantle ? 2.35 : 2.05)),
-        P.pos.z + edge.nz * 3.35 + tz * 2.55,
+        P.pos.x + edge.nx * 3.15 + tx * 2.35,
+        Math.max(P.pos.y + 1.85, edge.top + (mantle ? 1.55 : 1.35)),
+        P.pos.z + edge.nz * 3.15 + tz * 2.35,
       ),
       look,
     };
   }
-  const close = phase === 'reach' || phase === 'twirl';
-  const flying = phase === 'throw';
-  const dist = close ? 3.55 : flying ? 4.85 : 4.05;
   const hook = P.hook && P.hook.hookPos;
-  const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.28, P.pos.z);
-  if (flying && edge) look.set(edge.point.x, edge.point.y - 0.1, edge.point.z).lerp(P.pos, 0.32);
-  else if (hook) look.lerp(hook, close ? 0.28 : 0.16);
+  // Pull back far enough that the ninja and the roof lip share the frame.
+  const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.2, P.pos.z);
+  if (edge) look.lerp(edge.point, phase === 'throw' || phase === 'catch' || phase === 'pull' ? 0.46 : 0.38);
+  else if (hook) look.lerp(hook, 0.28);
+  const dist = phase === 'throw' ? 5.6 : 5.15;
   return {
     pos: new THREE.Vector3(
-      P.pos.x - fx * dist + rx * (flying ? 2.55 : 1.95),
-      P.pos.y + (phase === 'twirl' ? 2.15 : flying ? 2.45 : 1.82),
-      P.pos.z - fz * dist + rz * (flying ? 2.55 : 1.95),
+      P.pos.x - fx * dist + rx * 2.35,
+      P.pos.y + 2.45,
+      P.pos.z - fz * dist + rz * 2.35,
     ),
     look,
   };
+}
+
+function camSees(focus, pos, colliders, missionId) {
+  if (insideSolid(pos, colliders, missionId, 0.28)) return false;
+  const sweep = sphereSweep(focus, pos, colliders, missionId, 0.3);
+  const want = focus.distanceTo(pos);
+  return sweep.dist >= Math.min(want - 0.08, Math.max(1.25, want * 0.7));
+}
+
+export function placeParkourCam(P, colliders, missionId) {
+  const shot = parkourShot(P);
+  const edge = (P.hook && P.hook.edge) || P.ledge || (P.mantle && P.mantle.edge);
+  const focus = new THREE.Vector3(P.pos.x, P.pos.y + 1.25, P.pos.z);
+  const cands = [shot.pos.clone()];
+
+  if (edge) {
+    const tx = -edge.nz, tz = edge.nx;
+    const ground = P.pos.y < (edge.top || 0) - 1.35;
+    // Narrow alleys leave no room behind the thrower. Sit in the open strip
+    // beside the eave and look across the ninja toward the lip.
+    if (ground) {
+      for (const side of [5.4, -5.4, 4.4, -4.4, 6.3, -6.3, 3.3, -3.3]) {
+        for (const out of [1.35, 0.85, 1.9]) {
+          cands.push(new THREE.Vector3(
+            edge.point.x + edge.nx * out + tx * side,
+            P.pos.y + 2.55,
+            edge.point.z + edge.nz * out + tz * side,
+          ));
+        }
+      }
+    } else {
+      for (const side of [2.35, -2.35, 3.1, -3.1]) {
+        cands.push(new THREE.Vector3(
+          P.pos.x + edge.nx * 2.8 + tx * side,
+          Math.max(P.pos.y + 1.7, (edge.top || P.pos.y) + 1.15),
+          P.pos.z + edge.nz * 2.8 + tz * side,
+        ));
+      }
+    }
+  }
+
+  let best = null;
+  for (let i = 0; i < cands.length; i++) {
+    const cand = cands[i];
+    liftParkourCam(cand, colliders, missionId, P.pos);
+    if (!camSees(focus, cand, colliders, missionId)) continue;
+    const flat = Math.hypot(cand.x - P.pos.x, cand.z - P.pos.z);
+    const ground = P.pos.y < ((edge && edge.top) || 0) - 1.35;
+    if (flat < 1.55 || flat > (ground ? 7.2 : 5.4)) continue;
+    const wantFlat = ground ? 5.3 : 2.7;
+    const score = (i === 0 && flat > 4.2 && flat < 6.4 ? 0.7 : 0) + Math.min(flat, 5.6) - Math.abs(flat - wantFlat) * 0.7;
+    if (!best || score > best.score) best = { pos: cand, score };
+  }
+
+  const pos = best ? best.pos : shot.pos.clone();
+  if (!best) liftParkourCam(pos, colliders, missionId, P.pos);
+  return { pos, look: shot.look };
 }
 
 export function syncGrappleHand(P, rig, hand, hip) {
