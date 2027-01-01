@@ -314,10 +314,7 @@ function pickNinjaClip(ninja, env) {
     return has('jump-2') ? 'jump-2' : 'idle-a';
   }
   if ((P.landT || 0) > 0.04 && has('jump-land')) { hero.holdClip = 'jump-land'; return 'jump-land'; }
-  if (P.crawl) {
-    if (speed > 0.18) return has('crouch-walk') ? 'crouch-walk' : 'walk';
-    return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
-  }
+  if (P.crawl) return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
   if (P.crouch) {
     if (speed > 0.22) return has('crouch-walk') ? 'crouch-walk' : 'walk';
     return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
@@ -349,7 +346,8 @@ export function updatePlayerNinja(ninja, dt, env) {
 
   const action = hero.actions[hero.current];
   if (action) {
-    if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, P.crawl ? 0.16 : 0.24)) * (P.crawl ? 0.55 : P.crouch ? 0.78 : P.hug ? 0.7 : 1));
+    if (P.crawl) action.setEffectiveTimeScale(speed > 0.08 ? 0.55 : 0.15);
+    else if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.18)) * (P.crouch ? 0.62 : P.hug ? 0.58 : 1));
     else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.35);
     else if (hero.current === 'jump-start') action.setEffectiveTimeScale(2.4);
     else if (hero.current === 'slash') action.setEffectiveTimeScale(1.15);
@@ -378,10 +376,10 @@ export function updatePlayerNinja(ninja, dt, env) {
   if (hero.root) {
     const crawl = !!P.crawl;
     const hug = !!P.hug && !crawl;
-    hero.root.rotation.x += ((crawl ? 1.02 : hug ? 0.06 : P.lean ? 0.1 : P.crouch ? 0.08 : 0) - hero.root.rotation.x) * Math.min(1, dt * 7);
-    hero.root.position.y += ((crawl ? -0.16 : P.crouch ? -0.04 : 0) - hero.root.position.y) * Math.min(1, dt * 7);
-    hero.root.rotation.z += (((P.lean || 0) * 0.34) - hero.root.rotation.z) * Math.min(1, dt * 7);
-    hero.root.rotation.y += ((hug ? 0.18 : 0) - hero.root.rotation.y) * Math.min(1, dt * 6);
+    hero.root.rotation.x += ((crawl ? 0.52 : hug ? 0.1 : P.lean ? 0.12 : P.crouch ? 0.12 : 0) - hero.root.rotation.x) * Math.min(1, dt * 6);
+    hero.root.position.y += ((crawl ? -0.02 : P.crouch ? -0.02 : 0) - hero.root.position.y) * Math.min(1, dt * 6);
+    hero.root.rotation.z += (((P.lean || 0) * 0.28) - hero.root.rotation.z) * Math.min(1, dt * 6);
+    hero.root.rotation.y += ((hug ? 0.42 : 0) - hero.root.rotation.y) * Math.min(1, dt * 6);
   }
   return true;
 }
@@ -400,45 +398,52 @@ function poseStealth(hero, P, dt) {
   const speed = Math.hypot(P.vx || 0, P.vz || 0);
   const step = Math.sin(t * (P.crawl ? 5.2 : 3.4));
   if (P.crawl) {
-    addBone(hero.root, 'Hips', 0.08, 0, step * 0.03);
+    const reach = speed > 0.08 ? step : Math.sin(t * 1.6) * 0.2;
+    addBone(hero.root, 'Hips', 0.12, 0, reach * 0.03);
     addBone(hero.root, 'Spine', 0.22, 0, 0);
-    addBone(hero.root, 'Chest', 0.12, step * 0.04, 0);
+    addBone(hero.root, 'Chest', 0.12, reach * 0.04, 0);
+    addBone(hero.root, 'Neck', -0.12, 0, 0);
     addBone(hero.root, 'Head', -0.28, 0, 0);
-    addBone(hero.root, 'LeftUpperArm', -0.45 + step * 0.16, 0.1, 0.22);
-    addBone(hero.root, 'RightUpperArm', -0.45 - step * 0.16, -0.1, -0.22);
-    addBone(hero.root, 'LeftLowerArm', -0.28, 0, 0.08);
-    addBone(hero.root, 'RightLowerArm', -0.28, 0, -0.08);
-    addBone(hero.root, 'LeftUpperLeg', 0.18 - step * 0.12, 0, 0.05);
-    addBone(hero.root, 'RightUpperLeg', 0.18 + step * 0.12, 0, -0.05);
-    addBone(hero.root, 'LeftLowerLeg', 0.35, 0, 0);
-    addBone(hero.root, 'RightLowerLeg', 0.35, 0, 0);
+    addBone(hero.root, 'LeftUpperArm', -0.7 + reach * 0.18, 0.12, 0.28);
+    addBone(hero.root, 'RightUpperArm', -0.7 - reach * 0.18, -0.12, -0.28);
+    addBone(hero.root, 'LeftLowerArm', -0.42, 0, 0.1);
+    addBone(hero.root, 'RightLowerArm', -0.42, 0, -0.1);
+    addBone(hero.root, 'LeftUpperLeg', 0.06 - reach * 0.08, 0, 0.03);
+    addBone(hero.root, 'RightUpperLeg', 0.06 + reach * 0.08, 0, -0.03);
   } else if (P.ledge) {
-    const shim = Math.sin(t * 4.2) * Math.min(1, speed * 0.4 + 0.15);
-    addBone(hero.root, 'Hips', 0.04, shim * 0.08, 0);
-    addBone(hero.root, 'LeftUpperArm', -0.15, 0, 0.12);
-    addBone(hero.root, 'RightUpperArm', -0.15, 0, -0.12);
-    addBone(hero.root, 'Head', -0.08, shim * 0.1, 0);
+    const shim = Math.sin(t * 3.2) * Math.min(1, speed * 0.35 + 0.08);
+    addBone(hero.root, 'Hips', 0.06, shim * 0.06, 0);
+    addBone(hero.root, 'Spine', 0.04, 0, 0);
+    addBone(hero.root, 'LeftUpperArm', -0.08, 0, 0.08);
+    addBone(hero.root, 'RightUpperArm', -0.08, 0, -0.08);
+    addBone(hero.root, 'Head', 0.12, shim * 0.08, 0);
+    addBone(hero.root, 'LeftUpperLeg', 0.12 + shim * 0.08, 0, 0.04);
+    addBone(hero.root, 'RightUpperLeg', 0.12 - shim * 0.08, 0, -0.04);
   } else if (P.hug) {
-    addBone(hero.root, 'Spine', 0.08, (P.lean || 0) * 0.22, 0);
-    addBone(hero.root, 'Chest', 0.04, (P.lean || 0) * 0.18, 0);
-    addBone(hero.root, 'Head', -0.04, (P.lean || 0) * 0.35, 0);
-    addBone(hero.root, 'LeftUpperArm', -0.35, 0.2, 0.55);
-    addBone(hero.root, 'RightUpperArm', -0.2, -0.1, -0.25);
-    if (speed > 0.12) {
-      addBone(hero.root, 'LeftUpperLeg', step * 0.12, 0, 0);
-      addBone(hero.root, 'RightUpperLeg', -step * 0.12, 0, 0);
+    const peek = P.lean || P.peek || 0;
+    addBone(hero.root, 'Spine', 0.1, peek * 0.18, 0.08);
+    addBone(hero.root, 'Chest', 0.06, peek * 0.16, 0.06);
+    addBone(hero.root, 'Head', -0.02, peek * 0.42, 0);
+    addBone(hero.root, 'LeftUpperArm', -0.55, 0.35, 0.7);
+    addBone(hero.root, 'RightUpperArm', -0.28, -0.08, -0.18);
+    addBone(hero.root, 'LeftLowerArm', -0.4, 0, 0.15);
+    if (speed > 0.1) {
+      addBone(hero.root, 'LeftUpperLeg', step * 0.08, 0, 0);
+      addBone(hero.root, 'RightUpperLeg', -step * 0.08, 0, 0);
     }
   } else if (P.crouch) {
-    const pace = speed > 0.15 ? step : Math.sin(t * 1.3) * 0.25;
-    addBone(hero.root, 'Hips', 0.06, 0, pace * 0.03);
-    addBone(hero.root, 'Spine', 0.16, 0, 0);
-    addBone(hero.root, 'Chest', 0.08, pace * 0.04, 0);
-    addBone(hero.root, 'Head', -0.12, 0, 0);
-    addBone(hero.root, 'LeftUpperArm', -0.18 + pace * 0.08, 0.05, 0.12);
-    addBone(hero.root, 'RightUpperArm', -0.22 - pace * 0.08, -0.05, -0.12);
-    if (speed > 0.12) {
-      addBone(hero.root, 'LeftUpperLeg', pace * 0.1, 0, 0);
-      addBone(hero.root, 'RightUpperLeg', -pace * 0.1, 0, 0);
+    const pace = speed > 0.12 ? step * 0.7 : Math.sin(t * 1.15) * 0.18;
+    addBone(hero.root, 'Hips', 0.1, 0, pace * 0.02);
+    addBone(hero.root, 'Spine', 0.2, 0, 0);
+    addBone(hero.root, 'Chest', 0.1, pace * 0.03, 0);
+    addBone(hero.root, 'Head', -0.16, pace * 0.04, 0);
+    addBone(hero.root, 'LeftUpperArm', -0.28 + pace * 0.06, 0.08, 0.16);
+    addBone(hero.root, 'RightUpperArm', -0.32 - pace * 0.06, -0.08, -0.16);
+    addBone(hero.root, 'LeftLowerArm', -0.18, 0, 0.06);
+    addBone(hero.root, 'RightLowerArm', -0.18, 0, -0.06);
+    if (speed > 0.1) {
+      addBone(hero.root, 'LeftUpperLeg', pace * 0.06, 0, 0);
+      addBone(hero.root, 'RightUpperLeg', -pace * 0.06, 0, 0);
     }
   }
   if (P.reed) {

@@ -15,8 +15,8 @@ function map(url, repeat, srgb = true) {
 
 export function loadEnvMaps() {
   return {
-    paving: map('assets/tex/paving.jpg', [7.0, 130]),
-    pavingN: map('assets/tex/paving_n.jpg', [7.0, 130], false),
+    paving: map('assets/tex/paving.jpg', [2.6, 48]),
+    pavingN: map('assets/tex/paving_n.jpg', [2.6, 48], false),
     roof: map('assets/tex/roof.jpg', [3.4, 2.6]),
     roofN: map('assets/tex/roof_n.jpg', [3.4, 2.6], false),
     siding: map('assets/tex/siding.jpg', [2.2, 1.4]),
