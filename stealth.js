@@ -78,6 +78,7 @@ export function hideSpot(x, z, light) {
 export function wallNear(pos, colliders, reach = 0.72) {
   let best = null, bestD = reach;
   for (const c of colliders) {
+    if (c.beam) continue;
     if (c.top - pos.y < 1.4 || pos.y >= c.top - 0.2) continue;
     if (c.bot > pos.y + 1.6) continue;
     const cx = clamp(pos.x, c.minX, c.maxX);
