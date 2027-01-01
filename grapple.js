@@ -24,7 +24,7 @@ export function createGrappleRig(scene) {
     color: 0xb08958, roughness: 0.9, metalness: 0.02,
     emissive: 0x2a1c0c, emissiveIntensity: 0.08,
   });
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.042, 6, false), ropeMat);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => p.clone())), 8, 0.055, 6, false), ropeMat);
   tube.visible = false;
   tube.frustumCulled = false;
   tube.castShadow = true;
@@ -61,10 +61,13 @@ export function createGrappleRig(scene) {
   const marker = new THREE.Group();
   marker.userData.dyn = 1;
   const markMat = new THREE.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: 0.92, depthTest: false });
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.04, 8, 22), markMat);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 8, 24), markMat);
   halo.rotation.x = Math.PI / 2;
   marker.add(halo);
-  const pip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8, depthTest: false }));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.15, 6), new THREE.MeshBasicMaterial({ color: 0xffb08a, transparent: true, opacity: 0.85, depthTest: false }));
+  beam.position.y = 0.55;
+  marker.add(beam);
+  const pip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8, depthTest: false }));
   marker.add(pip);
   marker.visible = false;
   marker.renderOrder = 8;
@@ -213,7 +216,7 @@ function paintTube(rig, pts) {
     return;
   }
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()));
-  const next = new THREE.TubeGeometry(curve, 28, 0.042, 6, false);
+  const next = new THREE.TubeGeometry(curve, 28, 0.055, 6, false);
   rig.tube.geometry.dispose();
   rig.tube.geometry = next;
   rig.tube.visible = true;
@@ -249,31 +252,26 @@ function setTwirlRope(rig, hand, hook, spin) {
 
 function clearRise(edge) {
   return {
-    x: edge.point.x + edge.nx * 1.28,
-    z: edge.point.z + edge.nz * 1.28,
+    x: edge.point.x + edge.nx * 0.58,
+    z: edge.point.z + edge.nz * 0.58,
   };
 }
 
 function riseCurve(P, from, edge, u) {
   const clear = clearRise(edge);
-  const lipY = Math.max(edge.top, edge.stand.y) + 0.72;
+  const lipY = edge.top + 0.03;
   const ease = (k) => k * k * (3 - 2 * k);
-  if (u < 0.16) {
-    const e = ease(u / 0.16);
-    P.pos.x = from.x + (clear.x - from.x) * e;
-    P.pos.z = from.z + (clear.z - from.z) * e;
-    P.pos.y = from.y + (Math.max(from.y, edge.hang.y) - from.y) * e;
-  } else if (u < 0.68) {
-    const e = ease((u - 0.16) / 0.52);
-    P.pos.x = clear.x;
-    P.pos.z = clear.z;
-    P.pos.y = Math.max(from.y, edge.hang.y) + (lipY - Math.max(from.y, edge.hang.y)) * e;
+  if (u < 0.64) {
+    const e = ease(u / 0.64);
+    P.pos.x = from.x + (clear.x - from.x) * Math.min(1, e * 1.35);
+    P.pos.z = from.z + (clear.z - from.z) * Math.min(1, e * 1.35);
+    P.pos.y = from.y + (lipY - from.y) * e;
   } else {
-    const e = ease((u - 0.68) / 0.32);
+    const e = ease((u - 0.64) / 0.36);
     P.pos.x = clear.x + (edge.stand.x - clear.x) * e;
     P.pos.z = clear.z + (edge.stand.z - clear.z) * e;
     const surface = edge.collider && edge.collider.h ? edge.collider.h(P.pos.x) : edge.stand.y;
-    P.pos.y = Math.max(lipY + (edge.stand.y - lipY) * e, surface + 0.04);
+    P.pos.y = lipY + (surface - lipY) * e;
   }
 }
 

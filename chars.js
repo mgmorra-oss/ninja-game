@@ -11,15 +11,16 @@ const TINT = {
   archer: 0xb7d0b0,
 };
 
-// Natural ground speeds measured from the retargeted in-place cycles (two steps).
+// Natural ground speeds from planted-foot travel on the in-place cycles.
+// Jog and sprint were previously far too slow, so the feet cycled ahead of the ground.
 const STRIDE = {
-  walk: 0.66,
-  jog: 1.39,
-  sprint: 1.53,
-  'walk-stealth': 0.72,
-  'run-stealth': 4.18,
-  'crouch-walk': 0.48,
-  'walk-cautious': 0.36,
+  walk: 0.62,
+  jog: 3.70,
+  sprint: 4.35,
+  'walk-stealth': 0.70,
+  'run-stealth': 4.20,
+  'crouch-walk': 0.42,
+  'walk-cautious': 0.32,
 };
 
 const LOOPING = new Set([
@@ -34,7 +35,7 @@ let loading = null;
 export function loadSamurai() {
   if (pack) return Promise.resolve(pack);
   if (loading) return loading;
-  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=21').then((gltf) => {
+  loading = new GLTFLoader().loadAsync('./assets/chars/samurai.glb?v=22').then((gltf) => {
     pack = gltf;
     return pack;
   }).catch((err) => {
@@ -159,7 +160,7 @@ let ninjaLoading = null;
 export function loadNinjaModel() {
   if (ninjaPack) return Promise.resolve(ninjaPack);
   if (ninjaLoading) return ninjaLoading;
-  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=21').then((gltf) => {
+  ninjaLoading = new GLTFLoader().loadAsync('./assets/chars/ninja.glb?v=22').then((gltf) => {
     ninjaPack = gltf;
     return ninjaPack;
   }).catch((err) => {
@@ -270,7 +271,7 @@ function pickNinjaClip(ninja, env) {
   const phase = P.hook && P.hook.phase;
   const has = (name) => !!hero.actions[name];
 
-  if (P.mantle || phase === 'mantle') return has('ledge-climb-up') ? 'ledge-climb-up' : 'idle-a';
+  if (P.mantle || phase === 'mantle') return has('climb-wall') ? 'climb-wall' : (has('ledge-hang') ? 'ledge-hang' : 'idle-a');
   if (P.ledge || phase === 'swing') return has(phase === 'swing' ? 'rope-hang' : 'ledge-hang') ? (phase === 'swing' ? 'rope-hang' : 'ledge-hang') : 'idle-a';
   if (phase === 'reach' || phase === 'twirl' || phase === 'throw' || phase === 'catch' || phase === 'pull') {
     return has('fight-idle') ? 'fight-idle' : 'idle-a';
@@ -314,10 +315,8 @@ export function updatePlayerNinja(ninja, dt, env) {
   if (action) {
     if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.35)));
     else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.15);
-    else if (hero.current === 'ledge-climb-up') {
-      const dur = (P.mantle && P.mantle.dur) || (P.hook && 0.78) || 0.78;
-      const clipDur = action.getClip().duration || 1;
-      action.setEffectiveTimeScale(clipDur / Math.max(0.35, dur));
+    else if (hero.current === 'climb-wall' && (P.mantle || (P.hook && P.hook.phase === 'mantle'))) {
+      action.setEffectiveTimeScale(1.35);
     } else if (hero.current === 'jump-land' || hero.current === 'ninjajump-land') {
       action.setEffectiveTimeScale(1.25);
     } else action.setEffectiveTimeScale(1);
@@ -329,12 +328,8 @@ export function updatePlayerNinja(ninja, dt, env) {
       if (hero.current === 'bow-hold') action.time = draw * clipDur * 0.85;
     } else action.paused = false;
 
-    if (hero.current === 'ledge-climb-up' && (P.mantle || (P.hook && P.hook.phase === 'mantle'))) {
-      const u = P.mantle
-        ? Math.min(1, P.mantle.t / (P.mantle.dur || 0.72))
-        : Math.min(1, (P.hook.t || 0) / 0.78);
-      action.paused = true;
-      action.time = u * (action.getClip().duration || 1);
+    if (hero.current === 'climb-wall' && (P.mantle || (P.hook && P.hook.phase === 'mantle'))) {
+      action.paused = false;
     }
   }
 
