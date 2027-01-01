@@ -127,7 +127,7 @@ function wallTex(plaster,wood){return canvasTex(256,256,(x,w,h)=>{x.fillStyle=pl
   for(let i=0;i<400;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*0.04})`;x.fillRect(Math.random()*w,Math.random()*h,6,6);}
   x.fillStyle=wood;x.fillRect(0,h*0.68,w,h*0.32);x.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<w;i+=18)x.fillRect(i,h*0.68,2,h*0.32);
   x.fillStyle=wood;x.fillRect(0,0,w,14);x.fillRect(0,h*0.66,w,10);x.fillRect(0,0,12,h);x.fillRect(w-12,0,12,h);x.fillRect(w*0.5-6,0,12,h*0.68);x.fillRect(0,h*0.3,w,8);});}
-const wallMats=[T(0xe8dcc4,{map:ENV.plaster}),T(0xd8c8a6,{map:ENV.plaster}),T(0xc9a07a,{map:ENV.plaster})];
+const wallMats=[T(0xb7aa90,{map:ENV.plaster}),T(0xa89878,{map:ENV.plaster}),T(0x8f6a4e,{map:ENV.plaster})];
 const shojiTex=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#f3e2b8';x.fillRect(0,0,w,h);x.fillStyle='#3a2416';x.fillRect(0,0,w,5);x.fillRect(0,h-5,w,5);x.fillRect(0,0,5,h);x.fillRect(w-5,0,5,h);
   for(let i=1;i<5;i++)x.fillRect(i*w/5-1.5,0,3,h);for(let j=1;j<6;j++)x.fillRect(0,j*h/6-1.5,w,3);});
 const shojiMat=new THREE.MeshBasicMaterial({map:shojiTex,color:new THREE.Color(1.28,0.92,0.5)});
@@ -178,7 +178,7 @@ for(let z=-6;z>-92;z-=11){for(const side of[-1,1]){
   let w=6+rnd()*3,d=7+rnd()*2,h=3+rnd()*2.5,x=side*(4+w/2+0.5+rnd()*1.5);
   if(pierBand){w=Math.min(w,4.2);x=Math.min(x,8.15-w/2);}
   box(x,z,w,d,h,wallMats[(rnd()*3)|0]); colliders[colliders.length-1].house=true; colliders[colliders.length-1].engawa=side; roof(x,z,w,d,h,0,(li+(z|0))&3);
-  const sideWall=new THREE.Mesh(new THREE.PlaneGeometry(d*0.92,h*0.92),wallMats[(rnd()*3)|0]);sideWall.position.set(x,h*0.5,z+d/2+0.02);scene.add(sideWall);
+  const sideWall=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.2,d*0.34),h*0.36),rnd()<0.55?shojiMat:shojiDim);sideWall.position.set(x+side*(w/2+0.03),h*0.48,z);sideWall.rotation.y=side*Math.PI/2;scene.add(sideWall);
   engawas.push({minX:side<0?x+w/2-0.15:x-w/2-0.85,maxX:side<0?x+w/2+0.85:x-w/2+0.15,minZ:z-d/2,maxZ:z+d/2,side});
   const plinth=new THREE.Mesh(new THREE.BoxGeometry(w+0.18,0.42,d+0.18),stoneM);plinth.position.set(x,0.21,z);plinth.castShadow=plinth.receiveShadow=true;scene.add(plinth);
   const dado=new THREE.Mesh(new THREE.BoxGeometry(w+0.04,h*0.34,d+0.04),woodMat);dado.position.set(x,0.42+h*0.17,z);dado.castShadow=dado.receiveShadow=true;scene.add(dado);
@@ -299,14 +299,14 @@ const leafCardM=windify(T(0xffffff,{map:LEAF,alphaTest:0.3,side:THREE.DoubleSide
 [trunkM,pineM,pineM2,sakM,sakM2].forEach(m=>windify(m));const treeHull=windify(new THREE.MeshBasicMaterial({color:0x07060f,side:THREE.BackSide}),true);
 const treePos=[];
 const freeAt=(x,z,r,pm=8)=>!colliders.some(c=>x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r)&&Math.abs(x)>5&&!inPond(x,z,pm);
-function pine(x,z,s){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.14*s,0.28*s,4.4*s,8),trunkM);tr.position.y=2.2*s;tr.rotation.z=(rnd()-0.5)*0.18;g.add(tr);
-  for(let i=0;i<5;i++){const y=(2.15+i*0.72)*s;const reach=(1.55-i*0.18)*s;
-    for(let k=0;k<5;k++){const a=k/5*6.28+i*0.4;const card=new THREE.Mesh(new THREE.PlaneGeometry(reach*1.15,0.72*s),needleM);card.position.set(Math.cos(a)*reach*0.42,y,Math.sin(a)*reach*0.42);card.rotation.set(-0.35,a,0.15);g.add(card);}
-    const pad=new THREE.Mesh(new THREE.SphereGeometry(reach*0.55,7,5),i%2?pineM:pineM2);pad.scale.set(1.15,0.28,1.15);pad.position.y=y;g.add(pad);}
+function pine(x,z,s){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.26*s,4.6*s,8),trunkM);tr.position.y=2.3*s;tr.rotation.z=(rnd()-0.5)*0.16;g.add(tr);
+  for(let i=0;i<6;i++){const y=(1.9+i*0.62)*s;const reach=(1.7-i*0.2)*s;
+    for(let k=0;k<6;k++){const a=k/6*6.28+i*0.35;const card=new THREE.Mesh(new THREE.PlaneGeometry(reach*1.05,0.55*s),needleM);card.position.set(Math.cos(a)*reach*0.38,y+(rnd()-0.5)*0.12*s,Math.sin(a)*reach*0.38);card.rotation.set(-0.55+rnd()*0.2,a,0.1);g.add(card);}
+    const pad=new THREE.Mesh(new THREE.ConeGeometry(reach*0.62,0.55*s,7),i%2?pineM:pineM2);pad.position.y=y;g.add(pad);}
   g.position.set(x,0,z);g.rotation.y=rnd()*6;g.traverse(o=>{o.castShadow=true;o.receiveShadow=true});scene.add(g);return g;}
-function sakura(x,z,s){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.13*s,0.26*s,3.1*s,8),trunkM);tr.position.y=1.55*s;g.add(tr);
-  for(let i=0;i<4;i++){const a=i/4*6.28+rnd()*0.3;const br=new THREE.Mesh(new THREE.CylinderGeometry(0.04*s,0.07*s,1.5*s,5),trunkM);br.position.set(Math.cos(a)*0.45*s,2.5*s,Math.sin(a)*0.45*s);br.rotation.z=Math.cos(a)*0.7;br.rotation.x=Math.sin(a)*0.7;g.add(br);}
-  for(let i=0;i<14;i++){const a=i/14*6.28;const card=new THREE.Mesh(new THREE.PlaneGeometry(1.15*s,1.05*s),blossomM);const r=0.7+rnd()*0.7;card.position.set(Math.cos(a)*r*s,(3.15+rnd()*1.1)*s,Math.sin(a)*r*s);card.rotation.set(rnd()*0.6,a,rnd()*0.4);g.add(card);}
+function sakura(x,z,s){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.24*s,3.2*s,8),trunkM);tr.position.y=1.6*s;g.add(tr);
+  for(let i=0;i<5;i++){const a=i/5*6.28+rnd()*0.3;const br=new THREE.Mesh(new THREE.CylinderGeometry(0.035*s,0.07*s,1.7*s,5),trunkM);br.position.set(Math.cos(a)*0.5*s,2.55*s,Math.sin(a)*0.5*s);br.rotation.z=Math.cos(a)*0.75;br.rotation.x=Math.sin(a)*0.75;g.add(br);}
+  for(let i=0;i<18;i++){const a=i/18*6.28;const card=new THREE.Mesh(new THREE.PlaneGeometry(0.85*s,0.8*s),blossomM);const r=0.55+rnd()*0.85;card.position.set(Math.cos(a)*r*s,(3.05+rnd()*1.25)*s,Math.sin(a)*r*s);card.rotation.set(rnd()*0.8,a,rnd()*0.5);g.add(card);}
   g.position.set(x,0,z);g.traverse(o=>{o.castShadow=true;o.receiveShadow=true});scene.add(g);treePos.push([x,4*s,z]);return g;}
 {let n=0,tries=0;while(n<34&&tries<900){tries++;const x=(rnd()*2-1)*31,z=12-rnd()*130;if(!freeAt(x,z,2.2))continue;if(Math.hypot(x,z-10)<6)continue;if(x>8.8&&x<21&&z<-48&&z>-76)continue;(rnd()<0.45?sakura:pine)(x,z,0.8+rnd()*0.5);n++;}
  // backdrop forest outside walls
@@ -328,7 +328,7 @@ const MERGED=[];
 const grassGeo=(()=>{const g=new THREE.BufferGeometry();const p=[],uv=[];const segs=3;for(let i=0;i<=segs;i++){const t=i/segs,w=0.045*(1-t);p.push(-w,t,0,w,t,0);uv.push(0,t,1,t);}
   const idx=[];for(let i=0;i<segs;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}g.setIndex(idx);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   g.setAttribute('normal',new THREE.Float32BufferAttribute(new Array(p.length).fill(0).map((_,i)=>i%3===1?1:0),3));return g;})();
-const grassMat=T(0xffffff,{side:THREE.DoubleSide,transparent:true,depthWrite:false});
+const grassMat=T(0x8aa07a,{side:THREE.DoubleSide,transparent:true,depthWrite:false});
 grassMat.onBeforeCompile=s=>{s.uniforms.time=uTime;s.vertexShader='uniform float time;varying float vH;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;vH=uv.y;
   vec3 ip=instanceMatrix[3].xyz;float gust=pow(max(0.,sin(time*.23+1.1)),4.);float wv=sin(time*1.7+ip.x*0.35+ip.z*0.22)*(0.5+gust*1.3)+sin(time*3.1+ip.x*1.3)*0.18;transformed.x+=wv*(0.3+gust*0.62)*uv.y*uv.y;transformed.z+=wv*(0.14+gust*0.28)*uv.y*uv.y;`);
   s.fragmentShader='varying float vH;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.45,1.15,vH);');};
