@@ -468,7 +468,7 @@ export function findLedge(P, colliders, missionId) {
   if (P.ground || P.grap || P.ledge || P.vy > 1.2 || (P.ledgeCool || 0) > 0) return null;
   let best = null, bestD = 0.78;
   for (const c of colliders) {
-    if (c.mission && c.mission !== missionId) continue;
+    if (c.beam || (c.mission && c.mission !== missionId)) continue;
     if (c.gapCut) continue;
     const x = THREE.MathUtils.clamp(P.pos.x, c.minX, c.maxX);
     const z = THREE.MathUtils.clamp(P.pos.z, c.minZ, c.maxZ);

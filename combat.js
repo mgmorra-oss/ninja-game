@@ -33,8 +33,8 @@ export function killContext(P, g, opts = {}) {
   const behind = d > 0.05 ? (fwdX * dx + fwdZ * dz) / d < -0.12 : true;
   const unaware = g.state !== 'alert' && g.susp < 0.85;
   if (opts.water && d < 2.7 && Math.abs(dy) < 1.4) return 'water';
-  if (P.ledge && d < 2.6 && dy < -0.4) return 'ledge';
-  if (dy > 1.45 && d < 2.9) return 'above';
+  if (P.ledge && d < 2.8 && dy > 0.55) return 'ledge';
+  if ((P.beam || dy > 1.45) && dy > 1.15 && d < 2.9) return 'above';
   if ((P.grass || P.bush || P.reed) && (P.crouch || P.crawl) && d < 2.4 && unaware) return 'hide';
   if (P.crawl && d < 2.15 && (behind || unaware)) return 'crawl';
   if (P.hug && P.peek && d < 2.5 && (behind || unaware)) return 'corner';

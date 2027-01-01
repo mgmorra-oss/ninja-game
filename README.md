@@ -9,7 +9,7 @@ Street paving, plaster, wood siding, floor planks, bark, grass, stone, tatami, a
 
 ## Stealth
 
-The ninja can crouch-sneak, crawl under an engawa, hug a wall and lean around a corner, shimmy a ledge, hide in grass, reeds, or on a roof beam, whistle or toss a coin to lure a guard, and snuff a nearby lantern. The light gem and noise line on the HUD show how exposed you are. Surface underfoot changes footstep noise.
+The ninja can crouch-sneak, crawl under an engawa, hug a wall and lean around a corner, shimmy a ledge, hide in grass, breathe through a reed in water, or crouch on a porch beam. Whistle or toss a coin to lure a guard, and snuff a nearby lantern. Deathblows work from behind, from above, from a ledge, and from a corner. The light gem and noise line on the HUD show how exposed you are. Surface underfoot changes footstep noise.
 
 ## Character models
 
