@@ -29,16 +29,38 @@ export function lightAt(x, y, z, lanterns, colliders, moonDir) {
   return clamp(lit, 0.08, 1.35);
 }
 
-export function noiseOf(speed, crouch, ground, landing, wade, hug) {
-  if (!ground && !landing) return speed > 2 ? 0.18 : 0.04;
-  if (landing) return crouch ? 0.22 : 0.72;
-  if (hug) return speed > 0.4 ? 0.08 : 0.02;
-  if (crouch) return speed > 0.35 ? 0.1 : 0.02;
-  if (wade) return speed > 0.4 ? 0.55 : 0.12;
-  if (speed > 5.2) return 0.85;
-  if (speed > 2.4) return 0.42;
-  if (speed > 0.4) return 0.22;
-  return 0.03;
+export const SURFACE_NOISE = {
+  tatami: 0.42,
+  wood: 0.78,
+  stone: 1,
+  gravel: 1.28,
+  grass: 0.7,
+  roof: 0.86,
+  water: 1.35
+};
+
+export function surfaceAt(x, z, y, opts = {}) {
+  if (opts.water) return 'water';
+  if (y > 1.35) return 'roof';
+  if (opts.tatami) return 'tatami';
+  if (opts.wood) return 'wood';
+  if (Math.abs(x) < 4.15 && z < 12 && z > -108) return 'stone';
+  if (opts.grass) return 'grass';
+  return 'gravel';
+}
+
+export function noiseOf(speed, crouch, ground, landing, wade, hug, surface = 'stone', crawl = false) {
+  const mul = SURFACE_NOISE[surface] || 1;
+  if (!ground && !landing) return (speed > 2 ? 0.18 : 0.04) * mul;
+  if (landing) return (crawl ? 0.08 : crouch ? 0.22 : 0.72) * mul;
+  if (crawl) return (speed > 0.28 ? 0.05 : 0.012) * mul;
+  if (hug) return (speed > 0.4 ? 0.08 : 0.02) * mul;
+  if (crouch) return (speed > 0.35 ? 0.1 : 0.02) * mul;
+  if (wade) return (speed > 0.4 ? 0.55 : 0.12) * mul;
+  if (speed > 5.2) return 0.85 * mul;
+  if (speed > 2.4) return 0.42 * mul;
+  if (speed > 0.4) return 0.22 * mul;
+  return 0.03 * mul;
 }
 
 export function hearRange(noise) {
@@ -89,13 +111,23 @@ export function cornerPeek(wall, pos, colliders) {
   return { x: ox, z: oz, side: alongX ? Math.sign(best.x - pos.x) : Math.sign(best.z - pos.z) };
 }
 
-export function visMul(light, crouch, grass, hug, airborneHigh) {
-  let v = 0.42 + light * 0.7;
+export function visMul(light, crouch, grass, hug, airborneHigh, extra = {}) {
+  let v = 0.38 + light * 0.78;
   if (crouch) v *= 0.62;
-  if (grass && crouch) v *= 0.38;
-  if (hug) v *= 0.7;
-  if (airborneHigh) v *= 0.55;
-  return clamp(v, 0.12, 1.25);
+  if (extra.crawl) v *= 0.48;
+  if (grass && (crouch || extra.crawl)) v *= 0.38;
+  if (extra.bush && (crouch || extra.crawl)) v *= 0.42;
+  if (extra.reed) v *= 0.28;
+  if (extra.beam) v *= 0.34;
+  if (hug) v *= extra.lean ? 0.82 : 0.68;
+  if (airborneHigh) v *= extra.beam ? 0.7 : 0.55;
+  if (light < 0.34) v *= 0.72;
+  return clamp(v, 0.08, 1.28);
+}
+
+export function lightGem(light) {
+  const t = clamp((light - 0.12) / 1.05, 0, 1);
+  return { t, label: t < 0.28 ? '影 · Shadow' : t < 0.58 ? '薄明 · Dim' : '灯 · Lit' };
 }
 
 export function kiFrom(guards, pos) {

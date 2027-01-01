@@ -18,7 +18,15 @@ export function searchRing(x, z, n = 4, radius = 3.4) {
     const a = (i / n) * Math.PI * 2 + 0.55;
     pts.push([x + Math.cos(a) * radius, z + Math.sin(a) * radius]);
   }
+  pts.push([x + radius * 0.35, z - radius * 1.15], [x - radius * 0.9, z + radius * 0.4]);
   return pts;
+}
+
+export function investigatePoint(kind, lastSeen, self) {
+  const dx = lastSeen.x - self.x, dz = lastSeen.z - self.z;
+  const d = Math.hypot(dx, dz) || 1;
+  const lead = kind === 'dog' ? 1.6 : kind === 'elite' ? 1.1 : 0.7;
+  return { x: lastSeen.x + (dx / d) * lead, z: lastSeen.z + (dz / d) * lead };
 }
 
 export function spreadRadius(kind) {

@@ -21,7 +21,8 @@ export const LAYOUTS = {
       roof: 'Roof line · fast, watched, gaps need the hook',
       ground: 'Street and grass · slower, dogs and lanterns',
       water: 'West alley crawl · quiet, a locked side window'
-    }
+    },
+    covers: [[-6.4, -22, 1.6, 1.1, 1.5], [6.6, -33, 1.5, 1.2, 1.4], [-6.8, -51, 1.8, 1.1, 1.6], [6.5, -63, 1.4, 1.3, 1.35], [-11.4, -40, 2.2, 0.45, 1.7], [11.2, -58, 2.1, 0.45, 1.7]]
   },
   castle: {
     gaps: [[-36, -44], [-58, -66]],
@@ -32,7 +33,8 @@ export const LAYOUTS = {
       roof: 'Wall walk · archers cover the tiles',
       ground: 'Maple yard · elites and lanterns',
       water: 'West ditch · dogs hunt the scent'
-    }
+    },
+    covers: [[-6.6, -24, 1.7, 1.1, 1.55], [6.8, -38, 1.5, 1.2, 1.4], [-12.2, -52, 2.4, 0.5, 1.8], [12.4, -66, 2.2, 0.5, 1.7], [-6.4, -80, 1.6, 1.2, 1.5]]
   },
   temple: {
     gaps: [[-36, -44], [-58, -66]],
@@ -43,7 +45,8 @@ export const LAYOUTS = {
       roof: 'Hall approach · lookouts on the tiles',
       ground: 'Bamboo path · hounds and mist',
       water: 'East ditch · wet, slow, fewer eyes'
-    }
+    },
+    covers: [[-6.5, -26, 1.6, 1.1, 1.45], [6.4, -44, 1.5, 1.2, 1.4], [-10.8, -62, 2.0, 0.45, 1.65], [5.8, -78, 1.7, 1.1, 1.5]]
   },
   harbor: {
     gaps: [[-36, -44], [-58, -66]],
@@ -54,7 +57,8 @@ export const LAYOUTS = {
       roof: 'Warehouse roofs · rain and archers',
       ground: 'Quay · lanterns and the Rice Lord',
       water: 'Canal · quiet wade, dogs smell the bank'
-    }
+    },
+    covers: [[-4.8, -22, 1.5, 1.1, 1.35], [6.2, -36, 1.6, 1.2, 1.4], [-8.6, -58, 1.8, 0.5, 1.55], [8.4, -70, 1.7, 1.1, 1.45]]
   }
 };
 

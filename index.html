@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Ship
  background:radial-gradient(circle at 18% 22%,rgba(40,28,18,.08),transparent 42%),radial-gradient(circle at 82% 78%,rgba(90,40,24,.1),transparent 46%),linear-gradient(#f4ead4,#e6d3ae);
  box-shadow:0 2px 10px rgba(0,0,0,.55),inset 0 0 22px rgba(70,42,22,.22);border:1px solid #2a1d14;border-top:4px solid #1a120c;border-bottom:4px solid #1a120c;opacity:.94}
 #tl{top:34px;left:16px;font-size:14px;line-height:1.45;font-weight:500;padding:7px 12px;opacity:.82}
-#meterbox{top:34px;right:16px;width:168px;text-align:center;font-weight:800;letter-spacing:1px;padding:7px 12px;opacity:.82}
+#meterbox{top:34px;right:16px;width:188px;text-align:center;font-weight:800;letter-spacing:1px;padding:7px 12px;opacity:.82}
 #mlabel{font-size:13px;letter-spacing:1px}
 #lightchip{display:block;margin-top:3px;font-size:11px;letter-spacing:1px;font-weight:500;color:#4a3a2a}
 #meterbox::after{content:'';position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:4px;background:#b3261e;opacity:.7;transform:rotate(8deg);box-shadow:inset 0 0 0 2px #e9c9b0}
@@ -15,6 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Ship
 #meterfill{height:100%;width:0;background:#4c8;border-radius:0 8px 8px 0;filter:saturate(.8)}
 #listenbar{height:4px;background:rgba(40,30,20,.12);border-radius:4px;overflow:hidden;margin-top:5px}
 #listenfill{height:100%;width:100%;background:#8aa0c8}
+#lightgem{width:18px;height:18px;margin:6px auto 0;border-radius:50%;border:1px solid #2a1d14;background:radial-gradient(circle at 35% 30%,#f4e2b0,rgba(40,50,80,calc(.25 + var(--lit,.4)*.7)));box-shadow:0 0 calc(4px + var(--lit,.4)*10px) rgba(255,210,120,calc(.15 + var(--lit,.4)*.55));}
 #obj{display:none!important}
 #toast{position:absolute;top:22%;width:100%;text-align:center;font-size:24px;font-weight:800;color:#f6ecd6;text-shadow:0 0 3px #000,0 0 14px #000,0 0 26px #0a0d22;transition:opacity .4s}
 #cross{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px;border:2px solid rgba(240,230,210,.6);border-radius:50%;box-shadow:0 0 4px #000}
@@ -97,7 +98,7 @@ button:hover{background:#d0352a}
 </head><body>
 <div id="hud" class="hidden">
  <div id="tl" class="panel"></div>
- <div id="meterbox" class="panel"><span id="mlabel">平静 · Calm</span><div id="meter"><div id="meterfill"></div></div><span id="lightchip">薄明 · Dusk</span><div id="listenbar"><div id="listenfill"></div></div></div>
+ <div id="meterbox" class="panel"><span id="mlabel">平静 · Calm</span><div id="meter"><div id="meterfill"></div></div><span id="lightchip">薄明 · Dusk</span><div id="listenbar"><div id="listenfill"></div></div><div id="lightgem" title="Light"></div></div>
  <div id="obj" class="panel"></div>
  <div id="toast"></div><div id="cross"></div><div id="bowRet" class="hidden"></div><div id="wp"></div><div id="wind"></div><div id="prompt" class="hidden"></div>
  <div id="killfx"><b></b><span></span></div>
@@ -112,7 +113,7 @@ button:hover{background:#d0352a}
  <div id="missions"></div>
  </div><button id="startBtn">任務開始 · Begin</button><button id="ctrlBtn" type="button">操作 · Controls</button>
 </div>
-<div id="loadout" class="screen hidden"><h1>道具</h1><h3>Loadout · Choose three tools</h3><div class="card"><p>小石 · Pebble, 撒菱 · Caltrops, 煙玉 · Smoke, 毒飯 · Poisoned rice, 手裏剣 · Shuriken, 苦無 · Kunai, 粘着玉 · Sticky bomb, 風鈴 · Wind chime. Pick three.</p><div id="loadList"></div></div><button id="loadGo" type="button">Take the loadout</button><button id="loadBack" type="button">Back</button></div>
+<div id="loadout" class="screen hidden"><h1>道具</h1><h3>Loadout · Choose three tools</h3><div class="card"><p>小石 · Pebble, 撒菱 · Caltrops, 煙玉 · Smoke, 毒飯 · Poisoned rice, 手裏剣 · Shuriken, 苦無 · Kunai, 粘着玉 · Sticky bomb, 風鈴 · Wind chime, 銭 · Coin. Pick three. Whistle and spare coins stay with you.</p><div id="loadList"></div></div><button id="loadGo" type="button">Take the loadout</button><button id="loadBack" type="button">Back</button></div>
 <div id="story" class="screen hidden"><h1 id="storyJp">月下の町</h1><h3 id="storyEn">Moonlit Village</h3><div class="card"><p id="cardline"></p></div><button id="storyGo" type="button">Continue</button></div>
 <div id="controls" class="screen hidden"><h1>操作</h1><h3>Controls · Keyboard and PlayStation</h3><div class="card"><div class="layouts">
  <div><h2>Keyboard &amp; mouse</h2><table>
@@ -120,10 +121,14 @@ button:hover{background:#d0352a}
   <tr><td>Mouse</td><td>Look (click to capture)</td></tr>
   <tr><td>Space</td><td>Jump · running jump flips · mantle a ledge or low roof</td></tr>
   <tr><td>S while hanging</td><td>Drop from a ledge</td></tr>
-  <tr><td>Shift / C</td><td>Crouch-sneak</td></tr>
-  <tr><td>Z / crouch at wall</td><td>Wall-hug and corner peek</td></tr>
-  <tr><td>Left-click / F</td><td>Takedown, slash, or lift a body. While aiming, hold left-click to draw and release to fire.</td></tr>
-  <tr><td>X</td><td>Carry / drop a body</td></tr>
+  <tr><td>Shift / C</td><td>Crouch-sneak. Slow walk uses a quiet gait.</td></tr>
+  <tr><td>Ctrl</td><td>Crawl. Low enough to slip under an engawa.</td></tr>
+  <tr><td>Z / crouch at wall</td><td>Wall-hug. Q / E lean and peek at a corner.</td></tr>
+  <tr><td>A / D while hanging</td><td>Shimmy along the ledge</td></tr>
+  <tr><td>Left-click / F</td><td>Takedown, slash, snuff a lantern, or drag a body. While aiming, hold left-click to draw and release to fire.</td></tr>
+  <tr><td>X</td><td>Drag / drop a body. Hide it in grass, shadow, or under a porch.</td></tr>
+  <tr><td>B</td><td>Whistle to lure a guard</td></tr>
+  <tr><td>5</td><td>Throw a coin</td></tr>
   <tr><td>Right-click</td><td>Hold to aim the hankyu</td></tr>
   <tr><td>E</td><td>Grapple to a roof or rope arrow</td></tr>
   <tr><td>4</td><td>Cycle arrow: silent, rope, fire, noise</td></tr>
@@ -139,15 +144,17 @@ button:hover{background:#d0352a}
   <tr><td>L-stick</td><td>Move · light tilt sneaks</td></tr>
   <tr><td>R-stick</td><td>Camera</td></tr>
   <tr><td><span class="psg face cross">✕</span> Cross</td><td>Jump · mantle a ledge · confirm in menus</td></tr>
-  <tr><td><span class="psg face circle">○</span> Circle</td><td>Crouch / sneak toggle · drop from a ledge · back in menus</td></tr>
-  <tr><td><span class="psg face square">□</span> Square</td><td>Attack, takedown, lift or drop a body</td></tr>
+  <tr><td><span class="psg face circle">○</span> Circle</td><td>Crouch, then crawl · drop from a ledge · back in menus</td></tr>
+  <tr><td><span class="psg face square">□</span> Square</td><td>Attack, takedown, snuff a lantern, drag or drop a body</td></tr>
+  <tr><td>L-stick while hanging</td><td>Shimmy along the ledge</td></tr>
+  <tr><td>L-stick at a corner</td><td>Lean and peek</td></tr>
   <tr><td><span class="psg face triangle">△</span> Triangle</td><td>Grapple, or use the tool</td></tr>
   <tr><td><span class="psg">L1</span> / <span class="psg">R1</span></td><td>Cycle tools</td></tr>
   <tr><td><span class="psg">L2</span></td><td>Hold to aim the bow. L1 / R1 then cycle arrows.</td></tr>
   <tr><td><span class="psg">R3</span></td><td>Dodge</td></tr>
   <tr><td><span class="psg">R2</span></td><td>Use selected tool. While aiming, hold to draw and release to fire.</td></tr>
   <tr><td><span class="psg">L3</span></td><td>Hold to listen</td></tr>
-  <tr><td>D-pad</td><td>Menus, quick items, and tool use</td></tr>
+  <tr><td>D-pad</td><td>Menus, quick items, tool use · Left whistles</td></tr>
   <tr><td><span class="psg">Options</span></td><td>Pause</td></tr>
   <tr><td><span class="psg">Touchpad</span></td><td>Map · Controls from the title</td></tr>
  </table></div>
@@ -155,12 +162,12 @@ button:hover{background:#d0352a}
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label>Music <input class="musicv" type="range" min="0" max="1" step="0.05"> <span class="musicvv"></span></label><label>SFX <input class="sfxv" type="range" min="0" max="1" step="0.05"> <span class="sfxvv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label></div>
 </div><button id="ctrlClose" type="button">Back</button></div>
 <div id="pause" class="screen hidden"><h1>中断</h1><h3>Paused · The street waits.</h3><div class="card"><table>
- <tr><td>Keyboard</td><td>WASD move · Shift sneak · F takedown/slash · R block · V dodge · X body · E grapple · Space mantle or climb · S drop from a ledge · Right-click aim · hold left-click draw · 4 cycle arrows · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
- <tr><td>DualSense</td><td>L-stick move · R-stick look · ✕ jump, mantle, or climb · ○ crouch or drop from a ledge · □ attack · △ grapple/tool · L1/R1 tools or arrows · L2 aim · L3 listen · R3 dodge · R2 tool or bow draw · D-pad quick items · Options pause · Touchpad map</td></tr>
+ <tr><td>Keyboard</td><td>WASD move · Shift sneak · Ctrl crawl · F takedown/slash/snuff · R block · V dodge · X body · E grapple · Space mantle or climb · S drop · A/D shimmy · Q/E lean · B whistle · 5 coin · Right-click aim · 4 arrows · 1/2/3 tools · G use tool · Z wall-hug · Tab listen · N map</td></tr>
+ <tr><td>DualSense</td><td>L-stick move · light tilt sneaks · R-stick look · ✕ jump/mantle · ○ crouch then crawl · □ attack/snuff/body · △ grapple/tool · L1/R1 tools · L2 aim · L3 listen · R3 dodge · R2 tool/bow · D-pad left whistle · Options pause · Touchpad map</td></tr>
  <tr><td>M · Esc · Q</td><td>Mute · Pause · Graphics (<span class="qlabel2">AUTO</span>)</td></tr>
  </table>
  <div class="set"><label>Mouse sensitivity <input class="sens" type="range" min="0.2" max="3" step="0.05"> <span class="sensv"></span></label><label>Pad look <input class="psens" type="range" min="0.2" max="3" step="0.05"> <span class="psensv"></span></label><label>Music <input class="musicv" type="range" min="0" max="1" step="0.05"> <span class="musicvv"></span></label><label>SFX <input class="sfxv" type="range" min="0" max="1" step="0.05"> <span class="sfxvv"></span></label><label><input class="invy" type="checkbox"> Invert Y</label><label><input class="inkb" type="checkbox"> Bold ink outlines</label><label><input class="filmb" type="checkbox"> Kurosawa mode · 白黒</label></div></div><button id="resumeBtn">再開 · Resume</button><button id="pauseCtrl" type="button">操作 · Controls</button></div>
 <div id="end" class="screen hidden"><h1 id="endTitle">任務完了</h1><div class="card"><div id="rank"></div><div id="score"></div><table id="stats"></table></div><button id="againBtn">Play Again</button></div>
 <div id="soundHint" class="hidden">Click or press any key for sound</div>
-<script type="module" src="game.js?v=129"></script>
+<script type="module" src="game.js?v=142"></script>
 </body></html>

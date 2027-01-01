@@ -314,14 +314,19 @@ function pickNinjaClip(ninja, env) {
     return has('jump-2') ? 'jump-2' : 'idle-a';
   }
   if ((P.landT || 0) > 0.04 && has('jump-land')) { hero.holdClip = 'jump-land'; return 'jump-land'; }
-  if (P.crouch) {
-    if (speed > 0.28) return has('crouch-walk') ? 'crouch-walk' : 'walk';
+  if (P.crawl) {
+    if (speed > 0.18) return has('crouch-walk') ? 'crouch-walk' : 'walk';
     return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
   }
-  if (P.hug && speed > 0.2 && has('walk-stealth')) return 'walk-stealth';
+  if (P.crouch) {
+    if (speed > 0.22) return has('crouch-walk') ? 'crouch-walk' : 'walk';
+    return has('crouch-idle') ? 'crouch-idle' : 'idle-a';
+  }
+  if (P.hug && has('walk-stealth')) return speed > 0.16 ? 'walk-stealth' : (has('crouch-idle') ? 'crouch-idle' : 'idle-a');
   if (speed > 5.1 && has('sprint')) return 'sprint';
   if (speed > 3.3 && has('jog')) return 'jog';
-  if (speed > 0.28) return has('walk-stealth') && speed < 2.2 ? 'walk-stealth' : 'walk';
+  if (speed > 2.15 && has('walk')) return 'walk';
+  if (speed > 0.2) return has('walk-stealth') ? 'walk-stealth' : 'walk';
   return 'idle-a';
 }
 
@@ -344,7 +349,7 @@ export function updatePlayerNinja(ninja, dt, env) {
 
   const action = hero.actions[hero.current];
   if (action) {
-    if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, 0.28)));
+    if (STRIDE[hero.current]) action.setEffectiveTimeScale(strideRate(hero.current, Math.max(speed, P.crawl ? 0.2 : 0.28)) * (P.crawl ? 0.72 : P.crouch ? 0.92 : 1));
     else if (hero.current === 'bow-pull') action.setEffectiveTimeScale(1.35);
     else if (hero.current === 'jump-start') action.setEffectiveTimeScale(2.4);
     else if (hero.current === 'slash') action.setEffectiveTimeScale(1.15);
@@ -369,7 +374,12 @@ export function updatePlayerNinja(ninja, dt, env) {
   hero.mixer.update(dt);
 
   if (hero.coil) hero.coil.visible = !(P.hook || P.ledge || P.mantle);
-  if (hero.root) hero.root.rotation.x = 0;
+  if (hero.root) {
+    const crawl = !!P.crawl;
+    hero.root.rotation.x += ((crawl ? 0.72 : P.lean ? 0.08 : 0) - hero.root.rotation.x) * Math.min(1, dt * 8);
+    hero.root.position.y += ((crawl ? -0.22 : 0) - hero.root.position.y) * Math.min(1, dt * 8);
+    hero.root.rotation.z += (((P.lean || 0) * 0.28) - hero.root.rotation.z) * Math.min(1, dt * 8);
+  }
   return true;
 }
 
